@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=nTizgin
+Comment=Infrastructure management
+Exec=/opt/ntizgin/ntizgin
+Icon=ntizgin
+Terminal=false
+Categories=Development;System;

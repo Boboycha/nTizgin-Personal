@@ -1,0 +1,101 @@
+﻿object NTizginTerminalWindow: TNTizginTerminalWindow
+  Left = 0
+  Top = 0
+  Caption = 'nTizgin - '#1058#1077#1088#1084#1080#1085#1072#1083
+  ClientHeight = 640
+  ClientWidth = 1024
+  Fill.Color = xFF181825
+  Position = ScreenCenter
+  OnClose = FormClose
+  object RootLayout: TLayout
+    Align = Client
+    Size.Width = 1024.000000000000000000
+    Size.Height = 640.000000000000000000
+    Size.PlatformDefault = False
+    object TitleBarLayout: TLayout
+      Align = Top
+      Size.Width = 1024.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      object TitleBarBackground: TRectangle
+        Align = Contents
+        Fill.Color = xFFE5E5E5
+        HitTest = False
+        Size.Width = 1024.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Kind = None
+      end
+      object WindowButtonsLayout: TLayout
+        Align = Right
+        Position.X = 904.000000000000000000
+        Size.Width = 120.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 1
+        object WindowMinimizeButton: TnbVectorButton
+          Align = Left
+          Size.Width = 40.000000000000000000
+          Size.Height = 36.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 0
+          TextSettings.Trimming = None
+          IconName = 'minimize'
+          IconSize = 14.000000000000000000
+          IconMargin = 8.000000000000000000
+        end
+        object WindowMaximizeButton: TnbVectorButton
+          Align = Left
+          Position.X = 40.000000000000000000
+          Size.Width = 40.000000000000000000
+          Size.Height = 36.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 1
+          TextSettings.Trimming = None
+          IconName = 'maximize'
+          IconSize = 14.000000000000000000
+          IconMargin = 8.000000000000000000
+        end
+        object WindowCloseButton: TnbVectorButton
+          Align = Client
+          Size.Width = 40.000000000000000000
+          Size.Height = 36.000000000000000000
+          Size.PlatformDefault = False
+          TabOrder = 2
+          TextSettings.Trimming = None
+          IconName = 'close'
+          IconSize = 14.000000000000000000
+          IconMargin = 8.000000000000000000
+        end
+      end
+      object TabsHostLayout: TLayout
+        Align = Client
+        Size.Width = 904.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 0
+      end
+    end
+    object DockHost: TnbDockingPaneHost
+      Align = Client
+      Position.Y = 36.000000000000000000
+      Size.Width = 1024.000000000000000000
+      Size.Height = 604.000000000000000000
+      Size.PlatformDefault = False
+      TabBarSize = 36.000000000000000000
+      AutoBuildDesignChildren = False
+      VisibleTabs = True
+      ShowAddButton = True
+    end
+  end
+  object WindowTitleBar: TnbWindowTitleBar
+    TitleControl = TabsHostLayout
+    DockingHost = DockHost
+    SystemButtons = WindowButtonsLayout
+    MaxButton = WindowMaximizeButton
+    MinButton = WindowMinimizeButton
+    CloseButton = WindowCloseButton
+    Left = 64
+    Top = 72
+  end
+end

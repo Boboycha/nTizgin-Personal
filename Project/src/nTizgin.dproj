@@ -1,0 +1,3484 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{1685C381-7AC6-46C8-980F-8B2D9B5EEF97}</ProjectGuid>
+        <MainSource>nTizgin.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Release</Config>
+        <TargetedPlatforms>693379</TargetedPlatforms>
+        <AppType>Application</AppType>
+        <FrameworkType>FMX</FrameworkType>
+        <ProjectVersion>20.3</ProjectVersion>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+        <ProjectName Condition="'$(ProjectName)'==''">nTizgin</ProjectName>
+        <NTIZGIN_EDITION>Personal</NTIZGIN_EDITION>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Android' and '$(Base)'=='true') or '$(Base_Android)'!=''">
+        <Base_Android>true</Base_Android>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Android64' and '$(Base)'=='true') or '$(Base_Android64)'!=''">
+        <Base_Android64>true</Base_Android64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='iOSDevice64' and '$(Base)'=='true') or '$(Base_iOSDevice64)'!=''">
+        <Base_iOSDevice64>true</Base_iOSDevice64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Android64' and '$(Cfg_1)'=='true') or '$(Cfg_1_Android64)'!=''">
+        <Cfg_1_Android64>true</Cfg_1_Android64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='iOSDevice64' and '$(Cfg_1)'=='true') or '$(Cfg_1_iOSDevice64)'!=''">
+        <Cfg_1_iOSDevice64>true</Cfg_1_iOSDevice64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='OSX64' and '$(Cfg_1)'=='true') or '$(Cfg_1_OSX64)'!=''">
+        <Cfg_1_OSX64>true</Cfg_1_OSX64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='OSXARM64' and '$(Cfg_1)'=='true') or '$(Cfg_1_OSXARM64)'!=''">
+        <Cfg_1_OSXARM64>true</Cfg_1_OSXARM64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win32)'!=''">
+        <Cfg_1_Win32>true</Cfg_1_Win32>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win64)'!=''">
+        <Cfg_1_Win64>true</Cfg_1_Win64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Android64' and '$(Cfg_2)'=='true') or '$(Cfg_2_Android64)'!=''">
+        <Cfg_2_Android64>true</Cfg_2_Android64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='iOSDevice64' and '$(Cfg_2)'=='true') or '$(Cfg_2_iOSDevice64)'!=''">
+        <Cfg_2_iOSDevice64>true</Cfg_2_iOSDevice64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='OSX64' and '$(Cfg_2)'=='true') or '$(Cfg_2_OSX64)'!=''">
+        <Cfg_2_OSX64>true</Cfg_2_OSX64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='OSXARM64' and '$(Cfg_2)'=='true') or '$(Cfg_2_OSXARM64)'!=''">
+        <Cfg_2_OSXARM64>true</Cfg_2_OSXARM64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win32)'!=''">
+        <Cfg_2_Win32>true</Cfg_2_Win32>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win64)'!=''">
+        <Cfg_2_Win64>true</Cfg_2_Win64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_E>false</DCC_E>
+        <DCC_F>false</DCC_F>
+        <DCC_K>false</DCC_K>
+        <DCC_N>false</DCC_N>
+        <DCC_S>false</DCC_S>
+        <DCC_ImageBase>00400000</DCC_ImageBase>
+        <SanitizedProjectName>nTizgin</SanitizedProjectName>
+        <VerInfo_Locale>1049</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=1.0.15.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=nTizgin.exe;ProductName=nTizgin;ProductVersion=1.0.15.0;Comments=;CFBundleName=</VerInfo_Keys>
+        <DCC_Namespace>Winapi;System;System.Win;Data.Win;Xml;Data;Datasnap;Web;Soap;FMX;FireDAC;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_UnitSearchPath>.;App;Auth;Database;Platform;Servers;Settings;SFTP;Scripts;Terminal;Theme;UI;..\..\..\nbFmxDocking\src;..\..\..\nbDevopsCockpit\src;..\..\..\nbDevopsCockpit\third_party\FMXRichMemo;..\..\..\nbDevopsCockpit\third_party\synapse;$(SYNAPSE_ROOT);..\..\..\UniListView\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UsePackage>bindcompfmx;fmx;rtl;dbrtl;FireDAC;FireDACCommon;FireDACCommonDriver;FireDACSqliteDriver;FireDACFMX;xmlrtl;inet;$(DCC_UsePackage)</DCC_UsePackage>
+        <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_DcuOutput>..\..\bin\$(Platform)\$(Config)\dcu</DCC_DcuOutput>
+        <DCC_ObjPath>..\..\bin\$(Platform)\$(Config)\obj;$(DCC_ObjPath)</DCC_ObjPath>
+        <DCC_HppOutput>..\..\bin\$(Platform)\$(Config)\hpp</DCC_HppOutput>
+        <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
+        <Icns_MainIcns>$(BDS)\bin\delphi_PROJECTICNS.icns</Icns_MainIcns>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Android)'!=''">
+        <VerInfo_Keys>package=com.embarcadero.$(MSBuildProjectName);label=$(MSBuildProjectName);versionCode=1;versionName=1.0.0;persistent=False;restoreAnyVersion=False;installLocation=auto;largeHeap=False;theme=TitleBar;hardwareAccelerated=true;apiKey=;minSdkVersion=23;targetSdkVersion=35</VerInfo_Keys>
+        <BT_BuildType>Debug</BT_BuildType>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <Android_LauncherIcon36>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_36x36.png</Android_LauncherIcon36>
+        <Android_LauncherIcon48>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_48x48.png</Android_LauncherIcon48>
+        <Android_LauncherIcon72>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_72x72.png</Android_LauncherIcon72>
+        <Android_LauncherIcon96>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_96x96.png</Android_LauncherIcon96>
+        <Android_LauncherIcon144>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_144x144.png</Android_LauncherIcon144>
+        <Android_SplashImage426>$(BDS)\bin\Artwork\Android\FM_SplashImage_426x320.png</Android_SplashImage426>
+        <Android_SplashImage470>$(BDS)\bin\Artwork\Android\FM_SplashImage_470x320.png</Android_SplashImage470>
+        <Android_SplashImage640>$(BDS)\bin\Artwork\Android\FM_SplashImage_640x480.png</Android_SplashImage640>
+        <Android_SplashImage960>$(BDS)\bin\Artwork\Android\FM_SplashImage_960x720.png</Android_SplashImage960>
+        <AUP_ACCESS_COARSE_LOCATION>true</AUP_ACCESS_COARSE_LOCATION>
+        <AUP_ACCESS_FINE_LOCATION>true</AUP_ACCESS_FINE_LOCATION>
+        <AUP_CALL_PHONE>true</AUP_CALL_PHONE>
+        <AUP_CAMERA>true</AUP_CAMERA>
+        <AUP_INTERNET>true</AUP_INTERNET>
+        <AUP_READ_CALENDAR>true</AUP_READ_CALENDAR>
+        <AUP_READ_EXTERNAL_STORAGE>true</AUP_READ_EXTERNAL_STORAGE>
+        <AUP_WRITE_CALENDAR>true</AUP_WRITE_CALENDAR>
+        <AUP_WRITE_EXTERNAL_STORAGE>true</AUP_WRITE_EXTERNAL_STORAGE>
+        <AUP_READ_PHONE_STATE>true</AUP_READ_PHONE_STATE>
+        <Android_NotificationIcon24>$(BDS)\bin\Artwork\Android\FM_NotificationIcon_24x24.png</Android_NotificationIcon24>
+        <Android_NotificationIcon36>$(BDS)\bin\Artwork\Android\FM_NotificationIcon_36x36.png</Android_NotificationIcon36>
+        <Android_NotificationIcon48>$(BDS)\bin\Artwork\Android\FM_NotificationIcon_48x48.png</Android_NotificationIcon48>
+        <Android_NotificationIcon72>$(BDS)\bin\Artwork\Android\FM_NotificationIcon_72x72.png</Android_NotificationIcon72>
+        <Android_NotificationIcon96>$(BDS)\bin\Artwork\Android\FM_NotificationIcon_96x96.png</Android_NotificationIcon96>
+        <Android_LauncherIcon192>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_192x192.png</Android_LauncherIcon192>
+        <EnabledSysJars>activity-1.7.2.dex.jar;annotation-experimental-1.4.1.dex.jar;annotation-jvm-1.8.1.dex.jar;annotations-13.0.dex.jar;appcompat-1.2.0.dex.jar;appcompat-resources-1.2.0.dex.jar;billing-7.1.1.dex.jar;biometric-1.1.0.dex.jar;browser-1.4.0.dex.jar;cloud-messaging.dex.jar;collection-jvm-1.4.2.dex.jar;concurrent-futures-1.1.0.dex.jar;core-1.15.0.dex.jar;core-common-2.2.0.dex.jar;core-ktx-1.15.0.dex.jar;core-runtime-2.2.0.dex.jar;cursoradapter-1.0.0.dex.jar;customview-1.0.0.dex.jar;documentfile-1.0.0.dex.jar;drawerlayout-1.0.0.dex.jar;error_prone_annotations-2.9.0.dex.jar;exifinterface-1.3.6.dex.jar;firebase-annotations-16.2.0.dex.jar;firebase-common-20.3.1.dex.jar;firebase-components-17.1.0.dex.jar;firebase-datatransport-18.1.7.dex.jar;firebase-encoders-17.0.0.dex.jar;firebase-encoders-json-18.0.0.dex.jar;firebase-encoders-proto-16.0.0.dex.jar;firebase-iid-interop-17.1.0.dex.jar;firebase-installations-17.1.3.dex.jar;firebase-installations-interop-17.1.0.dex.jar;firebase-measurement-connector-19.0.0.dex.jar;firebase-messaging-23.1.2.dex.jar;fmx.dex.jar;fragment-1.2.5.dex.jar;google-play-licensing.dex.jar;interpolator-1.0.0.dex.jar;javax.inject-1.dex.jar;kotlin-stdlib-1.8.22.dex.jar;kotlin-stdlib-common-1.8.22.dex.jar;kotlin-stdlib-jdk7-1.8.22.dex.jar;kotlin-stdlib-jdk8-1.8.22.dex.jar;kotlinx-coroutines-android-1.6.4.dex.jar;kotlinx-coroutines-core-jvm-1.6.4.dex.jar;legacy-support-core-utils-1.0.0.dex.jar;lifecycle-common-2.6.2.dex.jar;lifecycle-livedata-2.6.2.dex.jar;lifecycle-livedata-core-2.6.2.dex.jar;lifecycle-runtime-2.6.2.dex.jar;lifecycle-service-2.6.2.dex.jar;lifecycle-viewmodel-2.6.2.dex.jar;lifecycle-viewmodel-savedstate-2.6.2.dex.jar;listenablefuture-1.0.dex.jar;loader-1.0.0.dex.jar;localbroadcastmanager-1.0.0.dex.jar;okio-jvm-3.4.0.dex.jar;play-services-ads-22.2.0.dex.jar;play-services-ads-base-22.2.0.dex.jar;play-services-ads-identifier-18.0.0.dex.jar;play-services-ads-lite-22.2.0.dex.jar;play-services-appset-16.0.1.dex.jar;play-services-base-18.5.0.dex.jar;play-services-basement-18.4.0.dex.jar;play-services-cloud-messaging-17.0.1.dex.jar;play-services-location-21.0.1.dex.jar;play-services-maps-18.1.0.dex.jar;play-services-measurement-base-20.1.2.dex.jar;play-services-measurement-sdk-api-20.1.2.dex.jar;play-services-stats-17.0.2.dex.jar;play-services-tasks-18.2.0.dex.jar;print-1.0.0.dex.jar;profileinstaller-1.3.0.dex.jar;room-common-2.2.5.dex.jar;room-runtime-2.2.5.dex.jar;savedstate-1.2.1.dex.jar;sqlite-2.1.0.dex.jar;sqlite-framework-2.1.0.dex.jar;startup-runtime-1.1.1.dex.jar;tracing-1.2.0.dex.jar;transport-api-3.0.0.dex.jar;transport-backend-cct-3.1.8.dex.jar;transport-runtime-3.1.8.dex.jar;user-messaging-platform-2.0.0.dex.jar;vectordrawable-1.1.0.dex.jar;vectordrawable-animated-1.1.0.dex.jar;versionedparcelable-1.1.1.dex.jar;viewpager-1.0.0.dex.jar;work-runtime-2.7.0.dex.jar</EnabledSysJars>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Android64)'!=''">
+        <Android_LauncherIcon192>$(BDS)\bin\Artwork\Android\FM_LauncherIcon_192x192.png</Android_LauncherIcon192>
+        <EnabledSysJars>activity-1.7.2.dex.jar;annotation-experimental-1.4.1.dex.jar;annotation-jvm-1.8.1.dex.jar;annotations-13.0.dex.jar;appcompat-1.2.0.dex.jar;appcompat-resources-1.2.0.dex.jar;billing-7.1.1.dex.jar;biometric-1.1.0.dex.jar;browser-1.4.0.dex.jar;cloud-messaging.dex.jar;collection-jvm-1.4.2.dex.jar;concurrent-futures-1.1.0.dex.jar;core-1.15.0.dex.jar;core-common-2.2.0.dex.jar;core-ktx-1.15.0.dex.jar;core-runtime-2.2.0.dex.jar;cursoradapter-1.0.0.dex.jar;customview-1.0.0.dex.jar;documentfile-1.0.0.dex.jar;drawerlayout-1.0.0.dex.jar;error_prone_annotations-2.9.0.dex.jar;exifinterface-1.3.6.dex.jar;firebase-annotations-16.2.0.dex.jar;firebase-common-20.3.1.dex.jar;firebase-components-17.1.0.dex.jar;firebase-datatransport-18.1.7.dex.jar;firebase-encoders-17.0.0.dex.jar;firebase-encoders-json-18.0.0.dex.jar;firebase-encoders-proto-16.0.0.dex.jar;firebase-iid-interop-17.1.0.dex.jar;firebase-installations-17.1.3.dex.jar;firebase-installations-interop-17.1.0.dex.jar;firebase-measurement-connector-19.0.0.dex.jar;firebase-messaging-23.1.2.dex.jar;fmx.dex.jar;fragment-1.2.5.dex.jar;google-play-licensing.dex.jar;interpolator-1.0.0.dex.jar;javax.inject-1.dex.jar;kotlin-stdlib-1.8.22.dex.jar;kotlin-stdlib-common-1.8.22.dex.jar;kotlin-stdlib-jdk7-1.8.22.dex.jar;kotlin-stdlib-jdk8-1.8.22.dex.jar;kotlinx-coroutines-android-1.6.4.dex.jar;kotlinx-coroutines-core-jvm-1.6.4.dex.jar;legacy-support-core-utils-1.0.0.dex.jar;lifecycle-common-2.6.2.dex.jar;lifecycle-livedata-2.6.2.dex.jar;lifecycle-livedata-core-2.6.2.dex.jar;lifecycle-runtime-2.6.2.dex.jar;lifecycle-service-2.6.2.dex.jar;lifecycle-viewmodel-2.6.2.dex.jar;lifecycle-viewmodel-savedstate-2.6.2.dex.jar;listenablefuture-1.0.dex.jar;loader-1.0.0.dex.jar;localbroadcastmanager-1.0.0.dex.jar;okio-jvm-3.4.0.dex.jar;play-services-ads-22.2.0.dex.jar;play-services-ads-base-22.2.0.dex.jar;play-services-ads-identifier-18.0.0.dex.jar;play-services-ads-lite-22.2.0.dex.jar;play-services-appset-16.0.1.dex.jar;play-services-base-18.5.0.dex.jar;play-services-basement-18.4.0.dex.jar;play-services-cloud-messaging-17.0.1.dex.jar;play-services-location-21.0.1.dex.jar;play-services-maps-18.1.0.dex.jar;play-services-measurement-base-20.1.2.dex.jar;play-services-measurement-sdk-api-20.1.2.dex.jar;play-services-stats-17.0.2.dex.jar;play-services-tasks-18.2.0.dex.jar;print-1.0.0.dex.jar;profileinstaller-1.3.0.dex.jar;room-common-2.2.5.dex.jar;room-runtime-2.2.5.dex.jar;savedstate-1.2.1.dex.jar;sqlite-2.1.0.dex.jar;sqlite-framework-2.1.0.dex.jar;startup-runtime-1.1.1.dex.jar;tracing-1.2.0.dex.jar;transport-api-3.0.0.dex.jar;transport-backend-cct-3.1.8.dex.jar;transport-runtime-3.1.8.dex.jar;user-messaging-platform-2.0.0.dex.jar;vectordrawable-1.1.0.dex.jar;vectordrawable-animated-1.1.0.dex.jar;versionedparcelable-1.1.1.dex.jar;viewpager-1.0.0.dex.jar;work-runtime-2.7.0.dex.jar</EnabledSysJars>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_iOSDevice64)'!=''">
+        <iPhone_Setting87>$(BDS)\bin\Artwork\iOS\iPhone\FM_SettingIcon_87x87.png</iPhone_Setting87>
+        <iPhone_AppIcon180>$(BDS)\bin\Artwork\iOS\iPhone\FM_ApplicationIcon_180x180.png</iPhone_AppIcon180>
+        <iPhone_Spotlight120>$(BDS)\bin\Artwork\iOS\iPhone\FM_SpotlightSearchIcon_120x120.png</iPhone_Spotlight120>
+        <iPad_AppIcon167>$(BDS)\bin\Artwork\iOS\iPad\FM_ApplicationIcon_167x167.png</iPad_AppIcon167>
+        <iPhone_Launch2x>$(BDS)\bin\Artwork\iOS\iPhone\FM_LaunchImage_2x.png</iPhone_Launch2x>
+        <iPhone_LaunchDark2x>$(BDS)\bin\Artwork\iOS\iPhone\FM_LaunchImageDark_2x.png</iPhone_LaunchDark2x>
+        <iPhone_Launch3x>$(BDS)\bin\Artwork\iOS\iPhone\FM_LaunchImage_3x.png</iPhone_Launch3x>
+        <iPhone_LaunchDark3x>$(BDS)\bin\Artwork\iOS\iPhone\FM_LaunchImageDark_3x.png</iPhone_LaunchDark3x>
+        <iPad_Launch2x>$(BDS)\bin\Artwork\iOS\iPad\FM_LaunchImage_2x.png</iPad_Launch2x>
+        <iPad_LaunchDark2x>$(BDS)\bin\Artwork\iOS\iPad\FM_LaunchImageDark_2x.png</iPad_LaunchDark2x>
+        <iOS_AppStore1024>$(BDS)\bin\Artwork\iOS\iPhone\FM_ApplicationIcon_1024x1024.png</iOS_AppStore1024>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <DCC_Namespace>Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <BT_BuildType>Debug</BT_BuildType>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.15.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=nTizgin.exe;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.15.0;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+        <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
+        <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
+        <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
+        <DCC_Namespace>Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
+        <BT_BuildType>Debug</BT_BuildType>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.15.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=nTizgin.exe;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.15.0;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Android64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_iOSDevice64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_OSX64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_OSXARM64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
+        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
+        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <DCC_RangeChecking>true</DCC_RangeChecking>
+        <DCC_IntegerOverflowCheck>true</DCC_IntegerOverflowCheck>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Android64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_iOSDevice64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_OSX64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_OSXARM64)'!=''">
+        <BT_BuildType>Debug</BT_BuildType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
+        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
+        <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="Platform\NTizgin.Platform.GtkBackend.pas" />
+        <DCCReference Include="..\..\..\nbDevopsCockpit\src\nbTextDocument.pas" />
+        <DCCReference Include="..\..\..\nbDevopsCockpit\src\nbCodeEditor.pas" />
+        <DCCReference Include="..\..\..\nbDevopsCockpit\src\nbVectorButton.pas" />
+        <DCCReference Include="App\NTizgin.App.Startup.pas" />
+        <DCCReference Include="App\NTizgin.App.Paths.pas" />
+        <DCCReference Include="App\NTizgin.App.Settings.pas" />
+        <DCCReference Include="App\NTizgin.App.Migration.pas" />
+        <DCCReference Include="App\NTizgin.App.NetworkAvailability.pas" />
+        <DCCReference Include="Auth\NTizgin.Auth.Session.pas" />
+        <DCCReference Include="Database\NTizgin.Database.Local.pas" />
+        <DCCReference Include="Navigation\NTizgin.UserNavigation.Repository.pas" />
+        <DCCReference Include="Broadcast\NTizgin.Broadcast.Coordinator.pas" />
+        <DCCReference Include="Servers\NTizgin.Servers.Model.pas" />
+        <DCCReference Include="Servers\NTizgin.Servers.Repository.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.Model.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.Repository.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.RunModel.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.RunRepository.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.Runner.pas" />
+        <DCCReference Include="Formatters\NTizgin.Formatter.Registry.pas" />
+        <DCCReference Include="Formatters\NTizgin.Formatter.SQL.pas" />
+        <DCCReference Include="Formatters\NTizgin.Formatter.JSON.pas" />
+        <DCCReference Include="Formatters\NTizgin.Formatter.Ini.pas" />
+        <DCCReference Include="Scripts\NTizgin.Scripts.Pane.pas">
+            <Form>NTizginScriptsPane</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="Servers\NTizgin.SSHKeys.Service.pas" />
+        <DCCReference Include="Servers\NTizgin.SSHKeys.Repository.pas" />
+        <DCCReference Include="SFTP\NTizgin.SFTP.Types.pas" />
+        <DCCReference Include="SFTP\NTizgin.SFTP.TransferManager.pas" />
+        <DCCReference Include="SFTP\NTizgin.SFTP.Control.pas" />
+        <DCCReference Include="Terminal\NTizgin.Terminal.Pane.pas" />
+        <DCCReference Include="Terminal\NTizgin.Terminal.ThemeCoordinator.pas" />
+        <DCCReference Include="Terminal\NTizgin.Terminal.ThemePaths.pas" />
+        <DCCReference Include="Platform\NTizgin.Platform.Fonts.pas" />
+        <DCCReference Include="Platform\NTizgin.Platform.SecretStore.pas" />
+        <DCCReference Include="Platform\NTizgin.Platform.Fonts.Windows.pas" />
+        <DCCReference Include="Platform\NTizgin.Platform.Fonts.Linux.pas" />
+        <DCCReference Include="Platform\NTizgin.Platform.Fonts.Mac.pas" />
+        <DCCReference Include="Terminal\NTizgin.Terminal.ThemePanel.pas">
+            <Form>NTizginTerminalThemePanel</Form>
+        </DCCReference>
+        <DCCReference Include="Workspace\NTizgin.Workspace.ContentFactory.pas" />
+        <DCCReference Include="Workspace\NTizgin.Workspace.Serializer.pas" />
+        <DCCReference Include="Theme\NTizgin.Theme.Manager.pas" />
+        <DCCReference Include="Servers\NTizgin.Servers.Pane.pas">
+            <Form>NTizginServersPane</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="Settings\NTizgin.Settings.AppearancePane.pas">
+            <Form>NTizginAppearancePane</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="Settings\NTizgin.Settings.ShortcutsPane.pas">
+            <Form>NTizginShortcutSettingsPane</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="SFTP\NTizgin.SFTP.Frame.pas">
+            <Form>NTizginSFTPFrame</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="SFTP\NTizgin.FileEditor.Frame.pas">
+            <Form>NTizginFileEditorFrame</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="SFTP\NTizgin.FileEditor.Pane.pas" />
+        <DCCReference Include="Theme\uFmxStyleRecolor.pas" />
+        <DCCReference Include="UI\NTizgin.UI.Icons.pas" />
+        <DCCReference Include="UI\NTizgin.UI.Shortcuts.pas" />
+        <DCCReference Include="UI\NTizgin.UI.MainForm.pas">
+            <Form>NTizginMainForm</Form>
+        </DCCReference>
+        <DCCReference Include="UI\NTizgin.UI.TerminalWindow.pas">
+            <Form>NTizginTerminalWindow</Form>
+            <DesignClass>TForm</DesignClass>
+        </DCCReference>
+        <DCCReference Include="Terminal\NTizgin.Terminal.ScriptsPanel.pas">
+            <Form>NTizginTerminalScriptsPanel</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\..\..\nbDevopsCockpit\src\nbCodeEditorFindBar.pas">
+            <Form>nbCodeEditorFindBar</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType />
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">nTizgin.dpr</Source>
+                </Source>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Android">False</Platform>
+                <Platform value="Android64">True</Platform>
+                <Platform value="iOSDevice64">True</Platform>
+                <Platform value="iOSSimARM64">True</Platform>
+                <Platform value="Linux64">True</Platform>
+                <Platform value="OSX64">True</Platform>
+                <Platform value="OSXARM64">True</Platform>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+            <Deployment Version="5">
+                <DeployFile LocalName="$(BDS)\Redist\iossimulator\libcgunwind.1.0.dylib" Class="DependencyModule">
+                    <Platform Name="iOSSimulator">
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="$(BDS)\Redist\iossimulator\libpcre.dylib" Class="DependencyModule">
+                    <Platform Name="iOSSimulator">
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="$(BDS)\Redist\osx32\libcgunwind.1.0.dylib" Class="DependencyModule">
+                    <Platform Name="OSX32">
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/files/winui3.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>winui3.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/1984 Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/1984 Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/1984 Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/1984 Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Atom One Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Atom One Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Atom One Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Atom One Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Aubergine.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aubergine.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Aubergine.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aubergine.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Aura.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aura.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Aura.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aura.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ayu Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ayu Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ayu Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ayu Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Basic.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Basic.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Basic.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Basic.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Catppuccin Latte.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Latte.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Catppuccin Latte.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Latte.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Catppuccin Mocha.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Mocha.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Catppuccin Mocha.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Mocha.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cobalt2.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cobalt2.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cobalt2.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cobalt2.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cyberpunk Scarlet.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk Scarlet.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cyberpunk Scarlet.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk Scarlet.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cyberpunk.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Cyberpunk.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Dia De Muertos.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dia De Muertos.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Dia De Muertos.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dia De Muertos.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Diwali.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Diwali.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Diwali.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Diwali.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Dracula.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dracula.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Dracula.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dracula.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Everforest Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Everforest Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Everforest Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Everforest Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Flexoki Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Flexoki Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Flexoki Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Flexoki Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Grass.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Grass.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Grass.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Grass.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Gruvbox Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Gruvbox Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Gruvbox Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Gruvbox Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Blue.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Blue.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Blue.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Blue.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Green.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Green.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Green.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Green.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Red.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Red.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Hacker Red.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Red.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Halloween.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Halloween.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Halloween.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Halloween.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Homebrew.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Homebrew.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Homebrew.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Homebrew.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Dragon.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Dragon.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Dragon.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Dragon.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Lotus.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Lotus.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Lotus.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Lotus.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Wave.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Wave.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Kanagawa Wave.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Wave.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Light Owl.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Light Owl.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Light Owl.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Light Owl.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Man Page.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Man Page.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Man Page.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Man Page.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Manhattan.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Manhattan.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Manhattan.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Manhattan.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Material Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Material Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Material Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Material Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Monokai.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Monokai.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Monokai.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Monokai.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Movember.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Movember.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Movember.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Movember.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Night Owl.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Night Owl.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Night Owl.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Night Owl.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Nord Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Nord Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Nord Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Nord Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Novel.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Novel.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Novel.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Novel.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ocean.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ocean.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Ocean.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ocean.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Octocat Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Octocat Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Octocat Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Octocat Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Peach Fresh.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Peach Fresh.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Peach Fresh.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Peach Fresh.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Plastic World.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Plastic World.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Plastic World.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Plastic World.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Pro.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Pro.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Pro.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Pro.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Red Sands.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Red Sands.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Red Sands.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Red Sands.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Romania Day.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Romania Day.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Romania Night.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Romania Night.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine Dawn.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Dawn.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine Dawn.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Dawn.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine Moon.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Moon.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine Moon.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Moon.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Rosé Pine.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Silver Aerogel.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Silver Aerogel.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Silver Aerogel.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Silver Aerogel.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Solarized Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Solarized Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Solarized Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Solarized Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Termius Dark.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Termius Dark.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Dark.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Termius Light.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Termius Light.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Light.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Tokyo Day.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Tokyo Day.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Tokyo Night.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Tokyo Night.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Winter Day.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Winter Day.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Day.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Winter Night.style" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/styles/Winter Night.style" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Night.style</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/1984 Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/1984 Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/1984 Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/1984 Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>1984 Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Atom One Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Atom One Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Atom One Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Atom One Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Atom One Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Aubergine.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aubergine.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Aubergine.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aubergine.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Aura.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aura.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Aura.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Aura.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ayu Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ayu Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ayu Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ayu Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ayu Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Basic.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Basic.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Basic.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Basic.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Catppuccin Latte.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Latte.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Catppuccin Latte.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Latte.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Catppuccin Mocha.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Mocha.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Catppuccin Mocha.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Catppuccin Mocha.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cobalt2.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cobalt2.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cobalt2.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cobalt2.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cyberpunk Scarlet.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk Scarlet.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cyberpunk Scarlet.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk Scarlet.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cyberpunk.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Cyberpunk.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Cyberpunk.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Dia De Muertos.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dia De Muertos.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Dia De Muertos.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dia De Muertos.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Diwali.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Diwali.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Diwali.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Diwali.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Dracula.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dracula.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Dracula.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Dracula.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Everforest Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Everforest Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Everforest Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Everforest Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Everforest Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Flexoki Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Flexoki Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Flexoki Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Flexoki Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Flexoki Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Grass.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Grass.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Grass.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Grass.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Gruvbox Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Gruvbox Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Gruvbox Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Gruvbox Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Gruvbox Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Blue.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Blue.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Blue.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Blue.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Green.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Green.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Green.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Green.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Red.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Red.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Hacker Red.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Hacker Red.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Halloween.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Halloween.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Halloween.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Halloween.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Homebrew.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Homebrew.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Homebrew.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Homebrew.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Dragon.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Dragon.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Dragon.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Dragon.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Lotus.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Lotus.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Lotus.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Lotus.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Wave.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Wave.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Kanagawa Wave.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Kanagawa Wave.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Light Owl.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Light Owl.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Light Owl.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Light Owl.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Man Page.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Man Page.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Man Page.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Man Page.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Manhattan.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Manhattan.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Manhattan.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Manhattan.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Material Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Material Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Material Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Material Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Material Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Monokai.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Monokai.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Monokai.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Monokai.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Movember.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Movember.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Movember.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Movember.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Night Owl.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Night Owl.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Night Owl.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Night Owl.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Nord Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Nord Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Nord Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Nord Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Nord Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Novel.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Novel.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Novel.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Novel.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ocean.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ocean.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Ocean.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Ocean.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Octocat Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Octocat Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Octocat Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Octocat Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Octocat Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Peach Fresh.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Peach Fresh.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Peach Fresh.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Peach Fresh.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Plastic World.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Plastic World.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Plastic World.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Plastic World.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Pro.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Pro.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Pro.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Pro.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Red Sands.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Red Sands.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Red Sands.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Red Sands.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Romania Day.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Romania Day.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Romania Night.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Romania Night.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Romania Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine Dawn.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Dawn.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine Dawn.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Dawn.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine Moon.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Moon.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine Moon.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine Moon.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Rosé Pine.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Rosé Pine.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Silver Aerogel.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Silver Aerogel.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Silver Aerogel.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Silver Aerogel.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Solarized Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Solarized Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Solarized Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Solarized Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Solarized Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Termius Dark.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Termius Dark.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Dark.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Termius Light.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Termius Light.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Termius Light.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Tokyo Day.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Tokyo Day.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Tokyo Night.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Tokyo Night.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Tokyo Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Winter Day.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Winter Day.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Day.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Winter Night.yml" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../assets/termius/Winter Night.yml" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\themes\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>Winter Night.yml</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../linux-libs/libsqlite3.so" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>1</Operation>
+                        <RemoteName>libsqlite3.so</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../linux-libs/libsqlite3.so" Configuration="Release" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>1</Operation>
+                        <RemoteName>libsqlite3.so</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="../../linux-libs/libssh2.so.1" Configuration="Debug" Class="File">
+                    <Platform Name="Linux64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>1</Operation>
+                        <RemoteName>libssh2.so.1</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="..\..\bin\Linux64\Release\nTizgin" Configuration="Release" Class="ProjectOutput">
+                    <Platform Name="Linux64">
+                        <RemoteName>nTizgin</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="..\..\bin\Win64\Release\nTizgin.exe" Configuration="Release" Class="ProjectOutput">
+                    <Platform Name="Win64">
+                        <RemoteName>nTizgin.exe</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="nTizgin.exe" Configuration="Debug" Class="ProjectOutput">
+                    <Platform Name="Win64">
+                        <RemoteName>nTizgin.exe</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile LocalName="nTizgin" Configuration="Debug" Class="ProjectOutput">
+                    <Platform Name="Linux64">
+                        <RemoteName>nTizgin</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployClass Name="AdditionalDebugSymbols">
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidFileProvider">
+                    <Platform Name="Android">
+                        <RemoteDir>res\xml</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\xml</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidLibnativeArmeabiFile">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\armeabi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidLibnativeArmeabiv7aFile">
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidLibnativeMipsFile">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\mips</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\mips</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidServiceOutput">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\arm64-v8a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidServiceOutput_Android32">
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashImageDef">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashImageDefV21">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-anydpi-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-anydpi-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStyles">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStylesV21">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStylesV31">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="AndroidSplashStylesV35">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values-v35</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values-v35</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_AdaptiveIcon">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-anydpi-v26</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-anydpi-v26</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_AdaptiveIconBackground">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_AdaptiveIconForeground">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_AdaptiveIconMonochrome">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_AdaptiveIconV33">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-anydpi-v33</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-anydpi-v33</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_Colors">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_ColorsDark">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values-night-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values-night-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_DefaultAppIcon">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon144">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon192">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xxxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xxxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon36">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-ldpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-ldpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon48">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-mdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-mdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon72">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-hdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-hdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_LauncherIcon96">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_NotificationIcon24">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-mdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-mdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_NotificationIcon36">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-hdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-hdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_NotificationIcon48">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_NotificationIcon72">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_NotificationIcon96">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xxxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xxxhdpi</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage426">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-small</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-small</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage470">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-normal</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-normal</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage640">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-large</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-large</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_SplashImage960">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-xlarge</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-xlarge</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_Strings">
+                    <Platform Name="Android">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\values</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_VectorizedNotificationIcon">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-anydpi-v24</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-anydpi-v24</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_VectorizedSplash">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_VectorizedSplashDark">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-night-anydpi-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-night-anydpi-v21</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_VectorizedSplashV31">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-anydpi-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-anydpi-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="Android_VectorizedSplashV31Dark">
+                    <Platform Name="Android">
+                        <RemoteDir>res\drawable-night-anydpi-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>res\drawable-night-anydpi-v31</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DebugSymbols">
+                    <Platform Name="iOSSimulator">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DependencyFramework">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.framework</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.framework</Extensions>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.framework</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="DependencyModule">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.dll;.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="DependencyPackage">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                        <Extensions>.dylib</Extensions>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                        <Extensions>.bpl</Extensions>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="File">
+                    <Platform Name="Android">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice32">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\Resources\StartUp\</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\Resources\StartUp\</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\Resources\StartUp\</RemoteDir>
+                        <Operation>0</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectAndroidManifest">
+                    <Platform Name="Android">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXDebug">
+                    <Platform Name="OSX64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXEntitlements">
+                    <Platform Name="OSX32">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXInfoPList">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOSXResource">
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\Resources</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\Resources</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\Resources</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Required="true" Name="ProjectOutput">
+                    <Platform Name="Android">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\arm64-v8a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Linux64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX32">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSX64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="OSXARM64">
+                        <RemoteDir>Contents\MacOS</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win32">
+                        <Operation>0</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectOutput_Android32">
+                    <Platform Name="Android64">
+                        <RemoteDir>library\lib\armeabi-v7a</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectUWPManifest">
+                    <Platform Name="Win32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64x">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSDeviceDebug">
+                    <Platform Name="iOSDevice32">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).app.dSYM\Contents\Resources\DWARF</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSEntitlements">
+                    <Platform Name="iOSDevice32">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSInfoPList">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSLaunchScreen">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen</RemoteDir>
+                        <Operation>64</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen</RemoteDir>
+                        <Operation>64</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="ProjectiOSResource">
+                    <Platform Name="iOSDevice32">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSDevice64">
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="UWP_DelphiLogo150">
+                    <Platform Name="Win32">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="UWP_DelphiLogo44">
+                    <Platform Name="Win32">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="Win64">
+                        <RemoteDir>Assets</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iOS_AppStore1024">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_AppIcon152">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_AppIcon167">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Launch2x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_LaunchDark2x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Notification40">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_Setting58">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPad_SpotLight80">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_AppIcon120">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_AppIcon180">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Launch2x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Launch3x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_LaunchDark2x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_LaunchDark3x">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\LaunchScreenImage.imageset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Notification40">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Notification60">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Setting58">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Setting87">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Spotlight120">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <DeployClass Name="iPhone_Spotlight80">
+                    <Platform Name="iOSDevice64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                    <Platform Name="iOSSimARM64">
+                        <RemoteDir>..\$(PROJECTNAME).launchscreen\Assets\AppIcon.appiconset</RemoteDir>
+                        <Operation>1</Operation>
+                    </Platform>
+                </DeployClass>
+                <ProjectRoot Platform="Android" Name="$(PROJECTNAME)" />
+                <ProjectRoot Platform="Android64" Name="$(PROJECTNAME)" />
+                <ProjectRoot Platform="iOSDevice32" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="iOSDevice64" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="iOSSimARM64" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="Linux64" Name="$(PROJECTNAME)" />
+                <ProjectRoot Platform="OSX32" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="OSX64" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="OSXARM64" Name="$(PROJECTNAME).app" />
+                <ProjectRoot Platform="Win32" Name="$(PROJECTNAME)" />
+                <ProjectRoot Platform="Win64" Name="$(PROJECTNAME)" />
+                <ProjectRoot Platform="Win64x" Name="$(PROJECTNAME)" />
+            </Deployment>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')" />
+    <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')" />
+    <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')" />
+    <PropertyGroup Condition="'$(NTIZGIN_EDITION)'=='Personal'">
+        <DCC_Define>NTIZGIN_PERSONAL;$(DCC_Define)</DCC_Define>
+        <DCC_ExeOutput>..\..\bin\$(Platform)\Personal</DCC_ExeOutput>
+        <DCC_DcuOutput>..\..\bin\$(Platform)\Personal\dcu</DCC_DcuOutput>
+    </PropertyGroup>
+    <Target Name="CopyNTizginThemes" AfterTargets="Build">
+        <ItemGroup>
+            <NTizginThemeFiles Include="$(MSBuildProjectDirectory)\..\..\assets\styles\*.style" />
+            <NTizginThemeFiles Include="$(MSBuildProjectDirectory)\..\..\assets\termius\*.yml" />
+        </ItemGroup>
+        <MakeDir Directories="$(DCC_ExeOutput)\themes" />
+        <Copy SourceFiles="@(NTizginThemeFiles)" DestinationFolder="$(DCC_ExeOutput)\themes" SkipUnchangedFiles="true" />
+    </Target>
+    <Target Name="CopyWin64RuntimeLibraries" AfterTargets="Build" Condition="'$(Platform)'=='Win64'">
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\..\nbDevopsCockpit\vendor\win64\libssh2.dll" DestinationFolder="$(DCC_ExeOutput)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(SQLCIPHER_LIBRARY)" DestinationFolder="$(DCC_ExeOutput)" SkipUnchangedFiles="true" Condition="Exists('$(SQLCIPHER_LIBRARY)')" />
+    </Target>
+</Project>

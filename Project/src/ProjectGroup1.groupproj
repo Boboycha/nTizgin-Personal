@@ -1,0 +1,36 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{4EAD0414-DCA4-4C1C-99E2-875EF8F0E3B9}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="nTizgin.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="nTizgin">
+        <MSBuild Projects="nTizgin.dproj"/>
+    </Target>
+    <Target Name="nTizgin:Clean">
+        <MSBuild Projects="nTizgin.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="nTizgin:Make">
+        <MSBuild Projects="nTizgin.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="nTizgin"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="nTizgin:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="nTizgin:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

@@ -1,0 +1,375 @@
+﻿object NTizginTerminalScriptsPanel: TNTizginTerminalScriptsPanel
+  Size.Width = 985.000000000000000000
+  Size.Height = 572.000000000000000000
+  Size.PlatformDefault = False
+  object RootLayout: TLayout
+    Align = Client
+    ClipChildren = True
+    Size.Width = 985.000000000000000000
+    Size.Height = 572.000000000000000000
+    Size.PlatformDefault = False
+    object ToolbarLayout: TLayout
+      Align = Top
+      Size.Width = 985.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      object TitleLabel: TLabel
+        Align = Client
+        StyledSettings = [Family, Size, Style]
+        Margins.Left = 8.000000000000000000
+        Margins.Right = 8.000000000000000000
+        Size.Width = 777.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.FontColor = claWhite
+        Text = #1057#1082#1088#1080#1087#1090#1099
+      end
+      object CloseButton: TButton
+        Align = Right
+        Position.X = 893.000000000000000000
+        Size.Width = 92.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1047#1072#1082#1088#1099#1090#1100
+        TextSettings.Trimming = None
+      end
+      object RunButton: TButton
+        Align = Right
+        Position.X = 793.000000000000000000
+        Size.Width = 100.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1047#1072#1087#1091#1089#1090#1080#1090#1100
+        TextSettings.Trimming = None
+      end
+    end
+    object StatusLabel: TLabel
+      Align = Bottom
+      StyledSettings = [Family, Size, Style]
+      Margins.Left = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 548.000000000000000000
+      Size.Width = 969.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = claWhite
+    end
+    object ScriptList: TUniListView
+      Align = Left
+      ClipChildren = True
+      Position.Y = 34.000000000000000000
+      Size.Width = 220.000000000000000000
+      Size.Height = 514.000000000000000000
+      Size.PlatformDefault = False
+      Columns = <
+        item
+          LayoutID = '{1A5A5F69-D9DA-417E-8BEC-963D0FB4862B}'
+          FieldName = 'name'
+          Caption = 'Name'
+          Width = 140.000000000000000000
+          MinWidth = 180.000000000000000000
+          MaxWidth = 600.000000000000000000
+          WidthMode = ucwmFill
+        end
+        item
+          LayoutID = '{91E797E9-827C-466B-AD72-FC63B241AB5F}'
+          FieldName = 'status'
+          Caption = 'Status'
+          Width = 140.000000000000000000
+          MinWidth = 60.000000000000000000
+          MaxWidth = 600.000000000000000000
+        end
+        item
+          LayoutID = '{0D42405B-6C8F-4EE7-9EF0-69B1E8041AB9}'
+          FieldName = 'latency_ms'
+          Caption = 'Latency'
+          Width = 90.000000000000000000
+          MinWidth = 60.000000000000000000
+          MaxWidth = 600.000000000000000000
+          DataType = ucdtInteger
+          Alignment = Trailing
+        end>
+      ColorRules = <>
+      Actions = <
+        item
+          Name = 'edit'
+          Caption = 'Edit'
+          Icon = uviEdit
+          Width = 30.000000000000000000
+          Visible = False
+        end
+        item
+          Name = 'delete'
+          Caption = 'Delete'
+          Icon = uviDelete
+          Width = 30.000000000000000000
+          Visible = False
+        end>
+      ActionVisibility = uavOnHover
+      CardTemplate.IconSize = 20.000000000000000000
+      CardTemplate.IconBoxSize = 40.000000000000000000
+      CardTemplate.InnerPadding = 12.000000000000000000
+      CardTemplate.TextGap = 3.000000000000000000
+      CardTemplate.MaxCardHeight = 240.000000000000000000
+      CardTemplate.TitleField = 'title'
+      CardTemplate.TextField = 'text'
+      CardTemplate.DetailField = 'detail'
+      CardTemplate.IconField = 'icon'
+      CardTemplate.StatusField = 'status'
+      ListHeaderHeight = 36.000000000000000000
+      ListRowHeight = 34.000000000000000000
+      ListFilterHeight = 28.000000000000000000
+      ListFooterHeight = 32.000000000000000000
+      CardTreeRootCaption = 'Root'
+      CardTreeExplorerParentEmphasis = 0.079999998211860660
+      CardTreeParentBackgroundColor = xFFC4CCD0
+      CardTreeNavigationIconColor = xFF32364A
+      CardTreeNavigationIconSize = 18.000000000000000000
+      CardTreeHierarchyIndent = 24.000000000000000000
+      CardTreeHierarchySpacing = 8.000000000000000000
+      CardTreeBreadcrumbHeight = 36.000000000000000000
+      CardTreeBreadcrumbSpacing = 8.000000000000000000
+      CardTreeBreadcrumbTextColor = xFF707583
+      CardTreeBreadcrumbHotColor = xFF32364A
+      CardTreeBreadcrumbSeparator = #1074#1026#1108
+      TreeKeyField = 'id'
+      TreeParentField = 'parent_id'
+      TreeColumn = 'name'
+      TreeIndent = 18.000000000000000000
+      TreeHasChildrenField = 'has_children'
+      CardMinWidth = 260.000000000000000000
+      CardMaxWidth = 420.000000000000000000
+      CardWidth = 300.000000000000000000
+      CardHeight = 72.000000000000000000
+      HorizontalGap = 10.000000000000000000
+      VerticalGap = 10.000000000000000000
+      ContentPadding = 10.000000000000000000
+      CornerRadius = 8.000000000000000000
+      PanThreshold = 5.000000000000000000
+      SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+      ThemeName = 'Termius Light'
+      FontSize = 12.000000000000000000
+      TitleFontSize = 15.000000000000000000
+      DetailFontSize = 12.000000000000000000
+      BackgroundColor = xFFD5DDE0
+      CardColor = xFFD1D9DC
+      CardHotColor = xFFC8D0D4
+      CardSelectedColor = xA4606574
+      TextColor = xFF32364A
+      SecondaryTextColor = xFF707583
+      AccentColor = xFF32364A
+      HeaderColor = xFFCAD3D6
+      AlternateRowColor = xFFCED7DA
+      FooterColor = xFFCCD5D8
+      GridColor = xFFA3ADB1
+    end
+    object VariablesPanel: TLayout
+      Align = Right
+      Margins.Left = 8.000000000000000000
+      Position.X = 665.000000000000000000
+      Position.Y = 34.000000000000000000
+      Size.Width = 320.000000000000000000
+      Size.Height = 514.000000000000000000
+      Size.PlatformDefault = False
+      object VariableInfoLabel: TLabel
+        Align = Bottom
+        StyledSettings = [Family, Size, Style]
+        Margins.Top = 4.000000000000000000
+        Position.Y = 470.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 44.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.FontColor = claWhite
+        Text = #1042#1099#1073#1077#1088#1080#1090#1077' '#1087#1077#1088#1077#1084#1077#1085#1085#1091#1102
+      end
+      object VariableSaveButton: TButton
+        Align = Bottom
+        Position.Y = 436.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 30.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100' Value'
+        TextSettings.Trimming = None
+      end
+      object VariableValueEdit: TEdit
+        Touch.InteractiveGestures = [LongTap, DoubleTap]
+        Align = Bottom
+        Position.Y = 402.000000000000000000
+        Margins.Top = 4.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 30.000000000000000000
+        Size.PlatformDefault = False
+        TextPrompt = 'per-server value'
+      end
+      object VariableValueDeleteButton: TButton
+        Align = Bottom
+        Position.Y = 370.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 28.000000000000000000
+        Size.PlatformDefault = False
+        Visible = False
+        Text = #1059#1076#1072#1083#1080#1090#1100' '#1101#1083#1077#1084#1077#1085#1090
+      end
+      object VariableValueAddButton: TButton
+        Align = Bottom
+        Position.Y = 338.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 28.000000000000000000
+        Size.PlatformDefault = False
+        Visible = False
+        Text = #1044#1086#1073#1072#1074#1080#1090#1100' '#1101#1083#1077#1084#1077#1085#1090
+      end
+      object VariableValuesList: TUniListView
+        Align = Bottom
+        ClipChildren = True
+        Editable = True
+        Position.Y = 234.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Size.Width = 320.000000000000000000
+        Size.Height = 100.000000000000000000
+        Size.PlatformDefault = False
+        Visible = False
+        ViewMode = uvmList
+        Columns = <
+          item
+            LayoutID = '{C65EDCBC-61CC-43FA-91FA-0B374306A98B}'
+            FieldName = 'value'
+            Caption = #1069#1083#1077#1084#1077#1085#1090' '#1089#1087#1080#1089#1082#1072
+            Width = 260.000000000000000000
+            MinWidth = 100.000000000000000000
+            MaxWidth = 800.000000000000000000
+            WidthMode = ucwmFill
+          end>
+        ColorRules = <>
+        Actions = <>
+        ListHeaderHeight = 30.000000000000000000
+        ListRowHeight = 30.000000000000000000
+      end
+      object VariableList: TUniListView
+        Align = Client
+        ClipChildren = True
+        Size.Width = 320.000000000000000000
+        Size.Height = 398.000000000000000000
+        Size.PlatformDefault = False
+        Columns = <
+          item
+            LayoutID = '{0F6AA243-CFA2-4E56-BB58-E0A08272C9C7}'
+            FieldName = 'name'
+            Caption = 'Name'
+            Width = 140.000000000000000000
+            MinWidth = 180.000000000000000000
+            MaxWidth = 600.000000000000000000
+            WidthMode = ucwmFill
+          end
+          item
+            LayoutID = '{EF1D25B0-8961-4A58-99A7-DC2913D58B12}'
+            FieldName = 'status'
+            Caption = 'Status'
+            Width = 140.000000000000000000
+            MinWidth = 60.000000000000000000
+            MaxWidth = 600.000000000000000000
+          end
+          item
+            LayoutID = '{95ABD3AE-B549-4B3D-B82C-97AD22B63DEA}'
+            FieldName = 'latency_ms'
+            Caption = 'Latency'
+            Width = 90.000000000000000000
+            MinWidth = 60.000000000000000000
+            MaxWidth = 600.000000000000000000
+            DataType = ucdtInteger
+            Alignment = Trailing
+          end>
+        ColorRules = <>
+        Actions = <
+          item
+            Name = 'edit'
+            Caption = 'Edit'
+            Icon = uviEdit
+            Width = 30.000000000000000000
+            Visible = False
+          end
+          item
+            Name = 'delete'
+            Caption = 'Delete'
+            Icon = uviDelete
+            Width = 30.000000000000000000
+            Visible = False
+          end>
+        CardTemplate.IconSize = 20.000000000000000000
+        CardTemplate.IconBoxSize = 40.000000000000000000
+        CardTemplate.InnerPadding = 12.000000000000000000
+        CardTemplate.TextGap = 3.000000000000000000
+        CardTemplate.MaxCardHeight = 240.000000000000000000
+        CardTemplate.TitleField = 'title'
+        CardTemplate.TextField = 'text'
+        CardTemplate.DetailField = 'detail'
+        CardTemplate.IconField = 'icon'
+        CardTemplate.StatusField = 'status'
+        ListHeaderHeight = 36.000000000000000000
+        ListRowHeight = 34.000000000000000000
+        ListFilterHeight = 28.000000000000000000
+        ListFooterHeight = 32.000000000000000000
+        CardTreeRootCaption = 'Root'
+        CardTreeExplorerParentEmphasis = 0.079999998211860660
+        CardTreeParentBackgroundColor = xFFC4CCD0
+        CardTreeNavigationIconColor = xFF32364A
+        CardTreeNavigationIconSize = 18.000000000000000000
+        CardTreeHierarchyIndent = 24.000000000000000000
+        CardTreeHierarchySpacing = 8.000000000000000000
+        CardTreeBreadcrumbHeight = 36.000000000000000000
+        CardTreeBreadcrumbSpacing = 8.000000000000000000
+        CardTreeBreadcrumbTextColor = xFF707583
+        CardTreeBreadcrumbHotColor = xFF32364A
+        CardTreeBreadcrumbSeparator = #1074#1026#1108
+        TreeKeyField = 'id'
+        TreeParentField = 'parent_id'
+        TreeColumn = 'name'
+        TreeIndent = 18.000000000000000000
+        TreeHasChildrenField = 'has_children'
+        CardMinWidth = 260.000000000000000000
+        CardMaxWidth = 420.000000000000000000
+        CardWidth = 300.000000000000000000
+        CardHeight = 72.000000000000000000
+        HorizontalGap = 10.000000000000000000
+        VerticalGap = 10.000000000000000000
+        ContentPadding = 10.000000000000000000
+        CornerRadius = 8.000000000000000000
+        PanThreshold = 5.000000000000000000
+        SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+        ThemeName = 'Termius Light'
+        FontSize = 12.000000000000000000
+        TitleFontSize = 15.000000000000000000
+        DetailFontSize = 12.000000000000000000
+        BackgroundColor = xFFD5DDE0
+        CardColor = xFFD1D9DC
+        CardHotColor = xFFC8D0D4
+        CardSelectedColor = xA4606574
+        TextColor = xFF32364A
+        SecondaryTextColor = xFF707583
+        AccentColor = xFF32364A
+        HeaderColor = xFFCAD3D6
+        AlternateRowColor = xFFCED7DA
+        FooterColor = xFFCCD5D8
+        GridColor = xFFA3ADB1
+      end
+    end
+    object CodeEditor: TnbCodeEditor
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      Caret.Color = xFF62B8FF
+      DataDetectorTypes = []
+      StyledSettings = []
+      TextSettings.Font.Family = 'Cascadia Mono'
+      TextSettings.FontColor = xFFD8DEE9
+      Align = Client
+      Margins.Left = 8.000000000000000000
+      Size.Width = 429.000000000000000000
+      Size.Height = 514.000000000000000000
+      Size.PlatformDefault = False
+      Viewport.Width = 400.000000000000000000
+      Viewport.Height = 510.000000000000000000
+    end
+  end
+end

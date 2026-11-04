@@ -1,0 +1,988 @@
+﻿object NTizginScriptsPane: TNTizginScriptsPane
+  Size.Width = 1418.000000000000000000
+  Size.Height = 720.000000000000000000
+  Size.PlatformDefault = False
+  object RootLayout: TLayout
+    Align = Client
+    Size.Width = 1418.000000000000000000
+    Size.Height = 720.000000000000000000
+    Size.PlatformDefault = False
+
+    object ScriptsDockPane: TnbDockingPaneHost
+      Align = Client
+      Size.Width = 1418.000000000000000000
+      Size.Height = 720.000000000000000000
+      Size.PlatformDefault = False
+      BackgroundColor = claNull
+      TabBarColor = xFFE5E5E5
+      TabActiveColor = claWhite
+      TabInactiveColor = xFFD0D0D0
+      TabHoverColor = xFFEEEEEE
+      TabTextColor = xFF202020
+      AccentColor = xFF3D6FB5
+      SplitterSize = 4.000000000000000000
+      SplitterColor = claNull
+      AutoMatchBg = False
+      object ScriptListDockPanel: TnbDockingPaneContent
+        Align = Left
+        Fill.Color = xFF2A2A2A
+        Size.Width = 280.000000000000000000
+        Size.Height = 672.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFF424242
+        Caption = #1057#1082#1088#1080#1087#1090#1099
+        HeaderDragEnabled = True
+        AllowResize = [rsHorizontal]
+        MinPaneWidth = 220.000000000000000000
+        MinPaneHeight = 50.000000000000000000
+        CanClosePane = False
+        HeaderContent = ScriptListHeaderContent
+        HeaderActions = <
+          item
+            Id = 'script-add'
+            Glyph = 'plus'
+            Hint = 'Добавить скрипт'
+            Action = ActAdd
+          end
+          item
+            Id = 'script-add-transient'
+            Glyph = 'scripts'
+            Hint = 'Одноразовый скрипт'
+            Action = ActAddTransient
+          end
+          item
+            Id = 'script-edit'
+            Glyph = 'edit'
+            Hint = 'Изменить скрипт'
+            Action = ActEdit
+          end
+          item
+            Id = 'script-delete'
+            Glyph = 'delete'
+            Hint = 'Удалить скрипт'
+            Action = ActDelete
+          end
+          item
+            Id = 'script-run-mode'
+            Glyph = 'play'
+            Hint = 'Выбрать серверы'
+            Action = ActRunMode
+          end>
+        object ScriptListHeaderContent: TLayout
+          Align = MostTop
+          HitTest = True
+          Margins.Left = 4.000000000000000000
+          Margins.Right = 4.000000000000000000
+          Size.Width = 272.000000000000000000
+          Size.Height = 33.000000000000000000
+          Size.PlatformDefault = False
+          object ScriptSearchBorder: TRectangle
+            Align = Client
+            Fill.Kind = None
+            Margins.Left = 2.000000000000000000
+            Margins.Top = 2.000000000000000000
+            Margins.Right = 2.000000000000000000
+            Margins.Bottom = 2.000000000000000000
+            Size.Width = 268.000000000000000000
+            Size.Height = 29.000000000000000000
+            Size.PlatformDefault = False
+            Stroke.Color = xA1808080
+            XRadius = 3.000000000000000000
+            YRadius = 3.000000000000000000
+            object SearchEdit: TEdit
+              Touch.InteractiveGestures = [LongTap, DoubleTap]
+              Align = Client
+              StyleLookup = 'transparentedit'
+              Size.Width = 272.000000000000000000
+              Size.Height = 33.000000000000000000
+              Size.PlatformDefault = False
+              TextPrompt = #1055#1086#1080#1089#1082
+              OnChangeTracking = SearchEditChangeTracking
+              OnEnter = SearchEditEnter
+              OnExit = SearchEditExit
+            end
+          end
+        end
+        object ScriptList: TUniListView
+          Align = Client
+          ClipChildren = True
+          ActionVisibility = uavOnHover
+          HitTest = True
+          Size.Width = 280.000000000000000000
+          Size.Height = 672.000000000000000000
+          Size.PlatformDefault = False
+          Columns = <
+            item
+              LayoutID = '{A6B51228-6152-44DC-A37B-8014E505F4F9}'
+              FieldName = 'name'
+              Caption = 'Name'
+              Width = 140.000000000000000000
+              MinWidth = 180.000000000000000000
+              MaxWidth = 600.000000000000000000
+              WidthMode = ucwmFill
+            end
+            item
+              LayoutID = '{CF2675F8-C133-4D52-B92B-443E53B224FA}'
+              FieldName = 'status'
+              Caption = 'Status'
+              Width = 140.000000000000000000
+              MinWidth = 60.000000000000000000
+              MaxWidth = 600.000000000000000000
+            end
+            item
+              LayoutID = '{1F89C274-4D41-41EE-AC09-79B0FA6913B9}'
+              FieldName = 'latency_ms'
+              Caption = 'Latency'
+              Width = 90.000000000000000000
+              MinWidth = 60.000000000000000000
+              MaxWidth = 600.000000000000000000
+              DataType = ucdtInteger
+              Alignment = Trailing
+            end>
+          ColorRules = <>
+          Actions = <
+            item
+              Name = 'edit'
+              Caption = 'Edit'
+              Icon = uviEdit
+              Width = 30.000000000000000000
+            end
+            item
+              Name = 'delete'
+              Caption = 'Delete'
+              Icon = uviDelete
+              Width = 30.000000000000000000
+            end>
+          CardTemplate.IconSize = 20.000000000000000000
+          CardTemplate.IconBoxSize = 40.000000000000000000
+          CardTemplate.InnerPadding = 12.000000000000000000
+          CardTemplate.TextGap = 3.000000000000000000
+          CardTemplate.MaxCardHeight = 240.000000000000000000
+          CardTemplate.TitleField = 'title'
+          CardTemplate.TextField = 'text'
+          CardTemplate.DetailField = 'detail'
+          CardTemplate.IconField = 'icon'
+          CardTemplate.StatusField = 'status'
+          ListHeaderHeight = 36.000000000000000000
+          ListRowHeight = 34.000000000000000000
+          ListFilterHeight = 28.000000000000000000
+          ListFooterHeight = 32.000000000000000000
+          CardTreeRootCaption = 'Root'
+          CardTreeExplorerParentEmphasis = 0.079999998211860660
+          CardTreeParentBackgroundColor = xFFC4CCD0
+          CardTreeNavigationIconColor = xFF32364A
+          CardTreeNavigationIconSize = 18.000000000000000000
+          CardTreeHierarchyIndent = 24.000000000000000000
+          CardTreeHierarchySpacing = 8.000000000000000000
+          CardTreeBreadcrumbHeight = 36.000000000000000000
+          CardTreeBreadcrumbSpacing = 8.000000000000000000
+          CardTreeBreadcrumbTextColor = xFF707583
+          CardTreeBreadcrumbHotColor = xFF32364A
+          CardTreeBreadcrumbSeparator = #1074#1026#1108
+          TreeKeyField = 'id'
+          TreeParentField = 'parent_id'
+          TreeColumn = 'name'
+          TreeIndent = 18.000000000000000000
+          TreeHasChildrenField = 'has_children'
+          CardMinWidth = 260.000000000000000000
+          CardMaxWidth = 420.000000000000000000
+          CardWidth = 300.000000000000000000
+          CardHeight = 72.000000000000000000
+          HorizontalGap = 10.000000000000000000
+          VerticalGap = 10.000000000000000000
+          ContentPadding = 10.000000000000000000
+          CornerRadius = 8.000000000000000000
+          PanThreshold = 5.000000000000000000
+          SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+          ThemeName = 'Termius Light'
+          FontSize = 12.000000000000000000
+          TitleFontSize = 15.000000000000000000
+          DetailFontSize = 12.000000000000000000
+          BackgroundColor = xFFD5DDE0
+          CardColor = xFFD1D9DC
+          CardHotColor = xFFC8D0D4
+          CardSelectedColor = xA4606574
+          TextColor = xFF32364A
+          SecondaryTextColor = xFF707583
+          AccentColor = xFF32364A
+          HeaderColor = xFFCAD3D6
+          AlternateRowColor = xFFCED7DA
+          FooterColor = xFFCCD5D8
+          GridColor = xFFA3ADB1
+          OnItemClick = ScriptListItemClick
+        end
+      end
+      object ScriptEditorDockPanel: TnbDockingPaneContent
+        Align = Client
+        Fill.Color = xFF2A2A2A
+        Size.Width = 834.000000000000000000
+        Size.Height = 672.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFF424242
+        Caption = #1056#1077#1076#1072#1082#1090#1086#1088
+        HeaderDragEnabled = True
+        AllowResize = [rsHorizontal]
+        MinPaneWidth = 300.000000000000000000
+        MinPaneHeight = 50.000000000000000000
+        CanClosePane = False
+        HeaderContent = ScriptEditorHeaderContent
+        HeaderActions = <
+          item
+            Id = 'script-find'
+            Glyph = 'search'
+            Hint = 'Поиск'
+            Action = ActFind
+          end
+          item
+            Id = 'script-replace'
+            Glyph = 'replace'
+            Hint = 'Замена'
+            Action = ActReplace
+          end
+          item
+            Id = 'script-save'
+            Glyph = 'save'
+            Hint = 'Сохранить скрипт'
+            Action = ActSave
+          end
+          item
+            Id = 'script-format'
+            Glyph = 'scripts'
+            Hint = 'Форматировать скрипт'
+            Action = ActFormat
+          end
+          item
+            Id = 'script-wrap'
+            Glyph = 'list'
+            Hint = 'Перенос строк'
+            Action = ActWrap
+          end
+          item
+            Id = 'script-cancel'
+            Glyph = 'close'
+            Hint = 'Отменить редактирование'
+            Action = ActCancel
+          end>
+        object ScriptEditorHeaderContent: TLayout
+          Align = MostTop
+          HitTest = True
+          Margins.Left = 4.000000000000000000
+          Margins.Right = 4.000000000000000000
+          Size.Width = 826.000000000000000000
+          Size.Height = 33.000000000000000000
+          Size.PlatformDefault = False
+          object ScriptNameBorder: TRectangle
+            Align = Client
+            Fill.Kind = None
+            Margins.Left = 2.000000000000000000
+            Margins.Top = 2.000000000000000000
+            Margins.Right = 2.000000000000000000
+            Margins.Bottom = 2.000000000000000000
+            Size.Width = 822.000000000000000000
+            Size.Height = 29.000000000000000000
+            Size.PlatformDefault = False
+            Stroke.Color = xA1808080
+            XRadius = 3.000000000000000000
+            YRadius = 3.000000000000000000
+            object NameEdit: TEdit
+              Touch.InteractiveGestures = [LongTap, DoubleTap]
+              Align = Client
+              StyleLookup = 'transparentedit'
+              Size.Width = 826.000000000000000000
+              Size.Height = 33.000000000000000000
+              Size.PlatformDefault = False
+              TextPrompt = #1053#1072#1079#1074#1072#1085#1080#1077' '#1089#1082#1088#1080#1087#1090#1072
+            end
+          end
+        end
+        object EditorPanel: TLayout
+          Align = Client
+          Size.Width = 826.000000000000000000
+          Size.Height = 672.000000000000000000
+          Size.PlatformDefault = False
+          object ScriptEditorInnerDockPane: TnbDockingPaneHost
+            Align = Client
+            Size.Width = 826.000000000000000000
+            Size.Height = 672.000000000000000000
+            Size.PlatformDefault = False
+            BackgroundColor = claNull
+            SplitterSize = 4.000000000000000000
+            SplitterColor = claNull
+            AutoMatchBg = False
+            object ScriptCodeDockPanel: TnbDockingPaneContent
+              Align = Left
+              Fill.Color = xFF2A2A2A
+              Size.Width = 390.000000000000000000
+              Size.Height = 672.000000000000000000
+              Size.PlatformDefault = False
+              Caption = #1050#1086#1076
+              HeaderDragEnabled = False
+              AllowResize = [rsHorizontal]
+              MinPaneWidth = 260.000000000000000000
+              CanClosePane = False
+              ShowCloseButton = False
+
+              object CodeEditor: TnbCodeEditor
+                Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+                Caret.Color = xFF62B8FF
+                DataDetectorTypes = []
+                StyledSettings = []
+                TextSettings.Font.Family = 'Cascadia Mono'
+                TextSettings.FontColor = xFFD8DEE9
+                Align = Client
+                Margins.Left = 8.000000000000000000
+                Margins.Right = 8.000000000000000000
+                Size.Width = 282.000000000000000000
+                Size.Height = 596.000000000000000000
+                Size.PlatformDefault = False
+                Viewport.Width = 253.000000000000000000
+                Viewport.Height = 592.000000000000000000
+              end
+              object EditorStatusLabel: TLabel
+                Align = Bottom
+                Margins.Left = 8.000000000000000000
+                Margins.Right = 8.000000000000000000
+                Position.X = 8.000000000000000000
+                Position.Y = 646.000000000000000000
+                Size.Width = 810.000000000000000000
+                Size.Height = 26.000000000000000000
+                Size.PlatformDefault = False
+              end
+            end
+            object ScriptVariablesDockPanel: TnbDockingPaneContent
+              Align = Client
+              Fill.Color = xFF2A2A2A
+              Size.Width = 436.000000000000000000
+              Size.Height = 672.000000000000000000
+              Size.PlatformDefault = False
+              Caption = #1055#1077#1088#1077#1084#1077#1085#1085#1099#1077
+              HeaderDragEnabled = False
+              AllowResize = [rsHorizontal]
+              MinPaneWidth = 320.000000000000000000
+              CanClosePane = False
+              ShowCloseButton = False
+              object VariablePanel: TLayout
+                Align = Client
+                Margins.Left = 8.000000000000000000
+                Margins.Top = 8.000000000000000000
+                Margins.Right = 8.000000000000000000
+                Margins.Bottom = 8.000000000000000000
+                Size.Width = 520.000000000000000000
+                Size.Height = 580.000000000000000000
+                Size.PlatformDefault = False
+                object VariableList: TUniListView
+                  Align = Top
+                  ClipChildren = True
+                  HitTest = True
+                  Editable = True
+                  ViewMode = uvmList
+                  Margins.Bottom = 6.000000000000000000
+                  Position.Y = 24.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 360.000000000000000000
+                  Size.PlatformDefault = False
+                  Columns = <
+                    item
+                      LayoutID = '{87A1F300-941C-4409-B723-0BC10EB9BF53}'
+                      FieldName = 'name'
+                      Caption = #1048#1084#1103
+                      Width = 120.000000000000000000
+                      MinWidth = 90.000000000000000000
+                      MaxWidth = 600.000000000000000000
+                    end
+                    item
+                      LayoutID = '{10FD8BF2-C5D5-410E-975A-AD931129AEAF}'
+                      FieldName = 'kind'
+                      Caption = #1042#1080#1076
+                      Width = 72.000000000000000000
+                      MinWidth = 60.000000000000000000
+                      MaxWidth = 600.000000000000000000
+                      ReadOnly = True
+                    end
+                    item
+                      LayoutID = '{CA12E451-8FAB-4B22-BF6B-4A4963D80D64}'
+                      FieldName = 'value'
+                      Caption = #1047#1085#1072#1095#1077#1085#1080#1077
+                      Width = 180.000000000000000000
+                      MinWidth = 100.000000000000000000
+                      MaxWidth = 600.000000000000000000
+                      WidthMode = ucwmFill
+                    end
+                    item
+                      LayoutID = '{5B235D50-D37A-4B9A-8CF0-41EC6A75CB9D}'
+                      FieldName = 'source'
+                      Caption = #1048#1089#1090#1086#1095#1085#1080#1082
+                      Width = 78.000000000000000000
+                      MinWidth = 68.000000000000000000
+                      MaxWidth = 120.000000000000000000
+                      ReadOnly = True
+                    end>
+                  ColorRules = <>
+                  Actions = <>
+                  CardTemplate.IconSize = 20.000000000000000000
+                  CardTemplate.IconBoxSize = 40.000000000000000000
+                  CardTemplate.InnerPadding = 12.000000000000000000
+                  CardTemplate.TextGap = 3.000000000000000000
+                  CardTemplate.MaxCardHeight = 240.000000000000000000
+                  CardTemplate.TitleField = 'title'
+                  CardTemplate.TextField = 'text'
+                  CardTemplate.DetailField = 'detail'
+                  CardTemplate.IconField = 'icon'
+                  CardTemplate.StatusField = 'status'
+                  ListHeaderHeight = 36.000000000000000000
+                  ListRowHeight = 34.000000000000000000
+                  ListFilterHeight = 28.000000000000000000
+                  ListFooterHeight = 32.000000000000000000
+                  CardTreeRootCaption = 'Root'
+                  CardTreeExplorerParentEmphasis = 0.079999998211860660
+                  CardTreeParentBackgroundColor = xFFC4CCD0
+                  CardTreeNavigationIconColor = xFF32364A
+                  CardTreeNavigationIconSize = 18.000000000000000000
+                  CardTreeHierarchyIndent = 24.000000000000000000
+                  CardTreeHierarchySpacing = 8.000000000000000000
+                  CardTreeBreadcrumbHeight = 36.000000000000000000
+                  CardTreeBreadcrumbSpacing = 8.000000000000000000
+                  CardTreeBreadcrumbTextColor = xFF707583
+                  CardTreeBreadcrumbHotColor = xFF32364A
+                  CardTreeBreadcrumbSeparator = #1074#1026#1108
+                  TreeKeyField = 'id'
+                  TreeParentField = 'parent_id'
+                  TreeColumn = 'name'
+                  TreeIndent = 18.000000000000000000
+                  TreeHasChildrenField = 'has_children'
+                  CardMinWidth = 260.000000000000000000
+                  CardMaxWidth = 420.000000000000000000
+                  CardWidth = 300.000000000000000000
+                  CardHeight = 72.000000000000000000
+                  HorizontalGap = 10.000000000000000000
+                  VerticalGap = 10.000000000000000000
+                  ContentPadding = 10.000000000000000000
+                  CornerRadius = 8.000000000000000000
+                  PanThreshold = 5.000000000000000000
+                  SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+                  ThemeName = 'Termius Light'
+                  FontSize = 12.000000000000000000
+                  TitleFontSize = 15.000000000000000000
+                  DetailFontSize = 12.000000000000000000
+                  BackgroundColor = xFFD5DDE0
+                  CardColor = xFFD1D9DC
+                  CardHotColor = xFFC8D0D4
+                  CardSelectedColor = xA4606574
+                  TextColor = xFF32364A
+                  SecondaryTextColor = xFF707583
+                  AccentColor = xFF32364A
+                  HeaderColor = xFFCAD3D6
+                  AlternateRowColor = xFFCED7DA
+                  FooterColor = xFFCCD5D8
+                  GridColor = xFFA3ADB1
+                  OnItemClick = VariableListItemClick
+                  OnValidateEdit = VariableListValidateEdit
+                  OnFieldEdited = VariableListFieldEdited
+                end
+                object VarNameEdit: TEdit
+                  Touch.InteractiveGestures = [LongTap, DoubleTap]
+                  Align = Top
+                  Position.Y = 394.000000000000000000
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  TextPrompt = 'name'
+                end
+                object VarLabelEdit: TEdit
+                  Touch.InteractiveGestures = [LongTap, DoubleTap]
+                  Align = Top
+                  Enabled = False
+                  Position.Y = 430.000000000000000000
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  TextPrompt = 'Label'
+                end
+                object VarScopeCombo: TComboBox
+                  Align = Top
+                  Items.Strings = (
+                    'global'
+                    'per_server')
+                  ItemIndex = 0
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  Visible = False
+                end
+                object VarDefaultEdit: TEdit
+                  Touch.InteractiveGestures = [LongTap, DoubleTap]
+                  Align = Top
+                  Position.Y = 502.000000000000000000
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  TextPrompt = #1047#1085#1072#1095#1077#1085#1080#1077' '#1087#1086' '#1091#1084#1086#1083#1095#1072#1085#1080#1102
+                end
+                object VarRunValueEdit: TEdit
+                  Touch.InteractiveGestures = [LongTap, DoubleTap]
+                  Align = Top
+                  Position.Y = 542.000000000000000000
+                  Margins.Top = 8.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  TextPrompt = 'Value'
+                end
+                object VariableValuesList: TUniListView
+                  Align = Top
+                  ClipChildren = True
+                  Editable = True
+                  Margins.Top = 8.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 120.000000000000000000
+                  Size.PlatformDefault = False
+                  Visible = False
+                  ViewMode = uvmList
+                  Columns = <
+                    item
+                      LayoutID = '{E8579A98-0382-44A9-97AE-46EB7363CD6A}'
+                      FieldName = 'value'
+                      Caption = #1069#1083#1077#1084#1077#1085#1090' '#1089#1087#1080#1089#1082#1072
+                      Width = 300.000000000000000000
+                      MinWidth = 100.000000000000000000
+                      MaxWidth = 800.000000000000000000
+                      WidthMode = ucwmFill
+                    end>
+                  ColorRules = <>
+                  Actions = <>
+                  ListHeaderHeight = 30.000000000000000000
+                  ListRowHeight = 30.000000000000000000
+                  OnFieldEdited = VariableValuesFieldEdited
+                end
+                object VarValueAddButton: TButton
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 28.000000000000000000
+                  Size.PlatformDefault = False
+                  Visible = False
+                  Text = #1044#1086#1073#1072#1074#1080#1090#1100' '#1101#1083#1077#1084#1077#1085#1090
+                  OnClick = VarValueAddClick
+                end
+                object VarValueDeleteButton: TButton
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 28.000000000000000000
+                  Size.PlatformDefault = False
+                  Visible = False
+                  Text = #1059#1076#1072#1083#1080#1090#1100' '#1101#1083#1077#1084#1077#1085#1090
+                  OnClick = VarValueDeleteClick
+                end
+                object VarRunValueSaveButton: TButton
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Position.Y = 578.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100' Value'
+                  TextSettings.Trimming = None
+                  OnClick = VarRunValueSaveClick
+                end
+                object VarRequiredCheck: TCheckBox
+                  Align = Top
+                  Margins.Top = 6.000000000000000000
+                  Position.Y = 616.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 28.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1054#1073#1103#1079#1072#1090#1077#1083#1100#1085#1072#1103
+                end
+                object VarListCheck: TCheckBox
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 28.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1057#1087#1080#1089#1086#1082
+                  OnChange = VarListCheckChange
+                end
+                object VarSecretCheck: TCheckBox
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 28.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1057#1077#1082#1088#1077#1090#1085#1072#1103
+                end
+                object VarAddButton: TButton
+                  Align = Top
+                  Margins.Top = 8.000000000000000000
+                  Position.Y = 652.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1053#1086#1074#1072#1103' '#1087#1077#1088#1077#1084#1077#1085#1085#1072#1103
+                  TextSettings.Trimming = None
+                  OnClick = VarAddClick
+                end
+                object VarSaveButton: TButton
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Position.Y = 688.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100' '#1087#1077#1088#1077#1084#1077#1085#1085#1091#1102
+                  TextSettings.Trimming = None
+                  OnClick = VarSaveClick
+                end
+                object VarDeleteButton: TButton
+                  Align = Top
+                  Margins.Top = 4.000000000000000000
+                  Position.Y = 724.000000000000000000
+                  Size.Width = 520.000000000000000000
+                  Size.Height = 32.000000000000000000
+                  Size.PlatformDefault = False
+                  Text = #1059#1076#1072#1083#1080#1090#1100' '#1087#1077#1088#1077#1084#1077#1085#1085#1091#1102
+                  TextSettings.Trimming = None
+                  OnClick = VarDeleteClick
+                end
+              end
+            end
+          end
+        end
+      end
+      object ScriptServersDockPanel: TnbDockingPaneContent
+        Align = Right
+        Fill.Color = xFF2A2A2A
+        Size.Width = 300.000000000000000000
+        Size.Height = 672.000000000000000000
+        Size.PlatformDefault = False
+        Stroke.Color = xFF424242
+        Caption = #1057#1077#1088#1074#1077#1088#1099
+        HeaderDragEnabled = True
+        AllowResize = [rsHorizontal]
+        MinPaneWidth = 240.000000000000000000
+        MinPaneHeight = 50.000000000000000000
+        CanClosePane = False
+        HeaderActions = <
+          item
+            Id = 'script-execute'
+            Glyph = 'play'
+            Hint = 'Выполнить скрипт'
+            Action = ActExecute
+          end
+          item
+            Id = 'script-back'
+            Glyph = 'back'
+            Hint = 'Закрыть выбор серверов'
+            Action = ActBack
+          end>
+        object RunPanel: TLayout
+          Align = Client
+          Size.Width = 300.000000000000000000
+          Size.Height = 672.000000000000000000
+          Size.PlatformDefault = False
+          object RunTitleLabel: TLabel
+            Align = Top
+            Margins.Left = 8.000000000000000000
+            Margins.Top = 8.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 8.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+            Text = #1042#1099#1073#1077#1088#1080#1090#1077' '#1089#1077#1088#1074#1077#1088#1099
+          end
+          object RunHistoryCombo: TComboBox
+            Align = Top
+            Margins.Left = 8.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 40.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 0
+            OnChange = RunHistoryComboChange
+          end
+          object OutcomeFilterCombo: TComboBox
+            Align = Top
+            Margins.Left = 8.000000000000000000
+            Margins.Top = 4.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 76.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 1
+            Items.Strings = (
+              'Все'
+              'Успешно'
+              'Нет подключения'
+              'Авторизация'
+              'Ошибка выполнения'
+              'Прервано')
+            OnChange = OutcomeFilterComboChange
+          end
+          object ServerSearchEdit: TEdit
+            Touch.InteractiveGestures = [LongTap, DoubleTap]
+            Align = Top
+            Margins.Left = 8.000000000000000000
+            Margins.Top = 4.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 112.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 2
+            TextPrompt = #1055#1086#1080#1089#1082' '#1089#1077#1088#1074#1077#1088#1086#1074
+            OnChangeTracking = ServerSearchEditChangeTracking
+          end
+          object ShowSelectedCheck: TCheckBox
+            Align = Top
+            Margins.Left = 8.000000000000000000
+            Margins.Top = 4.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 148.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 28.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 3
+            Text = #1058#1086#1083#1100#1082#1086' '#1074#1099#1073#1088#1072#1085#1085#1099#1077
+            OnChange = ShowSelectedCheckChange
+          end
+          object ServerList: TUniListView
+            Align = Client
+            ClipChildren = True
+            HitTest = True
+            Margins.Left = 8.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 600.000000000000000000
+            Size.PlatformDefault = False
+            Columns = <
+              item
+                LayoutID = '{B8E99439-5799-475B-94F4-920FE518E882}'
+                FieldName = 'name'
+                Caption = 'Name'
+                Width = 140.000000000000000000
+                MinWidth = 180.000000000000000000
+                MaxWidth = 600.000000000000000000
+                WidthMode = ucwmFill
+              end
+              item
+                LayoutID = '{4F794430-177F-49EC-8F4E-106DE01B1407}'
+                FieldName = 'status'
+                Caption = 'Status'
+                Width = 140.000000000000000000
+                MinWidth = 60.000000000000000000
+                MaxWidth = 600.000000000000000000
+              end
+              item
+                LayoutID = '{1BC57649-DD62-4BE4-B348-35828D6A4ECE}'
+                FieldName = 'latency_ms'
+                Caption = 'Latency'
+                Width = 90.000000000000000000
+                MinWidth = 60.000000000000000000
+                MaxWidth = 600.000000000000000000
+                DataType = ucdtInteger
+                Alignment = Trailing
+              end>
+            ColorRules = <
+              item
+                FieldName = 'outcome'
+                Value = 'success'
+                UseThemeColors = True
+                ThemeTone = ucrttSuccess
+              end
+              item
+                FieldName = 'outcome'
+                Value = 'connection_failed'
+                UseThemeColors = True
+                ThemeTone = ucrttWarning
+              end
+              item
+                FieldName = 'outcome'
+                Value = 'authentication_failed'
+                UseThemeColors = True
+                ThemeTone = ucrttWarning
+              end
+              item
+                FieldName = 'outcome'
+                Value = 'execution_failed'
+                UseThemeColors = True
+                ThemeTone = ucrttDanger
+              end>
+            Actions = <
+              item
+                Name = 'edit'
+                Caption = 'Edit'
+                Icon = uviEdit
+                Width = 30.000000000000000000
+              end
+              item
+                Name = 'delete'
+                Caption = 'Delete'
+                Icon = uviDelete
+                Width = 30.000000000000000000
+              end>
+            CardTemplate.IconSize = 20.000000000000000000
+            CardTemplate.IconBoxSize = 40.000000000000000000
+            CardTemplate.InnerPadding = 12.000000000000000000
+            CardTemplate.TextGap = 3.000000000000000000
+            CardTemplate.MaxCardHeight = 240.000000000000000000
+            CardTemplate.TitleField = 'title'
+            CardTemplate.TextField = 'text'
+            CardTemplate.DetailField = 'detail'
+            CardTemplate.IconField = 'icon'
+            CardTemplate.StatusField = 'status'
+            ListHeaderHeight = 36.000000000000000000
+            ListRowHeight = 34.000000000000000000
+            ListFilterHeight = 28.000000000000000000
+            ListFooterHeight = 32.000000000000000000
+            CardTreeRootCaption = 'Root'
+            CardTreeExplorerParentEmphasis = 0.079999998211860660
+            CardTreeParentBackgroundColor = xFFC4CCD0
+            CardTreeNavigationIconColor = xFF32364A
+            CardTreeNavigationIconSize = 18.000000000000000000
+            CardTreeHierarchyIndent = 24.000000000000000000
+            CardTreeHierarchySpacing = 8.000000000000000000
+            CardTreeBreadcrumbHeight = 36.000000000000000000
+            CardTreeBreadcrumbSpacing = 8.000000000000000000
+            CardTreeBreadcrumbTextColor = xFF707583
+            CardTreeBreadcrumbHotColor = xFF32364A
+            CardTreeBreadcrumbSeparator = #1074#1026#1108
+            TreeKeyField = 'id'
+            TreeParentField = 'parent_id'
+            TreeColumn = 'name'
+            TreeIndent = 18.000000000000000000
+            TreeHasChildrenField = 'has_children'
+            MultiCheck = True
+            TreeCheckBoxes = True
+            CardMinWidth = 260.000000000000000000
+            CardMaxWidth = 420.000000000000000000
+            CardWidth = 300.000000000000000000
+            CardHeight = 72.000000000000000000
+            HorizontalGap = 10.000000000000000000
+            VerticalGap = 10.000000000000000000
+            ContentPadding = 10.000000000000000000
+            CornerRadius = 8.000000000000000000
+            PanThreshold = 5.000000000000000000
+            SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+            ThemeName = 'Termius Light'
+            FontSize = 12.000000000000000000
+            TitleFontSize = 15.000000000000000000
+            DetailFontSize = 12.000000000000000000
+            BackgroundColor = xFFD5DDE0
+            CardColor = xFFD1D9DC
+            CardHotColor = xFFC8D0D4
+            CardSelectedColor = xA4606574
+            TextColor = xFF32364A
+            SecondaryTextColor = xFF707583
+            AccentColor = xFF32364A
+            HeaderColor = xFFCAD3D6
+            AlternateRowColor = xFFCED7DA
+            FooterColor = xFFCCD5D8
+            GridColor = xFFA3ADB1
+            OnItemClick = ServerListItemClick
+          end
+          object RetryButton: TButton
+            Action = ActRetry
+            Align = Bottom
+            Margins.Left = 8.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 608.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 3
+            Text = 'Повторить выбранные'
+          end          object RunStatusLabel: TLabel
+            Align = Bottom
+            Margins.Left = 8.000000000000000000
+            Margins.Right = 8.000000000000000000
+            Position.X = 8.000000000000000000
+            Position.Y = 640.000000000000000000
+            Size.Width = 284.000000000000000000
+            Size.Height = 32.000000000000000000
+            Size.PlatformDefault = False
+          end
+        end
+      end
+    end
+  end
+  object Actions: TActionList
+    object ActAdd: TAction
+      Text = #1044#1086#1073#1072#1074#1080#1090#1100
+      OnExecute = AddExecute
+    end
+    object ActAddTransient: TAction
+      Text = #1054#1076#1085#1086#1088#1072#1079#1086#1074#1099#1081' '#1089#1082#1088#1080#1087#1090
+      OnExecute = AddTransientExecute
+    end
+    object ActEdit: TAction
+      Text = #1048#1079#1084#1077#1085#1080#1090#1100
+      OnExecute = EditExecute
+      OnUpdate = SelectionActionUpdate
+    end
+    object ActDelete: TAction
+      Text = #1059#1076#1072#1083#1080#1090#1100
+      OnExecute = DeleteExecute
+      OnUpdate = SelectionActionUpdate
+    end
+    object ActRunMode: TAction
+      Text = #1047#1072#1087#1091#1089#1090#1080#1090#1100
+      OnExecute = RunModeExecute
+      OnUpdate = RunModeActionUpdate
+    end
+    object ActSave: TAction
+      Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100
+      OnExecute = SaveExecute
+      OnUpdate = SaveActionUpdate
+    end
+    object ActCancel: TAction
+      Text = #1054#1090#1084#1077#1085#1072
+      OnExecute = CancelExecute
+      OnUpdate = SaveActionUpdate
+    end
+    object ActFormat: TAction
+      Text = #1060#1086#1088#1084#1072#1090
+      OnExecute = FormatExecute
+      OnUpdate = FormatActionUpdate
+    end
+    object ActFind: TAction
+      Text = #1055#1086#1080#1089#1082
+      OnExecute = FindExecute
+      OnUpdate = FindReplaceActionUpdate
+    end
+    object ActReplace: TAction
+      Text = #1047#1072#1084#1077#1085#1072
+      OnExecute = ReplaceExecute
+      OnUpdate = FindReplaceActionUpdate
+    end
+    object ActWrap: TAction
+      Text = #1055#1077#1088#1077#1085#1086#1089': '#1074#1082#1083
+      OnExecute = WrapExecute
+    end
+    object ActRetry: TAction
+      Text = 'Повторить выбранные'
+      OnExecute = RetryExecute
+      OnUpdate = RetryActionUpdate
+    end    object ActBack: TAction
+      Text = #1053#1072#1079#1072#1076
+      OnExecute = BackExecute
+    end
+    object ActExecute: TAction
+      Text = #1042#1099#1087#1086#1083#1085#1080#1090#1100
+      OnExecute = ExecuteScript
+      OnUpdate = ExecuteActionUpdate
+    end
+  end
+end

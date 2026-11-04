@@ -1,0 +1,157 @@
+﻿object NTizginSFTPFrame: TNTizginSFTPFrame
+  ClipChildren = True
+  Size.Width = 900.000000000000000000
+  Size.Height = 260.000000000000000000
+  Size.PlatformDefault = False
+  object TransferLabel: TLabel
+    Align = Bottom
+    StyledSettings = [Family, Size, Style]
+    Margins.Left = 8.000000000000000000
+    Margins.Right = 8.000000000000000000
+    Position.X = 8.000000000000000000
+    Position.Y = 236.000000000000000000
+    Size.Width = 884.000000000000000000
+    Size.Height = 24.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.FontColor = claWhite
+    Visible = False
+  end
+  object ProgressBar: TProgressBar
+    Align = Bottom
+    Max = 1.000000000000000000
+    Orientation = Horizontal
+    Position.Y = 230.000000000000000000
+    Size.Width = 900.000000000000000000
+    Size.Height = 6.000000000000000000
+    Size.PlatformDefault = False
+    Visible = False
+  end
+  object CancelButton: TButton
+    Align = Bottom
+    Enabled = False
+    Position.Y = 202.000000000000000000
+    Size.Width = 900.000000000000000000
+    Size.Height = 28.000000000000000000
+    Size.PlatformDefault = False
+    Text = #1054#1090#1084#1077#1085#1080#1090#1100' '#1087#1077#1088#1077#1076#1072#1095#1091
+    TextSettings.Trimming = None
+    Visible = False
+  end
+  object StatusLabel: TLabel
+    Align = Bottom
+    StyledSettings = [Family, Size, Style]
+    Margins.Left = 8.000000000000000000
+    Margins.Right = 8.000000000000000000
+    Position.X = 8.000000000000000000
+    Position.Y = 236.000000000000000000
+    Size.Width = 884.000000000000000000
+    Size.Height = 24.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.FontColor = claWhite
+    Text = 'SFTP'
+  end
+  object FilePanelsHost: TnbDockingPaneHost
+    Align = Client
+    Size.Width = 900.000000000000000000
+    Size.Height = 236.000000000000000000
+    Size.PlatformDefault = False
+    BackgroundColor = xFF101318
+    TabBarColor = xFF1B2028
+    TabActiveColor = xFF101318
+    TabInactiveColor = xFF1B2028
+    TabHoverColor = xFF1B2028
+    TabTextColor = xFFE8ECF2
+    AccentColor = xFF4FC3F7
+    SplitterSize = 5.000000000000000000
+    SplitterColor = xFF1B2028
+    AutoMatchBg = False
+    DesignChildrenOrientation = poHorizontal
+    object LeftLayout: TnbDockingPaneContent
+      Align = Left
+      Fill.Color = xFF101318
+      Size.Width = 445.000000000000000000
+      Size.Height = 236.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF4FC3F7
+      Caption = #1051#1086#1082#1072#1083#1100#1085#1099#1077' '#1092#1072#1081#1083#1099
+      HeaderDragEnabled = False
+      AllowResize = [rsHorizontal]
+      MinPaneWidth = 180.000000000000000000
+      MinPaneHeight = 120.000000000000000000
+      CanClosePane = False
+      ShowCloseButton = False
+      object LeftSelector: TComboBox
+        Align = Top
+        Margins.Left = 6.000000000000000000
+        Margins.Top = 4.000000000000000000
+        Margins.Right = 6.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Position.X = 7.000000000000000000
+        Position.Y = 35.000000000000000000
+        Size.Width = 431.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+      end
+      object LeftPane: TnbFilePane
+        Align = Client
+        ClipChildren = True
+        HitTest = True
+        Position.X = 1.000000000000000000
+        Position.Y = 75.000000000000000000
+        Size.Width = 443.000000000000000000
+        Size.Height = 160.000000000000000000
+        Size.PlatformDefault = False
+      end
+    end
+    object RightLayout: TnbDockingPaneContent
+      Align = Client
+      Fill.Color = xFF101318
+      Position.X = 450.000000000000000000
+      Size.Width = 450.000000000000000000
+      Size.Height = 236.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF4FC3F7
+      Caption = #1059#1076#1072#1083#1105#1085#1085#1099#1077' '#1092#1072#1081#1083#1099
+      HeaderDragEnabled = False
+      AllowResize = [rsHorizontal]
+      MinPaneWidth = 180.000000000000000000
+      MinPaneHeight = 120.000000000000000000
+      CanClosePane = False
+      ShowCloseButton = False
+      object RightSelector: TComboBox
+        Align = Top
+        Margins.Left = 6.000000000000000000
+        Margins.Top = 4.000000000000000000
+        Margins.Right = 6.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Position.X = 7.000000000000000000
+        Position.Y = 35.000000000000000000
+        Size.Width = 436.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+      end
+      object RightPane: TnbFilePane
+        Align = Client
+        ClipChildren = True
+        HitTest = True
+        Position.X = 1.000000000000000000
+        Position.Y = 75.000000000000000000
+        Size.Width = 448.000000000000000000
+        Size.Height = 160.000000000000000000
+        Size.PlatformDefault = False
+      end
+      object LocalPaneButton: TSpeedButton
+        Position.X = 1.000000000000000000
+        Position.Y = 35.000000000000000000
+        Size.Width = 30.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        StyleLookup = 'speedbuttonstyle'
+        Text = '<'
+        Hint = 'Скрыть локальную панель'
+        ShowHint = True
+        Visible = False
+      end
+    end
+  end
+end

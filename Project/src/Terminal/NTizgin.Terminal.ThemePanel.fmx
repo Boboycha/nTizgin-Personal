@@ -1,0 +1,161 @@
+﻿object NTizginTerminalThemePanel: TNTizginTerminalThemePanel
+  Size.Width = 300.000000000000000000
+  Size.Height = 680.000000000000000000
+  Size.PlatformDefault = False
+  object BackgroundRect: TRectangle
+    Align = Contents
+    Fill.Color = claBlack
+    Size.Width = 300.000000000000000000
+    Size.Height = 680.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Color = xFF404040
+  end
+  object HeaderLayout: TLayout
+    Align = Top
+    Size.Width = 300.000000000000000000
+    Size.Height = 44.000000000000000000
+    Size.PlatformDefault = False
+    object HeaderRect: TRectangle
+      Align = Contents
+      Fill.Color = claBlack
+      Size.Width = 300.000000000000000000
+      Size.Height = 44.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+    end
+    object TitleLabel: TLabel
+      Align = Client
+      StyledSettings = []
+      Margins.Left = 12.000000000000000000
+      Size.Width = 248.000000000000000000
+      Size.Height = 44.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = xFFE5E5E5
+      Text = #1058#1077#1084#1072' '#1090#1077#1088#1084#1080#1085#1072#1083#1072
+    end
+    object CloseButton: TButton
+      Align = Right
+      Margins.Top = 6.000000000000000000
+      Margins.Right = 6.000000000000000000
+      Margins.Bottom = 6.000000000000000000
+      Position.X = 260.000000000000000000
+      Position.Y = 6.000000000000000000
+      Size.Width = 34.000000000000000000
+      Size.Height = 32.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'X'
+      TextSettings.Trimming = None
+      OnClick = CloseButtonClick
+    end
+  end
+  object FontLayout: TLayout
+    Align = Top
+    Padding.Left = 12.000000000000000000
+    Padding.Top = 8.000000000000000000
+    Padding.Right = 12.000000000000000000
+    Padding.Bottom = 8.000000000000000000
+    Position.Y = 44.000000000000000000
+    Size.Width = 300.000000000000000000
+    Size.Height = 142.000000000000000000
+    Size.PlatformDefault = False
+    object FontLabel: TLabel
+      Align = Top
+      StyledSettings = []
+      Position.X = 12.000000000000000000
+      Position.Y = 8.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 22.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = xFFE5E5E5
+      Text = #1064#1088#1080#1092#1090
+    end
+    object FontFamilyCombo: TComboBox
+      Align = Top
+      Position.X = 12.000000000000000000
+      Position.Y = 30.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 34.000000000000000000
+      Size.PlatformDefault = False
+      OnChange = FontComboChange
+    end
+    object FontRowLayout: TLayout
+      Align = Top
+      Margins.Top = 8.000000000000000000
+      Position.X = 12.000000000000000000
+      Position.Y = 72.000000000000000000
+      Size.Width = 276.000000000000000000
+      Size.Height = 60.000000000000000000
+      Size.PlatformDefault = False
+      object SizeLayout: TLayout
+        Align = Right
+        Position.X = 202.000000000000000000
+        Size.Width = 74.000000000000000000
+        Size.Height = 60.000000000000000000
+        Size.PlatformDefault = False
+        object SizeLabel: TLabel
+          Align = Top
+          StyledSettings = []
+          Size.Width = 74.000000000000000000
+          Size.Height = 22.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.FontColor = xFFE5E5E5
+          Text = #1056#1072#1079#1084#1077#1088
+        end
+        object FontSizeCombo: TComboBox
+          Align = Client
+          Size.Width = 74.000000000000000000
+          Size.Height = 38.000000000000000000
+          Size.PlatformDefault = False
+          OnChange = FontComboChange
+        end
+      end
+      object StyleLayout: TLayout
+        Align = Client
+        Margins.Right = 8.000000000000000000
+        Size.Width = 194.000000000000000000
+        Size.Height = 60.000000000000000000
+        Size.PlatformDefault = False
+        object StyleLabel: TLabel
+          Align = Top
+          StyledSettings = []
+          Size.Width = 194.000000000000000000
+          Size.Height = 22.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.FontColor = xFFE5E5E5
+          Text = #1053#1072#1095#1077#1088#1090#1072#1085#1080#1077
+        end
+        object FontStyleCombo: TComboBox
+          Align = Client
+          Size.Width = 194.000000000000000000
+          Size.Height = 38.000000000000000000
+          Size.PlatformDefault = False
+          OnChange = FontComboChange
+        end
+      end
+    end
+  end
+  object DividerRect: TRectangle
+    Align = Top
+    Fill.Color = xFF404040
+    Position.Y = 186.000000000000000000
+    Size.Width = 300.000000000000000000
+    Size.Height = 1.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Kind = None
+  end
+  object ThemeScrollBox: TVertScrollBox
+    Align = Client
+    Size.Width = 300.000000000000000000
+    Size.Height = 493.000000000000000000
+    Size.PlatformDefault = False
+    Viewport.Width = 300.000000000000000000
+    Viewport.Height = 493.000000000000000000
+    object ThemeContentLayout: TLayout
+      Align = Top
+      Size.Width = 300.000000000000000000
+      Size.Height = 0.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+    end
+  end
+end

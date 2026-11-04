@@ -1,0 +1,88 @@
+﻿object NTizginFileEditorFrame: TNTizginFileEditorFrame
+  Size.Width = 440.000000000000000000
+  Size.Height = 260.000000000000000000
+  Size.PlatformDefault = False
+  object RootLayout: TLayout
+    Align = Client
+    Size.Width = 440.000000000000000000
+    Size.Height = 260.000000000000000000
+    Size.PlatformDefault = False
+    object Toolbar: TLayout
+      Align = Top
+      Size.Width = 440.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      object CloseButton: TButton
+        Align = Right
+        Hint = 'Закрыть редактор'
+        Size.Width = 74.000000000000000000
+        Size.Height = 38.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Закрыть'
+      end
+      object ExpandButton: TButton
+        Align = Right
+        Hint = 'Развернуть редактор'
+        Position.X = 286.000000000000000000
+        Size.Width = 80.000000000000000000
+        Size.Height = 38.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Развернуть'
+      end
+      object SaveButton: TButton
+        Align = Right
+        Enabled = False
+        Hint = 'Сохранить файл'
+        Position.X = 206.000000000000000000
+        Size.Width = 80.000000000000000000
+        Size.Height = 38.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Сохранить'
+        Visible = False
+      end
+      object EditButton: TButton
+        Align = Right
+        Hint = 'Разрешить редактирование'
+        Position.X = 126.000000000000000000
+        Size.Width = 80.000000000000000000
+        Size.Height = 38.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Изменить'
+      end
+      object FileNameLabel: TLabel
+        Align = Client
+        StyledSettings = [Family, Size, Style]
+        Margins.Left = 8.000000000000000000
+        Margins.Right = 8.000000000000000000
+        Size.Width = 110.000000000000000000
+        Size.Height = 38.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Файл'
+        TextSettings.FontColor = claWhite
+        TextSettings.VertAlign = Center
+      end
+    end
+    object StatusLabel: TLabel
+      Align = Bottom
+      StyledSettings = [Family, Size, Style]
+      Margins.Left = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 236.000000000000000000
+      Size.Width = 424.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = claWhite
+    end
+    object CodeEditor: TnbCodeEditor
+      Align = Client
+      CanFocus = True
+      ReadOnly = True
+      ShowScrollBars = True
+      Size.Width = 440.000000000000000000
+      Size.Height = 198.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+    end
+  end
+end

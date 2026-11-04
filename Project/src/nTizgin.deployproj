@@ -1,0 +1,2404 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <Import Condition="Exists('$(BDS)\bin\CodeGear.Deployment.targets')" Project="$(BDS)\bin\CodeGear.Deployment.targets"/>
+    <ProjectExtensions>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <PropertyGroup>
+        <DeviceId Condition="'$(Platform)'=='Android'"/>
+        <DeviceId Condition="'$(Platform)'=='Android64'"/>
+        <DeviceId Condition="'$(Platform)'=='iOSDevice64'"/>
+        <DeviceId Condition="'$(Platform)'=='iOSSimARM64'"/>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(Platform)'=='OSX64'"/>
+    <ItemGroup Condition="'$(Platform)'=='Win32'"/>
+    <ItemGroup Condition="'$(Platform)'=='Android64'"/>
+    <ItemGroup Condition="'$(Platform)'=='Android'"/>
+    <ItemGroup Condition="'$(Platform)'=='OSXARM64'"/>
+    <ItemGroup Condition="'$(Platform)'=='Win64'">
+        <DeployFile Include="..\..\bin\Win64\Release\nTizgin.exe" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>nTizgin.exe</RemoteName>
+            <DeployClass>ProjectOutput</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+            <Required>True</Required>
+        </DeployFile>
+        <DeployFile Include="nTizgin.exe" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>nTizgin.exe</RemoteName>
+            <DeployClass>ProjectOutput</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+            <Required>True</Required>
+        </DeployFile>
+    </ItemGroup>
+    <ItemGroup Condition="'$(Platform)'=='iOSDevice64'"/>
+    <ItemGroup Condition="'$(Platform)'=='iOSSimARM64'"/>
+    <ItemGroup Condition="'$(Platform)'=='Win64x'"/>
+    <ItemGroup Condition="'$(Platform)'=='Linux64'">
+        <DeployFile Include="../../assets/styles/Rosé Pine.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Solarized Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Light Owl.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Light Owl.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ocean.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ocean.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Red.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Red.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Peach Fresh.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Peach Fresh.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Material Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Dragon.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Dragon.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Octocat Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/1984 Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cobalt2.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cobalt2.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Termius Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Dracula.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dracula.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Gruvbox Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Blue.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Blue.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Dia De Muertos.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dia De Muertos.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Tokyo Day.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Aura.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aura.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Termius Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Octocat Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Tokyo Night.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ayu Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Lotus.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Lotus.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Rosé Pine Moon.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Moon.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Manhattan.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Manhattan.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Termius Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Novel.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Novel.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cyberpunk.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Homebrew.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Homebrew.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Grass.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Grass.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Nord Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Man Page.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Man Page.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Dracula.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dracula.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Winter Day.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Novel.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Novel.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Plastic World.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Plastic World.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ayu Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Dragon.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Dragon.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Tokyo Night.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Grass.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Grass.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Termius Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/1984 Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Rosé Pine Dawn.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Dawn.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Red.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Red.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Catppuccin Mocha.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Mocha.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Tokyo Day.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../linux-libs/libsqlite3.so" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>libsqlite3.so</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>1</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ayu Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Gruvbox Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Romania Day.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Romania Night.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Winter Night.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ocean.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ocean.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cyberpunk.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Catppuccin Latte.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Latte.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Solarized Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ayu Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Solarized Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/1984 Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/1984 Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Diwali.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Diwali.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine Moon.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Moon.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Halloween.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Halloween.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Wave.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Wave.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cyberpunk Scarlet.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk Scarlet.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Catppuccin Mocha.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Mocha.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Winter Day.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Monokai.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Monokai.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Everforest Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Pro.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Pro.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Everforest Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Basic.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Basic.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cyberpunk Scarlet.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk Scarlet.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Monokai.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Monokai.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Manhattan.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Manhattan.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Peach Fresh.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Peach Fresh.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Catppuccin Latte.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Latte.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Green.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Green.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Flexoki Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Plastic World.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Plastic World.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Pro.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Pro.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../linux-libs/libssh2.so.1" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>libssh2.so.1</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>1</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Atom One Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Wave.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Wave.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Everforest Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Blue.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Blue.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Red Sands.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Red Sands.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Red Sands.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Red Sands.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Aura.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aura.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Green.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Green.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Dia De Muertos.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dia De Muertos.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Light Owl.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Light Owl.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Nord Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Romania Night.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Silver Aerogel.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Silver Aerogel.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Gruvbox Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Solarized Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Lotus.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Lotus.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Nord Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Flexoki Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Octocat Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="nTizgin" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>nTizgin</RemoteName>
+            <DeployClass>ProjectOutput</DeployClass>
+            <Operation>1</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+            <Required>True</Required>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cobalt2.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cobalt2.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Winter Night.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Basic.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Basic.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Diwali.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Diwali.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Atom One Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Atom One Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Halloween.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Halloween.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Octocat Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Silver Aerogel.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Silver Aerogel.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Material Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Atom One Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/files/winui3.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>winui3.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Romania Day.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Aubergine.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aubergine.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Aubergine.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aubergine.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Night Owl.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Night Owl.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Night Owl.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Night Owl.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Nord Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Flexoki Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Material Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Everforest Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Man Page.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Man Page.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Movember.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Movember.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Homebrew.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Homebrew.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Material Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Movember.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Movember.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Gruvbox Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Flexoki Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine Dawn.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Dawn.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Rosé Pine.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Solarized Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Light Owl.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Light Owl.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ocean.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ocean.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Red.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Red.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Peach Fresh.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Peach Fresh.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Material Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Dragon.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Dragon.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Octocat Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/1984 Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cobalt2.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cobalt2.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Termius Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Dracula.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dracula.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Gruvbox Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Blue.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Blue.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Dia De Muertos.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dia De Muertos.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Tokyo Day.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Aura.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aura.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Termius Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Octocat Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Tokyo Night.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ayu Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Lotus.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Lotus.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Rosé Pine Moon.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Moon.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Manhattan.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Manhattan.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Termius Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Novel.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Novel.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cyberpunk.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Homebrew.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Homebrew.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Grass.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Grass.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Nord Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Man Page.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Man Page.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Dracula.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dracula.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Winter Day.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Novel.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Novel.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Plastic World.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Plastic World.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ayu Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Dragon.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Dragon.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Tokyo Night.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Grass.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Grass.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Termius Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Termius Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/1984 Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Rosé Pine Dawn.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Dawn.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Red.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Red.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Catppuccin Mocha.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Mocha.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Tokyo Day.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Tokyo Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../linux-libs/libsqlite3.so" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>libsqlite3.so</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>1</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ayu Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Gruvbox Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Romania Day.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Day.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Romania Night.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Winter Night.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Ocean.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ocean.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cyberpunk.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Catppuccin Latte.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Latte.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Solarized Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Ayu Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Ayu Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Solarized Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/1984 Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/1984 Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>1984 Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Diwali.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Diwali.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine Moon.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Moon.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Halloween.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Halloween.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Wave.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Wave.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cyberpunk Scarlet.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk Scarlet.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Catppuccin Mocha.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Mocha.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Winter Day.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Monokai.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Monokai.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Everforest Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Pro.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Pro.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Everforest Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Basic.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Basic.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Cyberpunk Scarlet.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cyberpunk Scarlet.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Monokai.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Monokai.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Manhattan.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Manhattan.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Peach Fresh.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Peach Fresh.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Catppuccin Latte.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Catppuccin Latte.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Hacker Green.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Green.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Flexoki Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Plastic World.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Plastic World.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Pro.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Pro.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Atom One Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Kanagawa Wave.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Wave.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Everforest Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Blue.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Blue.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Red Sands.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Red Sands.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Red Sands.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Red Sands.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Aura.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aura.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Hacker Green.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Hacker Green.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Dia De Muertos.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Dia De Muertos.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Light Owl.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Light Owl.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Nord Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Romania Night.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Night.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Silver Aerogel.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Silver Aerogel.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Gruvbox Dark.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Solarized Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Solarized Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Kanagawa Lotus.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Kanagawa Lotus.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Nord Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Flexoki Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Octocat Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="..\..\bin\Linux64\Release\nTizgin" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\</RemoteDir>
+            <RemoteName>nTizgin</RemoteName>
+            <DeployClass>ProjectOutput</DeployClass>
+            <Operation>1</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+            <Required>True</Required>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Cobalt2.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Cobalt2.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Winter Night.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Winter Night.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Basic.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Basic.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Diwali.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Diwali.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Atom One Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Atom One Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Halloween.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Halloween.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Octocat Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Octocat Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Silver Aerogel.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Silver Aerogel.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Material Dark.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Atom One Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Atom One Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Romania Day.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Romania Day.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Aubergine.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aubergine.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Aubergine.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Aubergine.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Night Owl.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Night Owl.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Night Owl.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Night Owl.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Nord Dark.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Nord Dark.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Flexoki Light.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Material Dark.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Dark.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Everforest Light.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Everforest Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Man Page.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Man Page.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Movember.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Movember.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Homebrew.style" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Homebrew.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Material Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Material Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Movember.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Movember.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Gruvbox Light.yml" Condition="'$(Config)'=='Debug'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Gruvbox Light.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/styles/Flexoki Light.style" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Flexoki Light.style</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+        <DeployFile Include="../../assets/termius/Rosé Pine Dawn.yml" Condition="'$(Config)'=='Release'">
+            <RemoteDir>nTizgin\themes\</RemoteDir>
+            <RemoteName>Rosé Pine Dawn.yml</RemoteName>
+            <DeployClass>File</DeployClass>
+            <Operation>0</Operation>
+            <LocalCommand/>
+            <RemoteCommand/>
+            <Overwrite>True</Overwrite>
+        </DeployFile>
+    </ItemGroup>
+</Project>

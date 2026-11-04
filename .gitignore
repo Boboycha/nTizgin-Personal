@@ -1,0 +1,29 @@
+# Delphi and IDE output
+*.dcu
+*.rsm
+*.map
+*.drc
+*.exe
+*.dll
+*.dproj.local
+*.groupproj.local
+*.identcache
+*.dsk
+*.stat
+**/__history/**
+/bin/
+Project/bin/
+Project/dcu/
+Project/src/Win32/
+Project/src/Win64/
+
+# Local application state and secrets
+ntizgin.settings.json
+ntizgin.workspace.json
+ntizgin.db
+database.key
+*.sqlite
+*.sqlite3
+*.log
+.vscode/
+.idea/
