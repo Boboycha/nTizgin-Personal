@@ -5,15 +5,22 @@ servers, terminal sessions, SFTP transfers and reusable scripts.
 
 ## Build requirements
 
-- Delphi 12 Athens
+- Delphi 13.2 Florence
 - Ararat Synapse sources containing `blcksock.pas` and `synsock.pas`
 - [nbDevopsCockpit](https://github.com/Boboycha/nbDevopsCockpit)
 - [nbFmxDocking](https://github.com/Boboycha/nbFmxDocking)
 - [UniListView](https://github.com/Boboycha/UniListView)
+- [AelitaWebView](https://github.com/Boboycha/AelitaWebView)
 
-Clone the four repositories into the same parent directory, then build
+Clone the five repositories into the same parent directory, then build
 `Project/src/nTizgin.dproj` for Win64 or Linux64. Set the `SYNAPSE_ROOT`
 environment variable or pass `/p:SYNAPSE_ROOT=C:\path\to\synapse` to MSBuild.
+
+The built-in browser uses WebView2 on Windows and WebKitGTK 4.1 on Linux.
+Supply the x64 WebView2Loader.dll alongside the Windows executable.
+Linux builds enable per-site rendering settings when the SDK includes
+Aelita.WebView.Rendering and TAelitaWebView.ConfigureRendering. With older
+SDKs, browsing and history still work with standard rendering.
 
 The source build does not bundle SQLCipher. To copy a compatible runtime
 library into the output directory, pass its path as

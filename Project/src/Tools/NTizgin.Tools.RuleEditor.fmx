@@ -1,0 +1,207 @@
+﻿object NTizginRuleEditor: TNTizginRuleEditor
+  Width = 360
+  Height = 342
+  object Buttons: TLayout
+    Align = Bottom
+    Size.Height = 48.0
+    Size.PlatformDefault = False
+    Padding.Left = 8.0
+    Padding.Right = 8.0
+    Padding.Top = 8.0
+    Padding.Bottom = 8.0
+    object OkButton: TButton
+      Align = Left
+      Size.Width = 100.0
+      Size.PlatformDefault = False
+      Text = 'Сохранить'
+    end
+    object CancelButton: TButton
+      Align = Left
+      Margins.Left = 8.0
+      Position.X = 116.0
+      Size.Width = 84.0
+      Size.PlatformDefault = False
+      Text = 'Отмена'
+    end
+  end
+  object FieldsScroll: TVertScrollBox
+    Align = Client
+    ShowScrollBars = True
+    object FirewallLayout: TLayout
+      Align = Top
+      Size.Height = 232.0
+      Size.PlatformDefault = False
+      Padding.Left = 10.0
+      Padding.Right = 10.0
+      Padding.Top = 8.0
+      object SourceLabel: TLabel
+        Align = Top
+        Position.Y = 8.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Источник (IPv4 CIDR)'
+      end
+      object SourceEdit: TEdit
+        Align = Top
+        Position.Y = 28.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 1
+        TextPrompt = '192.0.2.0/24'
+      end
+      object PortLabel: TLabel
+        Align = Top
+        Position.Y = 64.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Порт'
+      end
+      object PortEdit: TEdit
+        Align = Top
+        Position.Y = 84.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 3
+        TextPrompt = '1–65535'
+      end
+      object ProtocolLabel: TLabel
+        Align = Top
+        Position.Y = 120.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Протокол'
+      end
+      object ProtocolCombo: TComboBox
+        Align = Top
+        Position.Y = 140.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 5
+        Items.Strings = (
+          'tcp'
+          'udp')
+        ItemIndex = 0
+      end
+      object ActionLabel: TLabel
+        Align = Top
+        Position.Y = 176.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Действие'
+      end
+      object ActionCombo: TComboBox
+        Align = Top
+        Position.Y = 196.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 7
+        Items.Strings = (
+          'accept'
+          'reject'
+          'drop')
+        ItemIndex = 0
+      end
+    end
+    object HbaLayout: TLayout
+      Align = Top
+      Size.Height = 288.0
+      Size.PlatformDefault = False
+      Padding.Left = 10.0
+      Padding.Right = 10.0
+      Padding.Top = 8.0
+      Visible = False
+      object KindLabel: TLabel
+        Align = Top
+        Position.Y = 8.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Тип подключения'
+      end
+      object KindCombo: TComboBox
+        Align = Top
+        Position.Y = 28.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 1
+        Items.Strings = (
+          'host'
+          'hostssl'
+          'hostnossl')
+        ItemIndex = 0
+      end
+      object DatabaseLabel: TLabel
+        Align = Top
+        Position.Y = 64.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'База данных'
+      end
+      object DatabaseEdit: TEdit
+        Align = Top
+        Position.Y = 84.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 3
+        TextPrompt = 'all'
+      end
+      object UserLabel: TLabel
+        Align = Top
+        Position.Y = 120.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Пользователь'
+      end
+      object UserEdit: TEdit
+        Align = Top
+        Position.Y = 140.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 5
+        TextPrompt = 'all'
+      end
+      object AddressLabel: TLabel
+        Align = Top
+        Position.Y = 176.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Адрес (IPv4 или IPv6 CIDR)'
+      end
+      object AddressEdit: TEdit
+        Align = Top
+        Position.Y = 196.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 7
+        TextPrompt = '192.0.2.1/32 или ::1/128'
+      end
+      object MethodLabel: TLabel
+        Align = Top
+        Position.Y = 232.0
+        Size.Height = 20.0
+        Size.PlatformDefault = False
+        Text = 'Метод аутентификации'
+      end
+      object MethodCombo: TComboBox
+        Align = Top
+        Position.Y = 252.0
+        Size.Height = 30.0
+        Size.PlatformDefault = False
+        Margins.Bottom = 6.0
+        TabOrder = 9
+        Items.Strings = (
+          'scram-sha-256'
+          'md5'
+          'reject')
+        ItemIndex = 0
+      end
+    end
+  end
+end

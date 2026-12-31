@@ -8,7 +8,7 @@ uses
   FMX.StdCtrls, FMX.ListBox, NTizgin.Database.Local, NTizgin.Servers.Model,
   NTizgin.SFTP.Types, NTizgin.SFTP.TransferManager, nbFilePane, nbFileSources,
   nbSFTPClient, nbDocking.Types, nbDocking.PaneHost, NTizgin.SFTP.Frame,
-  NTizgin.FileEditor.Pane, NTizgin.UI.Shortcuts;
+  NTizgin.FileEditor.Pane, NTizgin.UI.Shortcuts, NTizgin.UI.Appearance;
 
 type
   TNTizginSFTPControl = class;
@@ -24,6 +24,7 @@ type
     FObservedSource: InbFileSource;
     FIsLocal: Boolean;
     FConnected: Boolean;
+    FRecovery: (srNormal, srDisconnected, srResuming);
     FDisplayName: string;
     FServerId: Integer;
     FRecordOnConnected: Boolean;
@@ -34,6 +35,7 @@ type
     FDeferredSource: TNTizginSFTPNavigationSource;
     FHasDeferredNavigation: Boolean;
     FHistory: TList<string>;
+    procedure ResumeForCommand;
     procedure HandleConnected(Sender: TObject);
     procedure HandleDisconnected(Sender: TObject);
     procedure HandleError(Sender: TObject; const AMsg: string);
@@ -92,6 +94,8 @@ type
     FOnPathHistoryNeeded: TNTizginSFTPPathHistoryNeededEvent;
     FOnPathHistoryChanged: TNTizginSFTPPathHistoryChangedEvent;
     FOnServerOpened: TNTizginSFTPServerEvent;
+    FGlass: TNTizginAppearance;
+    FListThemeFile: string;
     FBackground: TAlphaColor;
     FSurface: TAlphaColor;
     FText: TAlphaColor;
@@ -108,6 +112,8 @@ type
     procedure RequestTransfer(const ASource, ATarget:
       INTizginSFTPTransferEndpoint);
     procedure HandleFileDrop(Sender: TObject; ASourcePane: TnbFilePane);
+    class function ResolveDropSource(APane: TnbFilePane):
+      INTizginSFTPTransferEndpoint; static;
     procedure HandlePaneError(Sender: TObject; const AMsg: string);
     procedure HandleOpenFile(Sender: TObject; const AFullPath: string;
       const AEntry: TnbFileEntry);
@@ -150,6 +156,7 @@ type
     procedure NavigateSingle(const APath: string;
       ASource: TNTizginSFTPNavigationSource);
     function CurrentSinglePath: string;
+    procedure SetGlass(Value: TNTizginAppearance);
     procedure ApplyColors(ABackground, ASurface, AText, AAccent: TAlphaColor);
     procedure LoadListThemeFromFile(const AFileName: string);
     procedure SetListFontSize(AFontSize: Single);
@@ -178,8 +185,9 @@ type
 implementation
 
 uses
-  System.IOUtils, FMX.Dialogs, FMX.DialogService.Sync, NTizgin.Servers.Repository,
-  NTizgin.UI.DockingChrome;
+  NTizgin.UI.ListRules,
+  System.IOUtils, FMX.Dialogs, NTizgin.Servers.Repository,
+  NTizgin.UI.DockingChrome, NTizgin.Platform.Confirmation;
 
 type
   TNTizginObservedFileSource = class(TnbFileSourceBase)
@@ -247,6 +255,7 @@ end;
 
 procedure TNTizginObservedFileSource.ListDir(const APath: string);
 begin
+  FOwner.ResumeForCommand;
   FInner.ListDir(APath);
 end;
 
@@ -262,23 +271,27 @@ end;
 
 procedure TNTizginObservedFileSource.MakeDir(const APath: string);
 begin
+  FOwner.ResumeForCommand;
   FInner.MakeDir(APath);
 end;
 
 procedure TNTizginObservedFileSource.CreateFile(const APath: string);
 begin
+  FOwner.ResumeForCommand;
   FInner.CreateFile(APath);
 end;
 
 procedure TNTizginObservedFileSource.Rename(const AOldPath,
   ANewPath: string);
 begin
+  FOwner.ResumeForCommand;
   FInner.Rename(AOldPath, ANewPath);
 end;
 
 procedure TNTizginObservedFileSource.Delete(const APath: string;
   AIsDir: Boolean);
 begin
+  FOwner.ResumeForCommand;
   FInner.Delete(APath, AIsDir);
 end;
 
@@ -327,12 +340,40 @@ begin
   inherited;
 end;
 
+procedure TNTizginSFTPPanelBackend.ResumeForCommand;
+begin
+  if FIsLocal or (FRecovery <> srDisconnected) then
+    Exit;
+  // Replace the stopped worker before queuing the new command. Never replay
+  // the previous queue: a mutation may already have reached the server.
+  FClient.Disconnect;
+  FRecovery := srResuming;
+  try
+    FClient.Connect;
+  except
+    FRecovery := srDisconnected;
+    raise;
+  end;
+  if FOwner <> nil then
+    FOwner.SetStatus('Переподключение SFTP: ' + FDisplayName + '...');
+end;
+
 procedure TNTizginSFTPPanelBackend.HandleConnected(Sender: TObject);
 var
   Path: string;
   Source: TNTizginSFTPNavigationSource;
 begin
   FConnected := True;
+  // The pane has already queued its command against the displayed path.
+  // Opening "." here would move the pane away from the selected directory.
+  if (FRecovery = srResuming) and not FHasDeferredNavigation then
+  begin
+    FRecovery := srNormal;
+    if FOwner <> nil then
+      FOwner.SetStatus('Подключено: ' + FDisplayName);
+    Exit;
+  end;
+  FRecovery := srNormal;
   if FHasDeferredNavigation then
   begin
     Path := FDeferredPath;
@@ -359,6 +400,9 @@ procedure TNTizginSFTPPanelBackend.HandleDisconnected(Sender: TObject);
 begin
   FConnected := False;
   FFilePane.ClearBusy;
+  if FRecovery = srDisconnected then
+    Exit; // Keep the original error visible.
+  FRecovery := srDisconnected;
   if FOwner <> nil then
     FOwner.SetStatus('Отключено: ' + FDisplayName);
 end;
@@ -369,6 +413,7 @@ begin
     Exit;
 
   FConnected := False;
+  FRecovery := srDisconnected;
   FRecordOnConnected := False;
   FNavigationPending := False;
   FHasDeferredNavigation := False;
@@ -391,7 +436,7 @@ procedure TNTizginSFTPPanelBackend.SourceError(const AMsg: string);
 begin
   DropConnection(AMsg);
   if FOwner <> nil then
-    FOwner.SetStatus('Ошибка SFTP: соединение потеряно. Переподключитесь.');
+    FOwner.SetStatus('Ошибка SFTP: ' + AMsg);
 end;
 
 procedure TNTizginSFTPPanelBackend.SetSource(const ASource: InbFileSource;
@@ -402,6 +447,7 @@ begin
   FObservedSource := nil;
   FSource := ASource;
   FIsLocal := AIsLocal;
+  FRecovery := srNormal;
   FHasDeferredNavigation := False;
   Observed := TNTizginObservedFileSource.Create(FSource, Self);
   FObservedSource := Observed;
@@ -546,6 +592,18 @@ end;
 
 procedure TNTizginSFTPControl.BuildUI;
 
+  procedure BindFiles(Host: TControl; const Key: string);
+  begin
+    for var I := 0 to Host.ControlsCount-1 do
+    begin
+      var Child := Host.Controls[I];
+      if Child is TnbFileListView then
+        BindListRules(TnbFileListView(Child), Key)
+      else
+        BindFiles(Child, Key);
+    end;
+  end;
+
   procedure ConfigurePane(APane: TnbFilePane);
   begin
     APane.OnError := HandlePaneError;
@@ -590,6 +648,7 @@ begin
   FSFTPFrame.Align := TAlignLayout.Client;
   FNestedDockHost.AddTabWithContent('', FFileManagerPane);
 
+  FSFTPFrame.SetupQueue;
   FTransferLabel := FSFTPFrame.TransferLabel;
   FProgressBar := FSFTPFrame.ProgressBar;
   FCancelButton := FSFTPFrame.CancelButton;
@@ -606,7 +665,7 @@ begin
   FLocalPaneButton.Visible := False;
 
   FCancelButton.OnClick := HandleCancelTransfer;
-  FStatusLabel.Visible := FMode = smDual;
+  FSFTPFrame.SetTransferVisible(False, FMode = smDual);
 
   FLeftSelector.Tag := 0;
   FLeftSelector.OnChange := HandleSelectorChange;
@@ -615,6 +674,8 @@ begin
 
   ConfigurePane(FLeftPane);
   ConfigurePane(FRightPane);
+  BindFiles(FLeftPane, 'files.left');
+  BindFiles(FRightPane, 'files.right');
 
   FLeftBackend := TNTizginSFTPPanelBackend.Create(Self, FLeftPane);
   FRightBackend := TNTizginSFTPPanelBackend.Create(Self, FRightPane);
@@ -956,7 +1017,8 @@ end;
 procedure TNTizginSFTPControl.HandleCancelTransfer(Sender: TObject);
 begin
   if FTransferManager <> nil then
-    FTransferManager.CancelCurrent;
+    if FTransferManager.Busy then FTransferManager.CancelCurrent
+    else FTransferManager.Dismiss;
 end;
 
 procedure TNTizginSFTPControl.RequestTransfer(const ASource,
@@ -983,9 +1045,8 @@ begin
         Inc(ExistingCount);
       end;
     if (ExistingCount > 0) and
-      (TDialogServiceSync.MessageDialog(Format('Объектов для перезаписи: %d. Продолжить?',
-        [ExistingCount]), TMsgDlgType.mtConfirmation,
-        [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes) then
+      not ConfirmNTizginAction(Format('Объектов для перезаписи: %d. Продолжить?',
+        [ExistingCount])) then
       Exit;
     FTransferManager.Transfer(ASource, ATarget);
   except
@@ -994,15 +1055,42 @@ begin
   end;
 end;
 
+class function TNTizginSFTPControl.ResolveDropSource(APane: TnbFilePane):
+  INTizginSFTPTransferEndpoint;
+var
+  Component: TComponent;
+  Control: TNTizginSFTPControl;
+begin
+  Result := nil;
+  // Component ownership survives visual reparenting between docking hosts.
+  Component := APane;
+  while Component <> nil do
+  begin
+    if Component is TNTizginSFTPControl then
+    begin
+      Control := TNTizginSFTPControl(Component);
+      if APane = Control.FLeftPane then Result := Control.FLeftBackend
+      else if APane = Control.FRightPane then Result := Control.FRightBackend;
+      Exit;
+    end;
+    Component := Component.Owner;
+  end;
+end;
+
 procedure TNTizginSFTPControl.HandleFileDrop(Sender: TObject;
   ASourcePane: TnbFilePane);
 var
   SourceEndpoint, TargetEndpoint: INTizginSFTPTransferEndpoint;
 begin
-  if FTransferManager = nil then
+  if (FTransferManager = nil) or not (Sender is TnbFilePane) then
     Exit;
-  SourceEndpoint := FTransferManager.FindEndpoint(ASourcePane);
+  SourceEndpoint := ResolveDropSource(ASourcePane);
   TargetEndpoint := FTransferManager.FindEndpoint(TnbFilePane(Sender));
+  if (SourceEndpoint = nil) or (TargetEndpoint = nil) then
+  begin
+    SetStatus('Ошибка передачи: панель источника или назначения недоступна.');
+    Exit;
+  end;
   RequestTransfer(SourceEndpoint, TargetEndpoint);
 end;
 
@@ -1025,6 +1113,11 @@ begin
     FEditorPane := TNTizginFileEditorPane.Create(Self);
     FEditorPane.OnLayoutRequested := HandleEditorLayout;
     FEditorPane.OnEditorClose := HandleEditorClose;
+    if FGlass<>nil then
+    begin
+      FGlass.Surface(FEditorPane,nil,FEmbeddedPresentation);
+      FEditorPane.SetGlass(True);
+    end;
     FEditorPane.ApplyColors(FBackground, FSurface, FText, FAccent);
     FEditorPane.SetFontSize(FListFontSize);
   end;
@@ -1158,19 +1251,13 @@ end;
 
 function TNTizginSFTPControl.PromptValue(const ATitle, ALabel: string;
   var AValue: string): Boolean;
-var
-  Values: array[0..0] of string;
 begin
-  Values[0] := AValue;
-  Result := TDialogServiceSync.InputQuery(ATitle, [ALabel], Values);
-  if Result then
-    AValue := Values[0];
+  Result := PromptNTizginName(ATitle, ALabel, AValue);
 end;
 
 function TNTizginSFTPControl.ConfirmDelete(const AMsg: string): Boolean;
 begin
-  Result := TDialogServiceSync.MessageDialog(AMsg, TMsgDlgType.mtConfirmation,
-    [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) = mrYes;
+  Result := ConfirmNTizginAction(AMsg);
 end;
 
 procedure TNTizginSFTPControl.NotifyServerConnected(AServerId: Integer);
@@ -1249,7 +1336,7 @@ begin
   end;
 
   if Dropped then
-    SetStatus('Сеть изменилась: SFTP-соединения закрыты. Переподключитесь.');
+    SetStatus('Сеть изменилась. SFTP подключится при следующей операции.');
 end;
 
 procedure TNTizginSFTPControl.NavigateSingle(const APath: string;
@@ -1268,6 +1355,21 @@ begin
     Result := FLeftPane.CurrentPath
   else if (FMode = smDual) and (FRightPane <> nil) then
     Result := FRightPane.CurrentPath;
+end;
+
+procedure TNTizginSFTPControl.SetGlass(Value: TNTizginAppearance);
+begin
+  if FGlass=Value then Exit;
+  FGlass := Value;
+  if Value<>nil then
+  begin
+    Value.Remember(Self,procedure begin SetGlass(nil) end);
+    Value.Surface(FFileManagerPane,nil,FEmbeddedPresentation);
+    if FEditorPane<>nil then Value.Surface(FEditorPane,nil,FEmbeddedPresentation);
+  end;
+  if FEditorPane<>nil then FEditorPane.SetGlass(Value<>nil);
+  ApplyColors(FBackground,FSurface,FText,FAccent);
+  if (Value=nil) and (FListThemeFile<>'') then LoadListThemeFromFile(FListThemeFile);
 end;
 
 procedure TNTizginSFTPControl.ApplyColors(ABackground, ASurface, AText,
@@ -1289,18 +1391,47 @@ begin
       [TStyledSetting.FontColor];
     FTransferLabel.TextSettings.FontColor := AText;
   end;
-  ApplyNTizginDockHostChrome(FNestedDockHost, ABackground, ASurface, AText,
-    AAccent);
-  FFileManagerPane.Fill.Color := ABackground;
+  FSFTPFrame.ApplyQueueColors(ABackground, ASurface, AText, AAccent);
+
   FFileManagerPane.Stroke.Kind := TBrushKind.None;
-  ApplyNTizginDockHostChrome(FFilePanelsHost, ABackground, ASurface, AText,
-    AAccent);
+  var FileBG := ABackground;
+  if FGlass<>nil then
+  begin
+    FNestedDockHost.BackgroundColor := 0;
+    FNestedDockHost.SplitterColor := 0;
+    FFileManagerPane.Fill.Color := 0;
+    FSFTPFrame.Margins.Rect := RectF(5,5,5,5);
+    FProgressBar.Margins.Rect := RectF(8,2,8,4);
+    FSFTPFrame.TransferFooter.Margins.Rect := RectF(4,0,4,0);
+    FileBG := (ABackground and $FFFFFF) or $21000000;
+    FFilePanelsHost.SplitterColor := 0;
+    FFilePanelsHost.BackgroundColor := 0;
+  end
+  else
+  begin
+    ApplyNTizginDockHostChrome(FNestedDockHost, ABackground, ASurface, AText, AAccent);
+    FFileManagerPane.Fill.Color := ABackground;
+    FSFTPFrame.Margins.Rect := RectF(0,0,0,0);
+    FProgressBar.Margins.Rect := RectF(0,0,0,0);
+    FSFTPFrame.TransferFooter.Margins.Rect := RectF(0,0,0,0);
+    FFilePanelsHost.SplitterColor := ASurface;
+    ApplyNTizginDockHostChrome(FFilePanelsHost, ABackground, ASurface, AText, AAccent);
+  end;
   ApplyNTizginDockPaneChrome(FLeftLayout, ABackground, ASurface, AText);
   ApplyNTizginDockPaneChrome(FRightLayout, ABackground, ASurface, AText);
+  if FGlass<>nil then
+  begin
+    FLeftLayout.HeaderBgColor := AText and $FFFFFF;
+    FRightLayout.HeaderBgColor := AText and $FFFFFF;
+    FLeftLayout.Fill.Color := 0;
+    FRightLayout.Fill.Color := 0;
+  end;
+  var Border := FilePaneBorderColor(ASurface, AText);
+  if FGlass<>nil then Border := (Border and $FFFFFF) or $26000000;
   if FLeftPane <> nil then
-    FLeftPane.ApplyColors(ABackground, ASurface, AText, AText, AAccent);
+    FLeftPane.ApplyColors(FileBG, ASurface, Border, AText, AAccent);
   if FRightPane <> nil then
-    FRightPane.ApplyColors(ABackground, ASurface, AText, AText, AAccent);
+    FRightPane.ApplyColors(FileBG, ASurface, Border, AText, AAccent);
   if FEditorPane <> nil then
     FEditorPane.ApplyColors(ABackground, ASurface, AText, AAccent);
 end;
@@ -1314,6 +1445,8 @@ end;
 procedure TNTizginSFTPControl.LoadListThemeFromFile(
   const AFileName: string);
 begin
+  FListThemeFile := AFileName;
+  if FGlass<>nil then Exit;
   if FLeftPane <> nil then
     FLeftPane.LoadThemeFromFile(AFileName);
   if FRightPane <> nil then
@@ -1339,11 +1472,10 @@ begin
   if FTransferLabel <> nil then
   begin
     FTransferLabel.Text := AStatus;
-    FTransferLabel.Visible := ABusy;
+    FTransferLabel.Hint := AStatus;
   end;
   if FProgressBar <> nil then
   begin
-    FProgressBar.Visible := ABusy;
     if ATotal > 0 then
     begin
       FProgressBar.Max := ATotal;
@@ -1355,10 +1487,10 @@ begin
       FProgressBar.Value := 0;
     end;
   end;
-  if FCancelButton <> nil then
+  if FSFTPFrame <> nil then
   begin
-    FCancelButton.Enabled := ABusy;
-    FCancelButton.Visible := ABusy;
+    FSFTPFrame.UpdateQueue(FTransferManager, ABusy);
+    FSFTPFrame.SetTransferVisible(ABusy, FMode = smDual);
   end;
 end;
 

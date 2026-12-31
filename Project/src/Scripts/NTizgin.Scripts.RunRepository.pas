@@ -28,16 +28,54 @@ type
       const AErrorCode: string; AExitCode: Integer; AHasExitCode: Boolean;
       const AOutput, AErrorText: string);
     procedure FinalizeRun(ARunId: Int64; AStatus: TScriptBatchRunStatus);
+    procedure SavePartialOutput(ARunId: Int64; AServerId: Integer; const AOutput: string);
     procedure InterruptRun(ARunId: Int64);
     function LoadRuns(ALimit: Integer = 100): TScriptRunSnapshotArray;
     function LoadRun(ARunId: Int64): TScriptRunSnapshot;
     function LoadTargets(ARunId: Int64): TScriptTargetSnapshotArray;
   end;
 
+function ReadTargetVariables(const Snapshot: string): TArray<TNTizginScriptVariableBinding>;
+
 implementation
 
 uses
   System.JSON, Data.DB, FireDAC.Stan.Param;
+
+function ReadTargetVariables(const Snapshot: string): TArray<TNTizginScriptVariableBinding>;
+var
+  Value: TJSONValue;
+  Pair: TJSONPair;
+  Item: TJSONObject;
+  I: Integer;
+begin
+  Result := nil;
+  Value := TJSONObject.ParseJSONValue(Snapshot);
+  try
+    if not (Value is TJSONObject) then
+      raise Exception.Create('Повреждён снимок переменных запуска.');
+    SetLength(Result, TJSONObject(Value).Count);
+    I := 0;
+    for Pair in TJSONObject(Value) do
+    begin
+      if not (Pair.JsonValue is TJSONObject) then
+        raise Exception.Create('Повреждён снимок переменной запуска.');
+      Item := TJSONObject(Pair.JsonValue);
+      Result[I].VariableDef.Name := Pair.JsonString.Value;
+      // Old snapshots cannot distinguish global defaults from server overrides.
+      Result[I].VariableDef.Scope :=
+        ScriptVariableScopeFromDb(Item.GetValue<string>('scope', 'per_server'));
+      Result[I].VariableDef.IsList := Item.GetValue<Boolean>('list', False);
+      Result[I].VariableDef.IsSecret := Item.GetValue<Boolean>('secret', False) or
+        SameText(Item.GetValue<string>('type', ''), 'password');
+      Result[I].VariableDef.Decl.SessionOnly := Item.GetValue<Boolean>('omitted',False);
+      Result[I].Value := Item.GetValue<string>('value');
+      Inc(I);
+    end;
+  finally
+    Value.Free;
+  end;
+end;
 
 constructor TNTizginScriptRunRepository.Create(ADatabase: TNTizginLocalDatabase);
 begin
@@ -77,7 +115,13 @@ begin
     for B in AContext.Values do
     begin
       Item := TJSONObject.Create;
-      Item.AddPair('value', B.Value);
+      if B.VariableDef.Decl.SessionOnly or (B.VariableDef.Decl.Kind='password') then
+      begin
+        Item.AddPair('value','');
+        if B.Value<>'' then Item.AddPair('omitted',TJSONBool.Create(True));
+      end
+      else Item.AddPair('value', B.Value);
+      Item.AddPair('scope', ScriptVariableScopeToDb(B.VariableDef.Scope));
       Item.AddPair('secret', TJSONBool.Create(B.VariableDef.IsSecret));
       Item.AddPair('list', TJSONBool.Create(B.VariableDef.IsList));
       Root.AddPair(B.VariableDef.Name, Item);
@@ -119,9 +163,11 @@ function TNTizginScriptRunRepository.BeginRun(const AScript: TNTizginScript;
   AParentRunId: Int64): Int64;
 var Q: TFDQuery; C: TNTizginScriptRunContext; GlobalJson: string;
 begin
-  GlobalJson := '{}';
-  if Length(AContexts) > 0 then
-    GlobalJson := ContextVariablesJson(AContexts[0]);
+  var Globals := CommonScriptVariables(AContexts);
+  // Only the encrypted per-target snapshot is used to reconstruct a retry.
+  for var I := 0 to High(Globals.Values) do
+    if Globals.Values[I].VariableDef.IsSecret then Globals.Values[I].Value := '<redacted>';
+  GlobalJson := ContextVariablesJson(Globals);
   FDatabase.Connection.StartTransaction;
   try
     Q := NewQuery;
@@ -140,6 +186,13 @@ begin
       Q.ParamByName('variables').AsWideString := GlobalJson;
       Q.ExecSQL;
       Result := LastInsertId;
+      if AScript.ResultFormat <> '' then
+      begin
+        Q.SQL.Text := 'INSERT INTO script_result_formats(run_id, definition) VALUES(:id,:definition)';
+        Q.ParamByName('id').AsLargeInt := Result;
+        Q.ParamByName('definition').AsWideString := AScript.ResultFormat;
+        Q.ExecSQL;
+      end;
       Q.SQL.Text := 'INSERT INTO script_run_targets(run_id, server_id, server_name, host, port, '
         + 'username, resolved_variables_json, task_state, final_stage) '
         + 'VALUES(:run_id, :server_id, :name, :host, :port, :username, :variables, ''pending'', ''queued'')';
@@ -210,6 +263,8 @@ begin
     Q.ParamByName('run_id').AsLargeInt := ARunId;
     Q.ParamByName('server_id').AsInteger := AServerId;
     Q.ExecSQL;
+    if Q.RowsAffected <> 1 then
+      raise Exception.Create('Script history update did not affect exactly one row.');
   finally
     Q.Free;
   end;
@@ -226,6 +281,28 @@ begin
     Q.ParamByName('status').AsString := ScriptBatchRunStatusToDb(AStatus);
     Q.ParamByName('finished').AsFloat := Now;
     Q.ParamByName('id').AsLargeInt := ARunId;
+    Q.ExecSQL;
+    if Q.RowsAffected <> 1 then
+      raise Exception.Create('Script history update did not affect exactly one row.');
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TNTizginScriptRunRepository.SavePartialOutput(ARunId: Int64;
+  AServerId: Integer; const AOutput: string);
+var
+  Q: TFDQuery;
+begin
+  if AOutput = '' then Exit;
+  Q := NewQuery;
+  try
+    Q.SQL.Text := 'UPDATE script_run_targets SET output = :output '
+      + 'WHERE run_id = :run_id AND server_id = :server_id AND task_state <> ''completed'' '
+      + 'AND EXISTS (SELECT 1 FROM script_runs r WHERE r.id = :run_id AND r.run_status = ''active'')';
+    Q.ParamByName('output').AsWideString := AOutput;
+    Q.ParamByName('run_id').AsLargeInt := ARunId;
+    Q.ParamByName('server_id').AsInteger := AServerId;
     Q.ExecSQL;
   finally
     Q.Free;
@@ -270,6 +347,8 @@ begin
   ARun.Status := ScriptBatchRunStatusFromDb(AQuery.FieldByName('run_status').AsString);
   ARun.ScriptId := AQuery.FieldByName('script_id').AsInteger;
   ARun.ScriptName := AQuery.FieldByName('script_name').AsWideString;
+  ARun.ResultFormat := AQuery.FieldByName('result_format').AsWideString;
+  ARun.CurrentResultFormat := AQuery.FieldByName('current_format').AsWideString;
   ARun.ScriptBody := AQuery.FieldByName('script_body').AsWideString;
   ARun.StartedAt := AQuery.FieldByName('started_at').AsFloat;
   if not AQuery.FieldByName('finished_at').IsNull then ARun.FinishedAt := AQuery.FieldByName('finished_at').AsFloat;
@@ -288,7 +367,9 @@ var Q: TFDQuery; N: Integer;
 begin
   Q := NewQuery;
   try
-    Q.SQL.Text := 'SELECT r.*, COUNT(t.id) total_count, '
+    Q.SQL.Text := 'SELECT r.*, (SELECT definition FROM script_result_formats WHERE run_id=r.id) result_format, '
+      + '(SELECT definition FROM script_result_formats WHERE script_id=r.script_id) current_format, '
+      + 'COUNT(t.id) total_count, '
       + 'SUM(CASE WHEN t.final_outcome=''success'' THEN 1 ELSE 0 END) success_count, '
       + 'SUM(CASE WHEN t.final_outcome=''connection_failed'' THEN 1 ELSE 0 END) connection_failed_count, '
       + 'SUM(CASE WHEN t.final_outcome=''authentication_failed'' THEN 1 ELSE 0 END) authentication_failed_count, '

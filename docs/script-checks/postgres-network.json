@@ -1,0 +1,25 @@
+{
+  "format": "ntizgin.checks/1",
+  "id": "postgres-network",
+  "language": "shell",
+  "rules": [
+    {
+      "kind": "port",
+      "variable": "pg_port",
+      "level": "error",
+      "message": "Укажите TCP-порт от 1 до 65535."
+    },
+    {
+      "kind": "ipv4OrCidr",
+      "variable": "allow_ips",
+      "level": "error",
+      "message": "Ожидается IPv4 или сеть с маской от /0 до /32."
+    },
+    {
+      "kind": "contains",
+      "text": "0.0.0.0/0",
+      "level": "warning",
+      "message": "В тексте указан весь диапазон IPv4. Проверьте область доступа."
+    }
+  ]
+}

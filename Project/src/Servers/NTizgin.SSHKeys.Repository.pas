@@ -3,7 +3,7 @@
 interface
 
 uses
-  System.SysUtils, NTizgin.Database.Local, NTizgin.Servers.Model;
+  System.Classes, System.SysUtils, NTizgin.Database.Local, NTizgin.Servers.Model;
 
 type
   ENTizginSSHKeysError = class(Exception);
@@ -18,7 +18,8 @@ type
     function LoadInfos: TLocalSSHKeyInfoArray;
     function LoadKey(AId: Integer): TLocalSSHKey;
     procedure SaveKey(var AKey: TLocalSSHKey);
-    function CountServersUsingKey(AKeyId: Integer): Integer;
+    function ImportKeyFiles(Files, Failed: TStrings; out Duplicates: Integer): Integer;
+    function CountKeyReferences(AKeyId: Integer): Integer;
     procedure DeleteKey(AKeyId: Integer);
     function ImportFromFleet(const AFileName: string): TFleetImportSummary;
   end;
@@ -28,6 +29,12 @@ implementation
 uses
   System.Generics.Collections, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, NTizgin.SSHKeys.Service;
+
+const
+  // Count stored links, including one link per inherited group profile.
+  KEY_REFERENCES_SQL =
+    'SELECT key_id FROM local_servers WHERE key_id IS NOT NULL'
+    ;
 
 type
   TFleetKeyRow = record
@@ -100,9 +107,9 @@ begin
     Q := NewQuery(FDatabase.Connection);
     try
       Q.SQL.Text :=
-        'SELECT k.id, k.name, k.key_type, k.key_pub, COUNT(s.id) server_count '
-        + 'FROM ssh_keys k LEFT JOIN local_servers s ON s.key_id = k.id '
-        + 'GROUP BY k.id, k.name, k.key_type, k.key_pub '
+        'SELECT k.id, k.name, k.key_type, k.key_pub, COALESCE(r.n, 0) ref_count '
+        + 'FROM ssh_keys k LEFT JOIN (SELECT key_id, COUNT(*) n FROM ('
+        + KEY_REFERENCES_SQL + ') GROUP BY key_id) r ON r.key_id = k.id '
         + 'ORDER BY k.name COLLATE NOCASE, k.id';
       Q.Open;
       while not Q.Eof do
@@ -111,7 +118,7 @@ begin
         Item.Name := Q.FieldByName('name').AsString;
         Item.KeyType := Q.FieldByName('key_type').AsString;
         Item.KeyPub := Q.FieldByName('key_pub').AsString;
-        Item.ServerCount := Q.FieldByName('server_count').AsInteger;
+        Item.ReferenceCount := Q.FieldByName('ref_count').AsInteger;
         Items.Add(Item);
         Q.Next;
       end;
@@ -183,14 +190,65 @@ begin
   end;
 end;
 
-function TLocalSSHKeysRepository.CountServersUsingKey(
+function TLocalSSHKeysRepository.ImportKeyFiles(Files, Failed: TStrings;
+  out Duplicates: Integer): Integer;
+var
+  Known: TDictionary<string, Boolean>;
+  Info: TLocalSSHKeyInfo;
+  Key: TLocalSSHKey;
+  Pair: TSSHKeyPair;
+  FileName, Identity: string;
+begin
+  Result := 0;
+  Duplicates := 0;
+  Failed.Clear;
+  Known := TDictionary<string, Boolean>.Create;
+  try
+    for Info in LoadInfos do
+    begin
+      Key := Default(TLocalSSHKey);
+      Key.KeyPub := Info.KeyPub;
+      if Trim(Key.KeyPub) = '' then
+        Key := LoadKey(Info.Id);
+      Known.AddOrSetValue(KeyIdentity(Key), True);
+    end;
+    for FileName in Files do
+    begin
+      try
+        Pair := ReadSSHKeyPairFile(FileName);
+        Key := Default(TLocalSSHKey);
+        Key.Name := ExtractFileName(FileName);
+        if SameText(ExtractFileExt(Key.Name), '.pub') then
+          Key.Name := ChangeFileExt(Key.Name, '');
+        Key.KeyData := Pair.PrivateKey;
+        Key.KeyPub := Pair.PublicKey;
+        Identity := KeyIdentity(Key);
+        if Known.ContainsKey(Identity) then
+        begin
+          Inc(Duplicates);
+          Continue;
+        end;
+        SaveKey(Key);
+        Known.Add(Identity, True);
+        Inc(Result);
+      except
+        on E: Exception do
+          Failed.Add(ExtractFileName(FileName));
+      end;
+    end;
+  finally
+    Known.Free;
+  end;
+end;
+
+function TLocalSSHKeysRepository.CountKeyReferences(
   AKeyId: Integer): Integer;
 var
   Q: TFDQuery;
 begin
   Q := NewQuery(FDatabase.Connection);
   try
-    Q.SQL.Text := 'SELECT COUNT(*) FROM local_servers WHERE key_id = :id';
+    Q.SQL.Text := 'SELECT COUNT(*) FROM (' + KEY_REFERENCES_SQL + ') WHERE key_id = :id';
     Q.ParamByName('id').AsInteger := AKeyId;
     Q.Open;
     Result := Q.Fields[0].AsInteger;

@@ -1,0 +1,193 @@
+﻿object NTizginToolsPanel: TNTizginToolsPanel
+  Size.Width = 880
+  Size.Height = 400
+  Size.PlatformDefault = False
+  ClipChildren = True
+  object Selector: TLayout
+    Align = Top
+    Position.Y = 0
+    Size.Width = 880
+    Size.Height = 34
+    Size.PlatformDefault = False
+    Padding.Bottom = 4
+    object ToolBox: TComboBox
+      Align = Left
+      Position.X = 0
+      Size.Width = 146
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+    end
+    object Zone: TComboBox
+      Align = Left
+      Position.X = 150
+      Size.Width = 185
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+    end
+    object Port: TEdit
+      Align = Left
+      Position.X = 339
+      Size.Width = 100
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      TextPrompt = 'Порт PG'
+    end
+    object Refresh: TButton
+      Align = Left
+      Position.X = 443
+      Size.Width = 94
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Загрузить'
+    end
+    object Detach: TButton
+      Align = Right
+      Position.X = 359
+      Size.Width = 112
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Во вкладку'
+    end
+    object History: TButton
+      Align = Right
+      Position.X = 243
+      Size.Width = 82
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Журнал'
+    end
+    object Endpoint: TLabel
+      Align = Client
+      Position.X = 743
+      Size.Width = 160
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+    end
+  end
+  object Commands: TLayout
+    Align = Top
+    Position.Y = 34
+    Size.Width = 880
+    Size.Height = 34
+    Size.PlatformDefault = False
+    Padding.Bottom = 4
+    object AddRule: TButton
+      Align = Left
+      Position.X = 0
+      Size.Width = 93
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Добавить'
+    end
+    object EditRule: TButton
+      Align = Left
+      Position.X = 97
+      Size.Width = 92
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Изменить'
+    end
+    object DeleteRule: TButton
+      Align = Left
+      Position.X = 193
+      Size.Width = 80
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Удалить'
+    end
+    object MoveUp: TButton
+      Align = Left
+      Position.X = 277
+      Size.Width = 36
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = '↑'
+    end
+    object MoveDown: TButton
+      Align = Left
+      Position.X = 317
+      Size.Width = 36
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = '↓'
+    end
+    object Duration: TComboBox
+      Align = Left
+      Position.X = 357
+      Size.Width = 152
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Hint = 'Срок для следующего отключения правила'
+      ShowHint = True
+    end
+    object Search: TEdit
+      Align = Client
+      Position.X = 513
+      Size.Width = 160
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      TextPrompt = 'Поиск по правилам'
+    end
+  end
+  object Footer: TLayout
+    Align = Bottom
+    Position.Y = 366
+    Size.Width = 880
+    Size.Height = 34
+    Size.PlatformDefault = False
+    Padding.Bottom = 4
+    object Apply: TButton
+      Align = Right
+      Position.X = 900
+      Size.Width = 120
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Применить'
+    end
+    object Compare: TButton
+      Align = Right
+      Position.X = 776
+      Size.Width = 106
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Сравнить'
+    end
+    object Revert: TButton
+      Align = Right
+      Position.X = 666
+      Size.Width = 100
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+      Text = 'Отменить'
+    end
+    object Status: TLabel
+      Align = Client
+      Position.X = 338
+      Size.Width = 415
+      Size.Height = 30
+      Size.PlatformDefault = False
+      Margins.Right = 4
+    end
+  end
+  object Body: TLayout
+    Align = Client
+    ClipChildren = True
+  end
+end

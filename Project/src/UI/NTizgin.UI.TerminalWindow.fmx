@@ -4,6 +4,7 @@
   Caption = 'nTizgin - '#1058#1077#1088#1084#1080#1085#1072#1083
   ClientHeight = 640
   ClientWidth = 1024
+  Fill.Kind = Solid
   Fill.Color = xFF181825
   Position = ScreenCenter
   OnClose = FormClose

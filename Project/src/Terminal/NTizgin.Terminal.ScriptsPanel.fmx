@@ -192,17 +192,6 @@
         Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100' Value'
         TextSettings.Trimming = None
       end
-      object VariableValueEdit: TEdit
-        Touch.InteractiveGestures = [LongTap, DoubleTap]
-        Align = Bottom
-        Position.Y = 402.000000000000000000
-        Margins.Top = 4.000000000000000000
-        Margins.Bottom = 4.000000000000000000
-        Size.Width = 320.000000000000000000
-        Size.Height = 30.000000000000000000
-        Size.PlatformDefault = False
-        TextPrompt = 'per-server value'
-      end
       object VariableValueDeleteButton: TButton
         Align = Bottom
         Position.Y = 370.000000000000000000

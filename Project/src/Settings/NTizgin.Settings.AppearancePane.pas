@@ -77,12 +77,24 @@ begin
   Index := ThemeCombo.ItemIndex;
   if (Index < 0) or (Index > High(FThemeManager.Themes)) then
     Exit;
-  if FThemeManager.Apply(FThemeManager.Themes[Index].FileName) then
-    StatusLabel.Text := 'Тема применена'
-  else
-    StatusLabel.Text := 'Использована тема nTizgin Default';
-  ThemeCombo.ItemIndex := FThemeManager.IndexOf(
-    FThemeManager.SelectedFileName);
+  FUpdating := True;
+  try
+    if FThemeManager.Apply(FThemeManager.Themes[Index].FileName) then
+    begin
+      ThemeCombo.ItemIndex := FThemeManager.IndexOf(FThemeManager.SelectedFileName);
+      StatusLabel.Text := 'Применена тема ' + ThemeCombo.Items[ThemeCombo.ItemIndex];
+    end
+    else
+    begin
+      if FThemeManager.SelectedFileName = '' then
+        ThemeCombo.ItemIndex := -1
+      else
+        ThemeCombo.ItemIndex := FThemeManager.IndexOf(FThemeManager.SelectedFileName);
+      StatusLabel.Text := 'Не удалось загрузить тему';
+    end;
+  finally
+    FUpdating := False;
+  end;
 end;
 
 end.

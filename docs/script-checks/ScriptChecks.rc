@@ -1,0 +1,6 @@
+NT_CHECK_HELP RCDATA "README.md"
+NT_CHECK_PG RCDATA "postgres-network.json"
+NT_CHECK_HA RCDATA "haproxy.json"
+NT_CHECK_BASH RCDATA "bash-review.json"
+NT_CHECK_SQL RCDATA "sql-review.json"
+NT_CHECK_AI RCDATA "ai-prompt.txt"

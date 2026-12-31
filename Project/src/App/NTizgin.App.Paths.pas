@@ -3,6 +3,7 @@
 interface
 
 function NTizginApplicationDir: string;
+function NTizginSQLiteLibrary: string;
 function NTizginConfigDir: string;
 function NTizginDataDir: string;
 function NTizginCacheDir: string;
@@ -95,6 +96,26 @@ begin
     Result := GetCurrentDir;
 end;
 
+function NTizginSQLiteLibrary: string;
+{$IF Defined(MACOS) and not Defined(IOS)}
+var
+  FrameworkLibrary: string;
+{$ENDIF}
+begin
+{$IFDEF MSWINDOWS}
+  Result := TPath.Combine(NTizginApplicationDir, 'sqlite3.dll');
+{$ELSEIF Defined(MACOS) and not Defined(IOS)}
+  FrameworkLibrary := TPath.GetFullPath(TPath.Combine(NTizginApplicationDir,
+    '../Frameworks/libsqlite3.dylib'));
+  if TFile.Exists(FrameworkLibrary) then
+    Result := FrameworkLibrary
+  else
+    Result := TPath.Combine(NTizginApplicationDir, 'libsqlite3.dylib');
+{$ELSE}
+  Result := TPath.Combine(NTizginApplicationDir, 'libsqlite3.so');
+{$ENDIF}
+end;
+
 function NTizginConfigDir: string;
 begin
 {$IFDEF MSWINDOWS}
@@ -170,6 +191,14 @@ var
 begin
   Result := '';
   BaseDir := NTizginApplicationDir;
+{$IF Defined(MACOS) and not Defined(IOS)}
+  if SameText(ASubdir, 'styles') or SameText(ASubdir, 'termius') then
+  begin
+    Candidate := TPath.GetFullPath(TPath.Combine(BaseDir, '../Resources/themes'));
+    if TDirectory.Exists(Candidate) then
+      Exit(Candidate);
+  end;
+{$ENDIF}
   for I := 0 to 6 do
   begin
     Candidate := TPath.GetFullPath(TPath.Combine(BaseDir,

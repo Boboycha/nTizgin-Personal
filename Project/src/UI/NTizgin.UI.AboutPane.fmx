@@ -1,0 +1,158 @@
+﻿object NTizginAboutPane: TNTizginAboutPane
+  Width = 900
+  Height = 560
+  object AboutPane: TLayout
+    Align = Client
+    Padding.Left = 32.000000000000000000
+    Padding.Top = 32.000000000000000000
+    Padding.Right = 32.000000000000000000
+    Padding.Bottom = 32.000000000000000000
+    Size.Width = 1105.000000000000000000
+    Size.Height = 767.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object ReportsButton: TButton
+      Align = Top
+      Margins.Top = 8.000000000000000000
+      Position.Y = 400.000000000000000000
+      Size.Width = 1041.000000000000000000
+      Size.Height = 36.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Отчёты об ошибках'
+    end
+    object AboutContentLayout: TLayout
+      Align = Top
+      Position.X = 32.000000000000000000
+      Position.Y = 32.000000000000000000
+      Size.Width = 1041.000000000000000000
+      Size.Height = 354.000000000000000000
+      Size.PlatformDefault = False
+      object AboutTitleLabel: TLabel
+        Align = Top
+        StyledSettings = [Family, Style, FontColor]
+        Size.Width = 1041.000000000000000000
+        Size.Height = 34.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.Size = 22.000000000000000000
+        Text = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
+      end
+      object AboutProductLabel: TLabel
+        Align = Top
+        Margins.Bottom = 20.000000000000000000
+        Position.Y = 34.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 28.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.Size = 18.000000000000000000
+        Text = 'nTizgin'
+      end
+      object AboutCurrentVersionCaptionLabel: TLabel
+        Align = Top
+        Position.Y = 82.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 22.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1058#1077#1082#1091#1097#1072#1103' '#1074#1077#1088#1089#1080#1103
+      end
+      object AboutCurrentVersionValueLabel: TLabel
+        Align = Top
+        Margins.Bottom = 12.000000000000000000
+        Position.Y = 104.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 24.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.Size = 16.000000000000000000
+        Text = '1.0.15'
+      end
+      object AboutRemoteVersionCaptionLabel: TLabel
+        Align = Top
+        Position.Y = 140.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 22.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1042#1077#1088#1089#1080#1103' '#1085#1072' '#1089#1077#1088#1074#1077#1088#1077
+      end
+      object AboutRemoteVersionValueLabel: TLabel
+        Align = Top
+        Margins.Bottom = 12.000000000000000000
+        Position.Y = 162.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 24.000000000000000000
+        Size.PlatformDefault = False
+        TextSettings.Font.Size = 16.000000000000000000
+        Text = '-'
+      end
+      object AboutUpdateStatusLabel: TLabel
+        Align = Top
+        Position.Y = 198.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 24.000000000000000000
+        Size.PlatformDefault = False
+        Text = #1055#1088#1086#1074#1077#1088#1082#1072' '#1077#1097#1105' '#1085#1077' '#1074#1099#1087#1086#1083#1085#1103#1083#1072#1089#1100'.'
+      end
+      object AboutDownloadProgress: TProgressBar
+        Align = Top
+        Position.Y = 224.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 8.000000000000000000
+        Size.PlatformDefault = False
+        Max = 100.000000000000000000
+        Visible = False
+      end
+      object AboutReleaseSummaryLabel: TLabel
+        Align = Top
+        Margins.Top = 8.000000000000000000
+        Position.Y = 230.000000000000000000
+        Size.Width = 1041.000000000000000000
+        Size.Height = 32.000000000000000000
+        Size.PlatformDefault = False
+        Text = ''
+        TextSettings.WordWrap = True
+        Visible = False
+      end
+      object AboutCheckButton: TButton
+        Action = ActCheckUpdates
+        Align = Left
+        Margins.Top = 12.000000000000000000
+        Position.Y = 274.000000000000000000
+        Size.Width = 190.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 0
+        TextSettings.Trimming = None
+      end
+      object AboutInstallButton: TButton
+        Action = ActInstallUpdate
+        Align = Left
+        Margins.Left = 8.000000000000000000
+        Margins.Top = 12.000000000000000000
+        Position.X = 198.000000000000000000
+        Position.Y = 274.000000000000000000
+        Size.Width = 220.000000000000000000
+        Size.Height = 36.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 1
+        TextSettings.Trimming = None
+        Visible = False
+      end
+    end
+  end
+  object AboutRefreshTimer: TTimer
+    Enabled = False
+    Interval = 250
+    Left = 624
+    Top = 360
+  end
+  object PaneActions: TActionList
+    object ActCheckUpdates: TAction
+      Category = 'Updates'
+      Text = #1055#1088#1086#1074#1077#1088#1080#1090#1100' '#1086#1073#1085#1086#1074#1083#1077#1085#1080#1103
+      OnExecute = CheckUpdatesExecute
+    end
+    object ActInstallUpdate: TAction
+      Category = 'Updates'
+      Text = #1057#1082#1072#1095#1072#1090#1100' '#1080' '#1091#1089#1090#1072#1085#1086#1074#1080#1090#1100
+      OnExecute = InstallUpdateExecute
+    end
+  end
+end

@@ -8,10 +8,32 @@ type
     miSettings, miTerminal, miAdd, miEdit, miDelete, miSave, miCancel,
     miTheme, miClose);
 
+procedure LoadNTizginIcons;
 function NTizginIconIndex(const AIcon: TNTizginIcon): Integer;
 function NTizginIconGlyph(const AIcon: TNTizginIcon): string;
 
 implementation
+
+uses
+  System.IOUtils, System.SysUtils, NTizgin.App.Paths, nbVectorIcons;
+
+procedure LoadNTizginIcons;
+const
+  FileName = 'ui-icons.json';
+begin
+  var FilePath := TPath.Combine(TPath.Combine(NTizginExeDir, 'themes'), FileName);
+  if not FileExists(FilePath) then
+  begin
+    var Assets := NTizginAssetDir('styles');
+    if Assets <> '' then FilePath := TPath.Combine(Assets, FileName);
+  end;
+  if not FileExists(FilePath) then
+  begin
+    var Source := NTizginAssetDir('ntizgin-icons');
+    if Source <> '' then FilePath := TPath.Combine(Source, FileName);
+  end;
+  nbLoadIconsFromFile(FilePath);
+end;
 
 function NTizginIconIndex(const AIcon: TNTizginIcon): Integer;
 begin

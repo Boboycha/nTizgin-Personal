@@ -1,0 +1,19 @@
+{
+  "format": "ntizgin.checks/1",
+  "id": "bash-review",
+  "language": "shell",
+  "rules": [
+    {
+      "kind": "contains",
+      "text": "rm -rf",
+      "level": "warning",
+      "message": "Проверьте путь перед рекурсивным удалением."
+    },
+    {
+      "kind": "contains",
+      "text": "set -x",
+      "level": "warning",
+      "message": "Трассировка может вывести секретные данные."
+    }
+  ]
+}

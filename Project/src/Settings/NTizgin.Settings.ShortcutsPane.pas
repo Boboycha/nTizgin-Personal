@@ -3,6 +3,7 @@
 interface
 
 uses
+  NTizgin.App.Language,
   System.Classes, System.SysUtils, System.Actions, System.UITypes,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Layouts, FMX.StdCtrls, FMX.Edit,
   FMX.ActnList, UniList.Control, UniList.Items, UniList.Columns,
@@ -53,6 +54,7 @@ type
     procedure SetCaptureState(AValue: Boolean);
     function BindingName(const AId: string): string;
   public
+    procedure ApplyLanguage;
     procedure Initialize(ARegistry: TNTizginShortcutRegistry);
     function HandleCapturedKey(AKey: Word; AKeyChar: WideChar;
       AShift: TShiftState): Boolean;
@@ -66,11 +68,36 @@ implementation
 {$R *.fmx}
 
 uses
+  NTizgin.UI.ListRules,
   System.StrUtils;
+
+procedure TNTizginShortcutSettingsPane.ApplyLanguage;
+begin
+  if Assigned(TitleLabel) and IsUiText(TitleLabel.Text, 'Горячие клавиши') then
+    TitleLabel.Text := UiText('Горячие клавиши');
+  if Assigned(SearchEdit) then SearchEdit.TextPrompt := UiText('Поиск команды');
+  if Assigned(StatusLabel) and IsUiText(StatusLabel.Text, 'Выберите команду') then
+    StatusLabel.Text := UiText('Выберите команду');
+  if Assigned(ActCapture) and IsUiText(ActCapture.Text, 'Назначить') then
+    ActCapture.Text := UiText('Назначить');
+  if Assigned(ActClear) and IsUiText(ActClear.Text, 'Очистить') then
+    ActClear.Text := UiText('Очистить');
+  if Assigned(ActReset) and IsUiText(ActReset.Text, 'Сбросить выбранное') then
+    ActReset.Text := UiText('Сбросить выбранное');
+  if Assigned(ActResetAll) and IsUiText(ActResetAll.Text, 'Сбросить всё') then
+    ActResetAll.Text := UiText('Сбросить всё');
+  if Assigned(ActReplace) and IsUiText(ActReplace.Text, 'Заменить') then
+    ActReplace.Text := UiText('Заменить');
+  if Assigned(ActCancelCapture) and IsUiText(ActCancelCapture.Text, 'Отмена') then
+    ActCancelCapture.Text := UiText('Отмена');
+  ConfigureList;
+  RefreshList;
+end;
 
 procedure TNTizginShortcutSettingsPane.Initialize(
   ARegistry: TNTizginShortcutRegistry);
 begin
+  BindListRules(ShortcutList, 'Settings.ShortcutsPane.ShortcutList');
   FRegistry := ARegistry;
   ConfigureList;
   SetCaptureState(False);
@@ -84,20 +111,20 @@ begin
   with ShortcutList.Columns.Add do
   begin
     FieldName := 'command';
-    Caption := 'Команда';
+    Caption := UiText('Команда');
     WidthMode := ucwmFill;
     MinWidth := 220;
   end;
   with ShortcutList.Columns.Add do
   begin
     FieldName := 'category';
-    Caption := 'Категория';
+    Caption := UiText('Категория');
     Width := 160;
   end;
   with ShortcutList.Columns.Add do
   begin
     FieldName := 'shortcut';
-    Caption := 'Сочетание';
+    Caption := UiText('Сочетание');
     Width := 180;
   end;
   ShortcutList.Actions.Clear;
@@ -120,15 +147,15 @@ begin
     begin
       Binding := FRegistry.Bindings[I];
       if (Query <> '') and
-         not LowerCase(Binding.DisplayName + ' ' + Binding.Category + ' ' +
+         not LowerCase(UiText(Binding.DisplayName) + ' ' + UiText(Binding.Category) + ' ' +
            Binding.Id).Contains(Query) then
         Continue;
       Item := ShortcutList.Items.Add;
       Item.ID := Binding.Id;
-      Item.Title := Binding.DisplayName;
-      Item.SetField('command', Binding.DisplayName);
-      Item.SetField('category', Binding.Category);
-      Item.SetField('shortcut', FRegistry.DisplayText(Binding.CurrentChord));
+      Item.Title := UiText(Binding.DisplayName);
+      Item.SetField('command', UiText(Binding.DisplayName));
+      Item.SetField('category', UiText(Binding.Category));
+      Item.SetField('shortcut', UiText(FRegistry.DisplayText(Binding.CurrentChord)));
     end;
   finally
     ShortcutList.Items.EndUpdate;
@@ -161,7 +188,7 @@ begin
   if FRegistry = nil then Exit;
   for I := 0 to FRegistry.Count - 1 do
     if SameText(FRegistry.Bindings[I].Id, AId) then
-      Exit(FRegistry.Bindings[I].DisplayName);
+      Exit(UiText(FRegistry.Bindings[I].DisplayName));
 end;
 
 procedure TNTizginShortcutSettingsPane.SetCaptureState(AValue: Boolean);
@@ -172,7 +199,7 @@ begin
   CancelButton.Visible := CaptureLayout.Visible;
   if AValue then
   begin
-    CaptureLabel.Text := 'Нажмите новое сочетание. Esc - отмена.';
+    CaptureLabel.Text := UiText('Нажмите новое сочетание. Esc - отмена.');
     CaptureButton.SetFocus;
   end;
   ActCapture.Update;
@@ -204,17 +231,17 @@ begin
   end;
   if AKey in [$10, $11, $12, $5B, $5C] then
   begin
-    CaptureLabel.Text := 'Нажмите клавишу вместе с нужными модификаторами';
+    CaptureLabel.Text := UiText('Нажмите клавишу вместе с нужными модификаторами');
     Exit;
   end;
   if not FRegistry.NormalizeInput(AKey, AKeyChar, AShift, FPendingChord) then
   begin
-    CaptureLabel.Text := 'Нажмите клавишу вместе с нужными модификаторами';
+    CaptureLabel.Text := UiText('Нажмите клавишу вместе с нужными модификаторами');
     Exit;
   end;
   if FRegistry.TryAssign(FSelectedId, FPendingChord, ConflictId, Error) then
   begin
-    StatusLabel.Text := 'Сочетание сохранено';
+    StatusLabel.Text := UiText('Сочетание сохранено');
     FPendingConflictId := '';
     SetCaptureState(False);
     RefreshList;
@@ -239,7 +266,7 @@ begin
   if (FRegistry <> nil) and (FSelectedId <> '') and
      FRegistry.Clear(FSelectedId) then
   begin
-    StatusLabel.Text := 'Сочетание очищено';
+    StatusLabel.Text := UiText('Сочетание очищено');
     RefreshList;
   end;
 end;
@@ -249,7 +276,7 @@ begin
   if (FRegistry <> nil) and (FSelectedId <> '') and
      FRegistry.Reset(FSelectedId) then
   begin
-    StatusLabel.Text := 'Восстановлено значение по умолчанию';
+    StatusLabel.Text := UiText('Восстановлено значение по умолчанию');
     RefreshList;
   end;
 end;
@@ -258,7 +285,7 @@ procedure TNTizginShortcutSettingsPane.ResetAllExecute(Sender: TObject);
 begin
   if FRegistry = nil then Exit;
   FRegistry.ResetAll;
-  StatusLabel.Text := 'Все сочетания восстановлены';
+  StatusLabel.Text := UiText('Все сочетания восстановлены');
   RefreshList;
 end;
 
@@ -270,7 +297,7 @@ begin
      FPendingChord.IsEmpty then Exit;
   if FRegistry.ReplaceConflict(FSelectedId, FPendingChord, Error) then
   begin
-    StatusLabel.Text := 'Конфликтующее сочетание заменено';
+    StatusLabel.Text := UiText('Конфликтующее сочетание заменено');
     FPendingConflictId := '';
     FPendingChord := TNTizginShortcutChord.Empty;
     SetCaptureState(False);
@@ -285,7 +312,7 @@ begin
   FPendingConflictId := '';
   FPendingChord := TNTizginShortcutChord.Empty;
   SetCaptureState(False);
-  StatusLabel.Text := 'Назначение отменено';
+  StatusLabel.Text := UiText('Назначение отменено');
 end;
 
 procedure TNTizginShortcutSettingsPane.CancelCapture;

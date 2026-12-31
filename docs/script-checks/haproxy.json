@@ -1,0 +1,55 @@
+{
+  "format": "ntizgin.checks/1",
+  "id": "haproxy",
+  "language": "shell",
+  "rules": [
+    {
+      "kind": "port",
+      "variable": "read_port",
+      "level": "error",
+      "message": "Допустимый порт от 1 до 65535."
+    },
+    {
+      "kind": "port",
+      "variable": "write_port",
+      "level": "error",
+      "message": "Допустимый порт от 1 до 65535."
+    },
+    {
+      "kind": "port",
+      "variable": "read_backend_port",
+      "level": "error",
+      "message": "Допустимый порт от 1 до 65535."
+    },
+    {
+      "kind": "port",
+      "variable": "write_backend_port",
+      "level": "error",
+      "message": "Допустимый порт от 1 до 65535."
+    },
+    {
+      "kind": "required",
+      "variable": "read_ip",
+      "level": "error",
+      "message": "Укажите адрес сервера."
+    },
+    {
+      "kind": "ipv4",
+      "variable": "read_ip",
+      "level": "error",
+      "message": "Ожидается IPv4 без маски."
+    },
+    {
+      "kind": "required",
+      "variable": "write_ip",
+      "level": "error",
+      "message": "Укажите адрес сервера."
+    },
+    {
+      "kind": "ipv4",
+      "variable": "write_ip",
+      "level": "error",
+      "message": "Ожидается IPv4 без маски."
+    }
+  ]
+}

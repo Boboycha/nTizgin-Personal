@@ -13,6 +13,7 @@ uses
 type
   TWorkspaceServerResolveEvent = function(Sender: TObject; AServerId: Integer;
     out AServer: TLocalServer): Boolean of object;
+  TWorkspacePaneFactory = function: TnbDockingPaneContent of object;
 
   TNTizginWorkspaceContentFactory = class(TComponent)
   private type
@@ -33,6 +34,7 @@ type
     FSFTPTransferManager: TNTizginSFTPTransferManager;
     FServerRepository: TLocalServersRepository;
     FOnResolveServer: TWorkspaceServerResolveEvent;
+    FCreateBrowser: TWorkspacePaneFactory;
     function AllocateInstance(AServerId, ARequested: Integer): Integer;
     function FindPending(APane: TNTizginTerminalPane): Integer;
     procedure Log(const AMessage: string);
@@ -70,12 +72,16 @@ type
     function PendingCount: Integer;
     property OnResolveServer: TWorkspaceServerResolveEvent read FOnResolveServer
       write FOnResolveServer;
+    procedure SaveBrowserPages(const Workspace, Snapshot, Pages: string);
+    procedure PruneBrowserPages(const Workspace, Snapshot: string);
+    function LoadBrowserPages(const Workspace, Snapshot: string): string;
+    property OnCreateBrowser: TWorkspacePaneFactory read FCreateBrowser write FCreateBrowser;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils,
+  System.SysUtils, System.IOUtils, System.Variants,
   NTizgin.App.Paths;
 
 function JsonInteger(AObject: TJSONObject; const AName: string;
@@ -237,7 +243,8 @@ begin
     Result.InstanceNumber := AllocateInstance(AServer.Id, ARequestedInstance);
     Result.Prepare(AServer);
     Result.ConfigureSFTP(FDatabase,
-      TNTizginSFTPTransferManager.Create(Self));
+      // The manager must outlive this pane's embedded SFTP control.
+      TNTizginSFTPTransferManager.Create(Result));
     Result.OnSFTPPathHistoryNeeded := FOnSFTPPathHistoryNeeded;
     Result.OnSFTPPathHistoryChanged := FOnSFTPPathHistoryChanged;
     Result.ConfigureScripts(FDatabase, FServerRepository);
@@ -283,6 +290,34 @@ begin
   end;
 end;
 
+procedure TNTizginWorkspaceContentFactory.SaveBrowserPages(
+  const Workspace, Snapshot, Pages: string);
+begin
+  FDatabase.Connection.ExecSQL(
+    'INSERT INTO browser_workspace(workspace,snapshot,pages) VALUES(?,?,?)',
+    [Workspace, Snapshot, Pages]);
+end;
+
+procedure TNTizginWorkspaceContentFactory.PruneBrowserPages(
+  const Workspace, Snapshot: string);
+begin
+  if FDatabase.IsOpen then
+    FDatabase.Connection.ExecSQL(
+      'DELETE FROM browser_workspace WHERE workspace=? AND snapshot<>?',
+      [Workspace, Snapshot]);
+end;
+
+function TNTizginWorkspaceContentFactory.LoadBrowserPages(
+  const Workspace, Snapshot: string): string;
+begin
+  Result := '';
+  if (Snapshot = '') or not FDatabase.IsOpen then Exit;
+  var Q := FDatabase.Connection.ExecSQLScalar(
+    'SELECT pages FROM browser_workspace WHERE workspace=? AND snapshot=?',
+    [Workspace, Snapshot]);
+  if not VarIsNull(Q) and not VarIsEmpty(Q) then Result := Q;
+end;
+
 function TNTizginWorkspaceContentFactory.CreateContent(
   const AContentKind: string; const AData: TJSONObject): TnbDockingPaneContent;
 var
@@ -290,6 +325,11 @@ var
   LocalPane: TNTizginTerminalPane;
 begin
   Result := nil;
+  if SameText(Trim(AContentKind), 'browser') then
+  begin
+    if Assigned(FCreateBrowser) then Result := FCreateBrowser();
+    Exit;
+  end;
   if SameText(Trim(AContentKind), 'localTerminal') then
   begin
     InstanceNumber := JsonInteger(AData, 'instance', 0);
@@ -398,6 +438,7 @@ begin
     Index := FindPending(TNTizginTerminalPane(AComponent));
     if Index >= 0 then
       FPending.Delete(Index);
+    FPanes.Remove(TNTizginTerminalPane(AComponent));
   end;
 end;
 

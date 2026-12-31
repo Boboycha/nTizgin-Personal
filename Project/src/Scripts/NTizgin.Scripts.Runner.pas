@@ -4,7 +4,7 @@ interface
 
 uses
   System.Classes, System.SysUtils, System.Generics.Collections, FMX.Types,
-  ModernSSHClient, NTizgin.Scripts.Model, NTizgin.Servers.Model,
+  ModernSSHClient, NTizgin.Scripts.Model, NTizgin.Scripts.ShellLaunch, NTizgin.Servers.Model,
   NTizgin.Servers.Repository, NTizgin.Database.Local, NTizgin.Scripts.RunModel,
   NTizgin.Scripts.RunRepository;
 
@@ -21,20 +21,21 @@ type
   public
     SSH: TnbSSHClient;
     Timer: TTimer;
-    SendTimer: TTimer;
+    Launch: TScriptShellLaunch;
     Script: TNTizginScript;
     Server: TLocalServer;
     Context: TNTizginScriptRunContext;
     Buffer: string;
     BeginMarker: string;
     EndMarker: string;
-    ScriptTag: string;
     ErrorText: string;
     StartedAt: TDateTime;
     Active: Boolean;
     Connected: Boolean;
     CommandSent: Boolean;
     Stage: TScriptRunStage;
+    function PartialOutput: string;
+    procedure Stop;
     destructor Destroy; override;
   end;
 
@@ -45,6 +46,12 @@ type
     FRunId: Int64;
     FParentRunId: Int64;
     FJobs: TObjectList<TNTizginScriptRunJob>;
+    FRetiring: TObjectList<TNTizginScriptRunJob>;
+    FRetireTimer: TTimer;
+    FClosing: Boolean;
+    FPumping: Boolean;
+    FHasPersistenceError: Boolean;
+    FBatchStatus: TScriptBatchRunStatus;
     FQueue: TLocalServerArray;
     FContextQueue: TNTizginScriptRunContextArray;
     FScript: TNTizginScript;
@@ -63,30 +70,24 @@ type
     FActive: Boolean;
     FOnProgress: TScriptRunProgressEvent;
     FOnBatchState: TScriptBatchStateEvent;
+    procedure ReapRetiring(Sender: TObject);
+    procedure SaveStage(AJob: TNTizginScriptRunJob; AStarted: Boolean = False);
     procedure StartNext;
     procedure StartJob(const AContext: TNTizginScriptRunContext);
-    procedure ConfigureSSH(AJob: TNTizginScriptRunJob);
     procedure HandleAuthenticating(Sender: TObject);
     procedure HandleConnected(Sender: TObject);
-    procedure HandleSendCommand(Sender: TObject);
     procedure HandleRead(Sender: TObject; const AData: string);
     procedure HandleError(Sender: TObject; const AMessage: string);
     procedure HandleDisconnected(Sender: TObject);
     procedure HandleTimeout(Sender: TObject);
     function FindBySSH(ASSH: TnbSSHClient): TNTizginScriptRunJob;
     function FindByTimer(ATimer: TTimer): TNTizginScriptRunJob;
-    function FindBySendTimer(ATimer: TTimer): TNTizginScriptRunJob;
-    procedure FinishJob(AJob: TNTizginScriptRunJob; AOutcome: TScriptRunOutcome;
-      const AErrorCode, AOutput, AError: string; AExitCode: Integer;
-      AHasExitCode: Boolean = True);
     procedure FinishBatch;
     procedure NotifyProgress(AServerId: Integer; AStage: TScriptRunStage;
       ATaskState: TScriptTargetTaskState; AOutcome: TScriptRunOutcome;
       const AText: string);
     procedure NotifyBatch(const AText: string);
     function CleanTerminalOutput(const AText: string): string;
-    function ShellQuote(const AText: string): string;
-    function EncodeScriptBody(const AText: string): string;
     function ExpandBuiltIns(const AText: string;
       const AServer: TLocalServer): string;
     function ExpandVariables(const AText: string; const AContext: TNTizginScriptRunContext): string;
@@ -95,6 +96,11 @@ type
     function ClassifyConnectError(const AMessage: string;
       AStage: TScriptRunStage; out AErrorCode: string): TScriptRunOutcome;
     function WriteBatchResult: string;
+  protected
+    procedure ConfigureSSH(AJob: TNTizginScriptRunJob); virtual;
+    procedure FinishJob(AJob: TNTizginScriptRunJob; AOutcome: TScriptRunOutcome;
+      const AErrorCode, AOutput, AError: string; AExitCode: Integer;
+      AHasExitCode: Boolean = True);
   public
     constructor Create(AOwner: TComponent; ADatabase: TNTizginLocalDatabase;
       AServerRepository: TLocalServersRepository); reintroduce;
@@ -115,15 +121,33 @@ type
 implementation
 
 uses
-  System.StrUtils, System.IOUtils, System.JSON, System.DateUtils, System.RegularExpressions, System.NetEncoding,
+  System.StrUtils, System.IOUtils, System.JSON, System.DateUtils, System.RegularExpressions,
   NTizgin.App.Paths;
 
-destructor TNTizginScriptRunJob.Destroy;
+function TNTizginScriptRunJob.PartialOutput: string;
+var
+  P, AfterMarker: Integer;
+begin
+  // The echoed receiver command also mentions the output markers.
+  // Only a standalone begin marker separates it from actual output.
+  Result := '';
+  if BeginMarker = '' then Exit;
+  P := Pos(BeginMarker, Buffer);
+  while P > 0 do
+  begin
+    AfterMarker := P + Length(BeginMarker);
+    if ((P = 1) or CharInSet(Buffer[P-1], [#10, #13])) and
+       (AfterMarker <= Length(Buffer)) and CharInSet(Buffer[AfterMarker], [#10, #13]) then
+      Exit(Copy(Buffer, AfterMarker, MaxInt));
+    P := PosEx(BeginMarker, Buffer, AfterMarker);
+  end;
+end;
+
+procedure TNTizginScriptRunJob.Stop;
 begin
   if Timer <> nil then
     Timer.Enabled := False;
-  if SendTimer <> nil then
-    SendTimer.Enabled := False;
+  Launch.Reset;
   if SSH <> nil then
   begin
     SSH.OnAuthenticating := nil;
@@ -131,9 +155,18 @@ begin
     SSH.OnReadData := nil;
     SSH.OnError := nil;
     SSH.OnDisconnected := nil;
-    SSH.Disconnect;
+    SSH.OnStatusChange := nil;
+    SSH.OnConnecting := nil;
+    SSH.OnCommandCompleted := nil;
+    SSH.OnVerifyHostKey := nil;
+    SSH.RequestStop;
   end;
-  SendTimer.Free;
+end;
+
+destructor TNTizginScriptRunJob.Destroy;
+begin
+  Stop;
+  if SSH <> nil then SSH.Disconnect;
   Timer.Free;
   SSH.Free;
   inherited;
@@ -149,23 +182,75 @@ begin
   FRunRepository := TNTizginScriptRunRepository.Create(ADatabase);
   FRunRepository.RecoverInterruptedRuns;
   FJobs := TObjectList<TNTizginScriptRunJob>.Create(True);
+  FRetiring := TObjectList<TNTizginScriptRunJob>.Create(True);
+  FRetireTimer := TTimer.Create(nil);
+  FRetireTimer.Enabled := False;
+  FRetireTimer.Interval := 100;
+  FRetireTimer.OnTimer := ReapRetiring;
   FResults := TStringList.Create;
   FParallelLimit := 4;
 end;
 
 destructor TNTizginScriptRunService.Destroy;
+var
+  Job: TNTizginScriptRunJob;
 begin
+  FClosing := True;
+  FOnProgress := nil;
+  FOnBatchState := nil;
+  if FRetireTimer <> nil then FRetireTimer.Enabled := False;
+  { Detach and cancel EVERY client before any Disconnect pumps callbacks. }
+  if FJobs <> nil then
+    for Job in FJobs do Job.Stop;
+  if FRetiring <> nil then
+    for Job in FRetiring do Job.Stop;
   if FActive and (FRunId <> 0) and (FRunRepository <> nil) then
+  begin
+    for Job in FJobs do
+      if Job.CommandSent then
+        try
+          FRunRepository.SavePartialOutput(FRunId, Job.Server.Id,
+            MaskScriptSecrets(CleanTerminalOutput(Job.PartialOutput), Job.Context));
+        except
+          // A failed output write must not prevent interruption of the batch.
+        end;
     try
       FRunRepository.InterruptRun(FRunId);
     except
       { Destructors must not surface persistence errors during app shutdown. }
     end;
+  end;
   FActive := False;
+  FRetireTimer.Free;
   FJobs.Free;
+  FRetiring.Free;
   FResults.Free;
   FRunRepository.Free;
   inherited;
+end;
+
+procedure TNTizginScriptRunService.ReapRetiring(Sender: TObject);
+var
+  I: Integer;
+begin
+  if FClosing then Exit;
+  { Main-thread timer: never release a client inside its SSH callback, and
+    never race WorkerFinished with a background Disconnect. }
+  for I := FRetiring.Count - 1 downto 0 do
+    if (FRetiring[I].SSH = nil) or not FRetiring[I].SSH.WorkerRunning then
+      FRetiring.Delete(I);
+  FRetireTimer.Enabled := FRetiring.Count > 0;
+end;
+
+procedure TNTizginScriptRunService.SaveStage(AJob: TNTizginScriptRunJob;
+  AStarted: Boolean);
+begin
+  try
+    FRunRepository.UpdateTargetStage(FRunId, AJob.Server.Id, AJob.Stage, AStarted);
+  except
+    { A local history failure is not a remote execution failure. }
+    FHasPersistenceError := True;
+  end;
 end;
 
 function TNTizginScriptRunService.NewMarker: string;
@@ -251,19 +336,6 @@ begin
   end;
   Result := Trim(Result);
 end;
-function TNTizginScriptRunService.ShellQuote(const AText: string): string;
-begin
-  Result := '''' + StringReplace(AText, '''', '''\''''', [rfReplaceAll]) + '''';
-end;
-
-function TNTizginScriptRunService.EncodeScriptBody(const AText: string): string;
-var
-  Bytes: TBytes;
-begin
-  Bytes := TEncoding.UTF8.GetBytes(AText.Replace(#13#10, #10).Replace(#13, #10));
-  Result := TNetEncoding.Base64.EncodeBytesToString(Bytes);
-  Result := Result.Replace(#13, '').Replace(#10, '');
-end;
 function TNTizginScriptRunService.ExpandBuiltIns(const AText: string;
   const AServer: TLocalServer): string;
 begin
@@ -345,6 +417,8 @@ procedure TNTizginScriptRunService.StartWithContexts(const AScript: TNTizginScri
 var
   I: Integer;
 begin
+  if FClosing then
+    raise Exception.Create('Script runner is closing.');
   if FActive then
     raise Exception.Create('Скрипт уже выполняется.');
   if Trim(AScript.Body) = '' then
@@ -352,6 +426,10 @@ begin
   if Length(AContexts) = 0 then
     raise Exception.Create('Выберите хотя бы один сервер.');
 
+  if FParallelLimit = 0 then FParallelLimit := Length(AContexts)
+  else if FParallelLimit < 1 then FParallelLimit := 1;
+  FHasPersistenceError := False;
+  FBatchStatus := sbrActive;
   FScript := AScript;
   FContextQueue := Copy(AContexts);
   SetLength(FQueue, Length(AContexts));
@@ -380,16 +458,30 @@ begin
 end;
 
 procedure TNTizginScriptRunService.StartNext;
+var
+  Context: TNTizginScriptRunContext;
 begin
-  if not FActive then
-    Exit;
-  while (FActiveCount < FParallelLimit) and (FQueueIndex < Length(FQueue)) do
-  begin
-    StartJob(FContextQueue[FQueueIndex]);
-    Inc(FQueueIndex);
+  if FClosing or FPumping or not FActive then Exit;
+  FPumping := True;
+  try
+    repeat
+      while FActive and (FActiveCount < FParallelLimit) and
+        (FQueueIndex < Length(FContextQueue)) do
+      begin
+        Context := FContextQueue[FQueueIndex];
+        Inc(FQueueIndex); // Reserve before a synchronous completion reenters.
+        StartJob(Context);
+      end;
+      if FActive and (FQueueIndex >= Length(FContextQueue)) and
+        (FActiveCount = 0) then
+        FinishBatch
+      else
+        Break;
+      { A final subscriber may have started a new batch under this guard. }
+    until not FActive;
+  finally
+    FPumping := False;
   end;
-  if (FQueueIndex >= Length(FQueue)) and (FActiveCount = 0) then
-    FinishBatch;
 end;
 
 procedure TNTizginScriptRunService.StartJob(const AContext: TNTizginScriptRunContext);
@@ -404,7 +496,6 @@ begin
   Job.Script := FScript;
   Job.Script.Body := ExpandVariables(ExpandBuiltIns(FScript.Body, AContext.Server), AContext);
   Job.Server := AContext.Server;
-  Job.ScriptTag := '__NTIZGIN_SCRIPT_' + Marker + '__';
   Job.BeginMarker := '__NTIZGIN_BEGIN_' + Marker + '__';
   Job.EndMarker := '__NTIZGIN_END_' + Marker + '__';
   Job.StartedAt := Now;
@@ -414,13 +505,9 @@ begin
   Job.Timer.Enabled := False;
   Job.Timer.Interval := 15000;
   Job.Timer.OnTimer := HandleTimeout;
-  Job.SendTimer := TTimer.Create(nil);
-  Job.SendTimer.Enabled := False;
-  Job.SendTimer.Interval := 150;
-  Job.SendTimer.OnTimer := HandleSendCommand;
   FJobs.Add(Job);
   Inc(FActiveCount);
-  FRunRepository.UpdateTargetStage(FRunId, AContext.Server.Id, srsConnecting, True);
+  SaveStage(Job, True);
   NotifyProgress(AContext.Server.Id, srsConnecting, sttsRunning, sroNone, '');
   try
     ConfigureSSH(Job);
@@ -501,16 +588,6 @@ begin
       Exit(Job);
 end;
 
-function TNTizginScriptRunService.FindBySendTimer(
-  ATimer: TTimer): TNTizginScriptRunJob;
-var
-  Job: TNTizginScriptRunJob;
-begin
-  Result := nil;
-  for Job in FJobs do
-    if Job.SendTimer = ATimer then
-      Exit(Job);
-end;
 procedure TNTizginScriptRunService.HandleAuthenticating(Sender: TObject);
 var
   Job: TNTizginScriptRunJob;
@@ -518,7 +595,7 @@ begin
   Job := FindBySSH(Sender as TnbSSHClient);
   if (Job = nil) or not Job.Active then Exit;
   Job.Stage := srsAuthenticating;
-  FRunRepository.UpdateTargetStage(FRunId, Job.Server.Id, Job.Stage);
+  SaveStage(Job);
   NotifyProgress(Job.Server.Id, Job.Stage, sttsRunning, sroNone, '');
 end;
 procedure TNTizginScriptRunService.HandleConnected(Sender: TObject);
@@ -531,39 +608,12 @@ begin
   Job.Connected := True;
   Job.Stage := srsAuthenticating;
   Job.Timer.Enabled := False;
-  Job.Timer.Interval := 180000;
+  Job.Timer.Interval := 20000;
   Job.Timer.Enabled := True;
-  Job.SSH.WriteString('stty -echo; set +o history' + #13);
-  if Job.SendTimer <> nil then
-  begin
-    Job.SendTimer.Enabled := False;
-    Job.SendTimer.Enabled := True;
-  end;
+  Job.SSH.WriteString(Job.Launch.Start(Job.Script.DisplayName, Job.Script.Body,
+    Job.BeginMarker, Job.EndMarker));
 end;
 
-procedure TNTizginScriptRunService.HandleSendCommand(Sender: TObject);
-var
-  Job: TNTizginScriptRunJob;
-  Command: string;
-begin
-  Job := FindBySendTimer(Sender as TTimer);
-  if (Job = nil) or not Job.Active or (Job.SSH = nil) then
-    Exit;
-  Job.SendTimer.Enabled := False;
-  Job.Stage := srsExecuting;
-  FRunRepository.UpdateTargetStage(FRunId, Job.Server.Id, Job.Stage);
-  NotifyProgress(Job.Server.Id, Job.Stage, sttsRunning, sroNone, '');
-  Command :=
-    '__ntizgin_tmp=$(mktemp /tmp/ntizgin_script.XXXXXX); ' +
-    'printf %s ' + ShellQuote(EncodeScriptBody(Job.Script.Body)) +
-    ' | base64 -d > "$__ntizgin_tmp"; ' +
-    'printf ''\n' + Job.BeginMarker + '\n''; ' +
-    'bash "$__ntizgin_tmp"; __ntizgin_exit=$?; ' +
-    'rm -f "$__ntizgin_tmp"; ' +
-    'printf ''\n' + Job.EndMarker + ':%d\n'' "$__ntizgin_exit"; ' +
-    'set -o history; stty echo; exit' + #13;  Job.SSH.WriteString(Command);
-  Job.CommandSent := True;
-end;
 procedure TNTizginScriptRunService.HandleRead(Sender: TObject;
   const AData: string);
 var
@@ -575,6 +625,20 @@ begin
   Job := FindBySSH(Sender as TnbSSHClient);
   if (Job = nil) or not Job.Active then
     Exit;
+  if not Job.CommandSent then
+  begin
+    var Payload := Job.Launch.TakePayload(AData);
+    if Payload = '' then Exit;
+    Job.Timer.Enabled := False;
+    Job.Timer.Interval := 180000;
+    Job.Timer.Enabled := True;
+    Job.CommandSent := True;
+    Job.Stage := srsExecuting;
+    SaveStage(Job);
+    NotifyProgress(Job.Server.Id, Job.Stage, sttsRunning, sroNone, '');
+    if Job.Active then Job.SSH.WriteString(Payload);
+    Exit;
+  end;
   Job.Buffer := Job.Buffer + AData;
 
   EndPos := 0;
@@ -616,7 +680,7 @@ begin
        (Pos('passphrase:', LowerData) > 0) or
        (Pos('enter passphrase', LowerData) > 0) or
        (Pos('verification code:', LowerData) > 0)) then
-      FinishJob(Job, sroExecutionFailed, 'interactive_prompt', Trim(Job.Buffer),
+      FinishJob(Job, sroExecutionFailed, 'interactive_prompt', Job.PartialOutput,
         'Script requested interactive input.', -1, False);
     Exit;
   end;
@@ -638,13 +702,13 @@ begin
   Job := FindBySSH(Sender as TnbSSHClient);
   if (Job <> nil) and Job.Active then
   begin
-    Outcome := ClassifyConnectError(AMessage, Job.Stage, ErrorCode);
-    if Job.CommandSent then
+    if Job.Connected or Job.CommandSent then
+      FinishJob(Job, sroExecutionFailed, 'connection_lost', Job.PartialOutput, AMessage, -1, False)
+    else
     begin
-      Outcome := sroExecutionFailed;
-      ErrorCode := 'connection_lost';
+      Outcome := ClassifyConnectError(AMessage, Job.Stage, ErrorCode);
+      FinishJob(Job, Outcome, ErrorCode, Trim(Job.Buffer), AMessage, -1, False);
     end;
-    FinishJob(Job, Outcome, ErrorCode, Trim(Job.Buffer), AMessage, -1, False);
   end;
 end;
 
@@ -654,8 +718,8 @@ var
 begin
   Job := FindBySSH(Sender as TnbSSHClient);
   if (Job <> nil) and Job.Active then
-    if Job.CommandSent then
-      FinishJob(Job, sroExecutionFailed, 'connection_lost', Trim(Job.Buffer),
+    if Job.Connected or Job.CommandSent then
+      FinishJob(Job, sroExecutionFailed, 'connection_lost', Job.PartialOutput,
         'SSH connection lost.', -1, False)
     else if Job.Stage = srsAuthenticating then
       FinishJob(Job, sroAuthenticationFailed, 'authentication_rejected',
@@ -672,10 +736,13 @@ begin
   Job := FindByTimer(Sender as TTimer);
   if (Job <> nil) and Job.Active then
     if Job.CommandSent then
-      FinishJob(Job, sroExecutionFailed, 'execution_timeout', Trim(Job.Buffer),
+      FinishJob(Job, sroExecutionFailed, 'execution_timeout', Job.PartialOutput,
         'Script execution timed out.', -1, False)
+    else if Job.Connected then
+      FinishJob(Job, sroExecutionFailed, 'receiver_timeout', '',
+        'Script receiver did not respond.', -1, False)
     else if Job.Stage = srsAuthenticating then
-      FinishJob(Job, sroAuthenticationFailed, 'authentication_rejected',
+      FinishJob(Job, sroAuthenticationFailed, 'authentication_timeout',
         Trim(Job.Buffer), 'SSH authentication timed out.', -1, False)
     else
       FinishJob(Job, sroConnectionFailed, 'connect_timeout', Trim(Job.Buffer),
@@ -688,72 +755,66 @@ var
   Obj, VarsObj: TJSONObject;
   Binding: TNTizginScriptVariableBinding;
   Index: Integer;
-  SSHToRelease: TnbSSHClient;
-  StatusText: string;
+  StatusText, OutputText, ErrorText: string;
 begin
-  if (AJob = nil) or not AJob.Active then Exit;
+  if FClosing or (AJob = nil) or not AJob.Active then Exit;
   AJob.Active := False;
-  if AJob.Timer <> nil then AJob.Timer.Enabled := False;
-  if AJob.SendTimer <> nil then AJob.SendTimer.Enabled := False;
-
-  FRunRepository.CompleteTarget(FRunId, AJob.Server.Id, AOutcome, AJob.Stage,
-    AErrorCode, AExitCode, AHasExitCode, CleanTerminalOutput(AOutput), AError);
-
-  SSHToRelease := AJob.SSH;
-  AJob.SSH := nil;
-  if SSHToRelease <> nil then
-  begin
-    SSHToRelease.OnAuthenticating := nil;
-    SSHToRelease.OnConnected := nil;
-    SSHToRelease.OnReadData := nil;
-    SSHToRelease.OnError := nil;
-    SSHToRelease.OnDisconnected := nil;
-    TThread.CreateAnonymousThread(
-      procedure
-      begin
-        try SSHToRelease.Disconnect; finally SSHToRelease.Free; end;
-      end).Start;
-  end;
-
-  Obj := TJSONObject.Create;
+  AJob.Stop;
   try
-    Obj.AddPair('serverId', TJSONNumber.Create(AJob.Server.Id));
-    Obj.AddPair('server', AJob.Server.DisplayName);
-    Obj.AddPair('host', AJob.Server.Host);
-    Obj.AddPair('port', TJSONNumber.Create(AJob.Server.Port));
-    Obj.AddPair('username', AJob.Server.Username);
-    Obj.AddPair('taskState', 'completed');
-    Obj.AddPair('finalOutcome', ScriptRunOutcomeToDb(AOutcome));
-    Obj.AddPair('finalStage', ScriptRunStageToDb(AJob.Stage));
-    Obj.AddPair('errorCode', AErrorCode);
-    if AHasExitCode then Obj.AddPair('exitCode', TJSONNumber.Create(AExitCode))
-    else Obj.AddPair('exitCode', TJSONNull.Create);
-    Obj.AddPair('output', CleanTerminalOutput(AOutput));
-    Obj.AddPair('error', AError);
-    VarsObj := TJSONObject.Create;
-    for Binding in AJob.Context.Values do
-      if Binding.VariableDef.IsSecret then VarsObj.AddPair(Binding.VariableDef.Name, '<redacted>')
-      else VarsObj.AddPair(Binding.VariableDef.Name, Binding.Value);
-    Obj.AddPair('variables', VarsObj);
-    Obj.AddPair('startedAt', DateToISO8601(AJob.StartedAt, False));
-    Obj.AddPair('finishedAt', DateToISO8601(Now, False));
-    Obj.AddPair('durationMs', TJSONNumber.Create(MilliSecondsBetween(Now, AJob.StartedAt)));
-    FResults.Add(Obj.ToJSON);
-  finally
-    Obj.Free;
-  end;
+    OutputText := MaskScriptSecrets(CleanTerminalOutput(AOutput), AJob.Context);
+    ErrorText := MaskScriptSecrets(AError, AJob.Context);
+    try
+      FRunRepository.CompleteTarget(FRunId, AJob.Server.Id, AOutcome, AJob.Stage,
+        AErrorCode, AExitCode, AHasExitCode, OutputText, ErrorText);
+    except
+      FHasPersistenceError := True;
+    end;
 
-  case AOutcome of
-    sroSuccess: Inc(FSucceeded);
-    sroConnectionFailed: begin Inc(FFailed); Inc(FConnectionFailed); end;
-    sroAuthenticationFailed: begin Inc(FFailed); Inc(FAuthenticationFailed); end;
-    sroExecutionFailed: begin Inc(FFailed); Inc(FExecutionFailed); end;
+    Obj := TJSONObject.Create;
+    try
+      Obj.AddPair('serverId', TJSONNumber.Create(AJob.Server.Id));
+      Obj.AddPair('server', AJob.Server.DisplayName);
+      Obj.AddPair('host', AJob.Server.Host);
+      Obj.AddPair('port', TJSONNumber.Create(AJob.Server.Port));
+      Obj.AddPair('username', AJob.Server.Username);
+      Obj.AddPair('taskState', 'completed');
+      Obj.AddPair('finalOutcome', ScriptRunOutcomeToDb(AOutcome));
+      Obj.AddPair('finalStage', ScriptRunStageToDb(AJob.Stage));
+      Obj.AddPair('errorCode', AErrorCode);
+      if AHasExitCode then Obj.AddPair('exitCode', TJSONNumber.Create(AExitCode))
+      else Obj.AddPair('exitCode', TJSONNull.Create);
+      Obj.AddPair('output', OutputText);
+      Obj.AddPair('error', ErrorText);
+      VarsObj := TJSONObject.Create;
+      for Binding in AJob.Context.Values do
+        if Binding.VariableDef.IsSecret then VarsObj.AddPair(Binding.VariableDef.Name, '<redacted>')
+        else VarsObj.AddPair(Binding.VariableDef.Name, Binding.Value);
+      Obj.AddPair('variables', VarsObj);
+      Obj.AddPair('startedAt', DateToISO8601(AJob.StartedAt, False));
+      Obj.AddPair('finishedAt', DateToISO8601(Now, False));
+      Obj.AddPair('durationMs', TJSONNumber.Create(MilliSecondsBetween(Now, AJob.StartedAt)));
+      FResults.Add(Obj.ToJSON);
+    finally
+      Obj.Free;
+    end;
+
+    case AOutcome of
+      sroSuccess: Inc(FSucceeded);
+      sroConnectionFailed: begin Inc(FFailed); Inc(FConnectionFailed); end;
+      sroAuthenticationFailed: begin Inc(FFailed); Inc(FAuthenticationFailed); end;
+      sroExecutionFailed: begin Inc(FFailed); Inc(FExecutionFailed); end;
+    end;
+    StatusText := ScriptRunOutcomeToDb(AOutcome);
+    NotifyProgress(AJob.Server.Id, AJob.Stage, sttsCompleted, AOutcome, StatusText);
+  finally
+    Dec(FActiveCount);
+    Index := FJobs.IndexOf(AJob);
+    if Index >= 0 then
+    begin
+      FRetiring.Add(FJobs.Extract(AJob));
+      FRetireTimer.Enabled := True;
+    end;
   end;
-  StatusText := ScriptRunOutcomeToDb(AOutcome);
-  NotifyProgress(AJob.Server.Id, AJob.Stage, sttsCompleted, AOutcome, StatusText);
-  Dec(FActiveCount);
-  Index := FJobs.IndexOf(AJob);
-  if Index >= 0 then FJobs.Delete(Index);
   NotifyBatch(Format('Готово %d/%d · успешно %d · сеть %d · авторизация %d · выполнение %d',
     [FSucceeded + FFailed, FTotal, FSucceeded, FConnectionFailed,
      FAuthenticationFailed, FExecutionFailed]));
@@ -761,27 +822,51 @@ begin
 end;
 procedure TNTizginScriptRunService.FinishBatch;
 var
-  FileName: string;
+  FileName, Text, ReportError: string;
+  HistorySaved: Boolean;
 begin
+  FBatchStatus := sbrCompleted;
+  HistorySaved := False;
+  try
+    if FHasPersistenceError then
+    begin
+      FBatchStatus := sbrInterrupted;
+      FRunRepository.InterruptRun(FRunId);
+    end
+    else
+      FRunRepository.FinalizeRun(FRunId, sbrCompleted);
+    HistorySaved := True;
+  except
+    FHasPersistenceError := True;
+    FBatchStatus := sbrInterrupted;
+    try
+      FRunRepository.InterruptRun(FRunId);
+      HistorySaved := True;
+    except
+      { The existing startup recovery will retry when storage is available. }
+    end;
+  end;
   FileName := '';
+  ReportError := '';
   try
     FileName := WriteBatchResult;
   except
-    on E: Exception do
-      NotifyBatch('Запуск завершён, но JSON не сохранён: ' + E.Message);
+    on E: Exception do ReportError := E.ClassName;
   end;
   FLastResultFile := FileName;
-  FRunRepository.FinalizeRun(FRunId, sbrCompleted);
-  FActive := False;
-  if FileName <> '' then
-    NotifyBatch(Format('Завершено · успешно %d · сеть %d · авторизация %d · выполнение %d · %s',
-      [FSucceeded, FConnectionFailed, FAuthenticationFailed, FExecutionFailed,
-       TPath.GetFileName(FileName)]))
-  else
-    NotifyBatch(Format('Завершено · успешно %d · сеть %d · авторизация %d · выполнение %d',
-      [FSucceeded, FConnectionFailed, FAuthenticationFailed, FExecutionFailed]));
+  Text := Format('Завершено · успешно %d · сеть %d · авторизация %d · выполнение %d',
+    [FSucceeded, FConnectionFailed, FAuthenticationFailed, FExecutionFailed]);
+  if FHasPersistenceError then
+    Text := Text + ' · история неполная (interrupted)';
+  if not HistorySaved then
+    Text := Text + ' · состояние истории не удалось сохранить';
+  if FileName <> '' then Text := Text + ' · ' + TPath.GetFileName(FileName);
+  if ReportError <> '' then Text := Text + ' · JSON не сохранён: ' + ReportError;
   SetLength(FQueue, 0);
   SetLength(FContextQueue, 0);
+  FActive := False;
+  { No old-batch mutation after this reentrant callback. }
+  NotifyBatch(Text);
 end;
 function TNTizginScriptRunService.WriteBatchResult: string;
 var
@@ -793,7 +878,7 @@ var
   Binding: TNTizginScriptVariableBinding;
 begin
   Dir := NTizginDataSubdir('script-runs');
-  Name := FormatDateTime('yyyy-mm-dd_hh-nn-ss', FStartedAt) + '_script_batch.json';
+  Name := FormatDateTime('yyyy-mm-dd_hh-nn-ss', FStartedAt) + '_' + IntToStr(FRunId) + '_script_batch.json';
   Result := TPath.Combine(Dir, Name);
   Root := TJSONObject.Create;
   try
@@ -805,17 +890,19 @@ begin
     ScriptObj.AddPair('id', TJSONNumber.Create(FScript.Id));
     ScriptObj.AddPair('name', FScript.DisplayName);
     ScriptObj.AddPair('bodySnapshot', FScript.Body);
+    if FScript.ResultFormat <> '' then
+      ScriptObj.AddPair('resultFormat', FScript.ResultFormat);
     Root.AddPair('script', ScriptObj);
     GlobalVarsObj := TJSONObject.Create;
-    if Length(FContextQueue) > 0 then
-      for Binding in FContextQueue[0].Values do
-        if Binding.VariableDef.IsSecret then
-          GlobalVarsObj.AddPair(Binding.VariableDef.Name, '<redacted>')
-        else
-          GlobalVarsObj.AddPair(Binding.VariableDef.Name, Binding.Value);
+    var Globals := CommonScriptVariables(FContextQueue);
+    for Binding in Globals.Values do
+      if Binding.VariableDef.IsSecret then
+        GlobalVarsObj.AddPair(Binding.VariableDef.Name, '<redacted>')
+      else
+        GlobalVarsObj.AddPair(Binding.VariableDef.Name, Binding.Value);
     Root.AddPair('globalVariablesSnapshot', GlobalVarsObj);
     RunObj := TJSONObject.Create;
-    RunObj.AddPair('status', 'completed');
+    RunObj.AddPair('status', ScriptBatchRunStatusToDb(FBatchStatus));
     RunObj.AddPair('mode', 'batch_isolated_parallel');
     RunObj.AddPair('parallelLimit', TJSONNumber.Create(FParallelLimit));
     RunObj.AddPair('startedAt', DateToISO8601(FStartedAt, False));
@@ -847,14 +934,24 @@ procedure TNTizginScriptRunService.NotifyProgress(AServerId: Integer;
   AStage: TScriptRunStage; ATaskState: TScriptTargetTaskState;
   AOutcome: TScriptRunOutcome; const AText: string);
 begin
-  if Assigned(FOnProgress) then
-    FOnProgress(Self, AServerId, AStage, ATaskState, AOutcome, AText);
+  if FClosing then Exit;
+  try
+    if Assigned(FOnProgress) then
+      FOnProgress(Self, AServerId, AStage, ATaskState, AOutcome, AText);
+  except
+    { A UI subscriber must not strand a slot or become an SSH failure. }
+  end;
 end;
 
 procedure TNTizginScriptRunService.NotifyBatch(const AText: string);
 begin
-  if Assigned(FOnBatchState) then
-    FOnBatchState(Self, FActive, AText);
+  if FClosing then Exit;
+  try
+    if Assigned(FOnBatchState) then
+      FOnBatchState(Self, FActive, AText);
+  except
+    { Batch state is already settled before notifying the UI. }
+  end;
 end;
 
 end.

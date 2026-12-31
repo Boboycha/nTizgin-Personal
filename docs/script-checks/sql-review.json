@@ -1,0 +1,25 @@
+{
+  "format": "ntizgin.checks/1",
+  "id": "sql-review",
+  "language": "sql",
+  "rules": [
+    {
+      "kind": "contains",
+      "text": "DROP ",
+      "level": "warning",
+      "message": "Проверьте область действия DROP перед запуском."
+    },
+    {
+      "kind": "contains",
+      "text": "TRUNCATE ",
+      "level": "warning",
+      "message": "Проверьте область действия TRUNCATE перед запуском."
+    },
+    {
+      "kind": "contains",
+      "text": "DELETE FROM ",
+      "level": "warning",
+      "message": "Проверьте область действия DELETE FROM перед запуском."
+    }
+  ]
+}

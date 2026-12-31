@@ -9,7 +9,13 @@ type
   ENTizginUpdateError = class(Exception);
 
 const
-  NTIZGIN_APP_VERSION = '1.0.15';
+{$IF Defined(LINUX)}
+  NTIZGIN_APP_VERSION = '1.0.44';
+{$ELSEIF Defined(MACOS) and not Defined(IOS)}
+  NTIZGIN_APP_VERSION = '1.0.44';
+{$ELSE}
+  NTIZGIN_APP_VERSION = '1.0.44';
+{$ENDIF}
 
 type
 
@@ -34,10 +40,16 @@ type
     ErrorText: string;
     ArtifactPresent: Boolean;
     CheckedAt: TDateTime;
+    DownloadedBytes, TotalBytes: Int64;
+    Verifying, WaitingForDialog: Boolean;
+    MacPreparationStarted: UInt64;
   end;
 
   TNTizginUpdateManifest = class
   private
+{$IFDEF LINUX}
+    FSignedData, FSignature: TBytes;
+{$ENDIF}
     FSchemaVersion: Integer;
     FProduct: string;
     FChannel: string;
@@ -47,6 +59,7 @@ type
     FNotesUrl: string;
     FSummary: string;
     FWin64: TNTizginUpdateArtifact;
+    FMacArm64: TNTizginUpdateArtifact;
     FLinux64: TNTizginUpdateArtifact;
     FLinux64Rpm: TNTizginUpdateArtifact;
     FLinux64Deb: TNTizginUpdateArtifact;
@@ -78,6 +91,13 @@ type
   TNTizginUpdateMonitor = class
   strict private
     class var FInFlight: Integer;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+    class var FRestartTicket: string;
+    class var FRestartStarted: UInt64;
+    class var FCloseRequested: Boolean;
+    class var FNextWake, FLastTimerLog: UInt64;
+    class procedure PrepareMacUpdate(const PackagePath, Url, Version: string); static;
+{$ENDIF}
     class var FLock: TObject;
     class var FSnapshot: TNTizginUpdateSnapshot;
     class constructor Create;
@@ -86,10 +106,19 @@ type
       const ARemoteVersion, APlatform, ASummary, AErrorText: string;
       AArtifactPresent: Boolean); static;
     class procedure ExecuteCheck(const ATrigger: string); static;
+    class procedure ReceiveData(const Sender: TObject; AContentLength,
+      AReadCount: Int64; var AAbort: Boolean);
+    class procedure DownloadArtifact(const AArtifact: TNTizginUpdateArtifact;
+      const ADestination: string); static;
     class procedure ExecuteInstall; static;
   public
     class procedure CheckAsync(const ATrigger: string); static;
     class procedure InstallAsync; static;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+    class procedure TraceUpdateTimer; static;
+    class procedure TraceConfirmation(const Event: string); static;
+    class procedure ProcessPendingRestart; static;
+{$ENDIF}
     class function Snapshot: TNTizginUpdateSnapshot; static;
   end;
 
@@ -100,8 +129,12 @@ uses
   System.StrUtils, System.Zip,
   System.Net.HttpClient, System.Net.URLClient, System.SyncObjs,
   FMX.Forms,
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  Macapi.AppKit, FMX.Platform, System.UITypes,
+  Macapi.Foundation, Macapi.Helpers, Macapi.ObjectiveC, Posix.Unistd, Posix.SysStat,
+{$ENDIF}
 {$IFDEF MSWINDOWS}
-  Winapi.Windows,
+  Winapi.Windows, System.NetEncoding,
 {$ENDIF}
 {$IFDEF LINUX}
   Posix.Errno, Posix.Signal, Posix.SysTypes, Posix.SysWait, Posix.Unistd,
@@ -339,6 +372,7 @@ begin
           'Manifest platforms must be an object.');
       Platforms := TJSONObject(PlatformsValue);
       Result.FWin64 := ParseArtifact(Platforms, 'win64');
+      Result.FMacArm64 := ParseArtifact(Platforms, 'macos-arm64', False);
       Result.FLinux64 := ParseArtifact(Platforms, 'linux64');
       Result.FLinux64Rpm := ParseArtifact(Platforms, 'linux64-rpm', False);
       Result.FLinux64Deb := ParseArtifact(Platforms, 'linux64-deb', False);
@@ -356,6 +390,8 @@ function TNTizginUpdateManifest.ArtifactForPlatform(
 begin
   if SameText(APlatform, 'win64') then
     Exit(FWin64);
+  if SameText(APlatform, 'macos-arm64') then
+    Exit(FMacArm64);
   if SameText(APlatform, 'linux64') then
     Exit(FLinux64);
   if SameText(APlatform, 'linux64-rpm') then
@@ -432,6 +468,8 @@ var
 begin
 {$IF Defined(MSWINDOWS) and Defined(CPUX64)}
   Result := 'win64';
+{$ELSEIF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  Result := 'macos-arm64';
 {$ELSEIF Defined(LINUX) and Defined(CPUX64)}
   DistroId := OsReleaseValue('ID');
   DistroLike := OsReleaseValue('ID_LIKE');
@@ -460,13 +498,182 @@ begin
   Result := CompareVersions(ARemoteVersion, ACurrentVersion) > 0;
 end;
 
+{$IFDEF MSWINDOWS}
+function DecodeKey(Encoding: Cardinal; Kind: Pointer; Data: Pointer; Size, Flags: Cardinal;
+  Params, Output: Pointer; var OutputLen: Cardinal): LongBool; stdcall;
+  external 'crypt32.dll' name 'CryptDecodeObjectEx';
+function ImportKey(Encoding: Cardinal; Info: Pointer; Flags: Cardinal; Aux: Pointer;
+  out Key: Pointer): LongBool; stdcall;
+  external 'crypt32.dll' name 'CryptImportPublicKeyInfoEx2';
+function VerifyDigest(Key, Padding, Digest: Pointer; DigestLen: Cardinal;
+  Signature: Pointer; SignatureLen, Flags: Cardinal): Integer; stdcall;
+  external 'bcrypt.dll' name 'BCryptVerifySignature';
+function ReleaseKey(Key: Pointer): Integer; stdcall;
+  external 'bcrypt.dll' name 'BCryptDestroyKey';
+
+function VerifyWindowsManifest(const Data, Signature: TBytes): Boolean;
+const
+  // SubjectPublicKeyInfo from packaging/macos/update-public.pem.
+  PublicKey =
+    'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAiEqxnuTwvu2eT8d+X3Nj' +
+    'qmjWtKYnR9eeul9gh24f3yA81XIoy1z7V/FL2z8+JVP++YJ3+sM6BBvni4qputlG' +
+    'GxOJAbpX5/6Ne2+uWu24DBQNumUTCN31ipBpSK6TGpvlBf1MMEAuHER4jenIQ5zR' +
+    'mdW96QCcKmjALK4OV/RoHRROQJNOzdFz1/d7FdySOM5u98fzoMHFVHKnrsTCpJO7' +
+    'fKh/JZEPY8uIA5YDmakURF+7RhmsgI1/OuTcgYZOIiK6LMr2w1hjdOESLgh628N2' +
+    'SM1uONhFhoDUxgUA4w1UH6Vjg2tU/x5SgWZe6L0D8aG6sHYoephk/B4+1++8UHhT' +
+    'rfaM72o5B++dclOoIbdneXKVKLafaulTygLazc34J7Qy/nMN075nmM20NmvuCQGt' +
+    'WPo62hiuAoIEUQVqWLLU+qK7zmCO1O3t4RnOG29PoeDYlXWTjNZtfa3zRUM8xWAX' +
+    'DmPCmWbE8VWoZhtLkO1LfFcQMxlT5c4KRQkr/aLJsHp9AgMBAAE=';
+  X509Encoding = 1;
+  PublicKeyInfo = 8;
+  Pkcs1Padding = 2;
+var
+  Size: Cardinal;
+  Info, Digest: TBytes;
+  Key: Pointer;
+  Algorithm: PWideChar;
+begin
+  Result := False;
+  if (Length(Data) = 0) or (Length(Signature) <> 384) then Exit;
+  var Der := TNetEncoding.Base64.DecodeStringToBytes(PublicKey);
+  Size := 0;
+  if not DecodeKey(X509Encoding, Pointer(PublicKeyInfo), @Der[0], Length(Der),
+    0, nil, nil, Size) or (Size = 0) then Exit;
+  SetLength(Info, Size);
+  if not DecodeKey(X509Encoding, Pointer(PublicKeyInfo), @Der[0], Length(Der),
+    0, nil, @Info[0], Size) then Exit;
+  if not ImportKey(X509Encoding, @Info[0], 0, nil, Key) then Exit;
+  try
+    var Hash := THashSHA2.Create;
+    Hash.Update(Data);
+    Digest := Hash.HashAsBytes;
+    Algorithm := 'SHA256';
+    Result := VerifyDigest(Key, @Algorithm, @Digest[0], Length(Digest),
+      @Signature[0], Length(Signature), Pkcs1Padding) = 0;
+  finally
+    ReleaseKey(Key);
+  end;
+end;
+{$ENDIF}
+
+{$IFDEF LINUX}
+const
+  LinuxUpdateHelper = '/opt/ntizgin/update-verified.py';
+
+function RunLinuxProcess(const AExecutable: string;
+  const AArguments: TArray<string>): Integer; forward;
+
+function RunVerifiedUpdate(const Data, Signature: TBytes;
+  const Platform, PackagePath: string): Integer;
+begin
+  var Path := NTizginCacheFile('update-' + TGUID.NewGuid.ToString + '.json');
+  try
+    TFile.WriteAllBytes(Path, Data);
+    TFile.WriteAllBytes(Path + '.sig', Signature);
+    var Hash := THashSHA2.Create;
+    Hash.Update(Data);
+    var Digest := LowerCase(Hash.HashAsString);
+    if PackagePath = '' then
+      Result := RunLinuxProcess(LinuxUpdateHelper, ['verify', Path, Digest])
+    else
+      Result := RunLinuxProcess('/usr/bin/pkexec', [LinuxUpdateHelper,
+        'install', Path, Digest, Platform, PackagePath]);
+  finally
+    System.SysUtils.DeleteFile(Path + '.sig');
+    System.SysUtils.DeleteFile(Path);
+  end;
+end;
+{$ENDIF}
+
+type
+  TManifestStream = class(TMemoryStream)
+  public
+    Limit: Integer;
+    procedure SetSize(const NewSize: Int64); override;
+    function Write(const Buffer; Count: TNativeCount): TNativeCount; override;
+  end;
+
+procedure TManifestStream.SetSize(const NewSize: Int64);
+begin
+  if (NewSize < 0) or (NewSize > Limit) then
+    raise ENTizginUpdateError.Create('Update metadata is too large.');
+  inherited SetSize(NewSize);
+end;
+
+function TManifestStream.Write(const Buffer; Count: TNativeCount): TNativeCount;
+begin
+  if (Count < 0) or (Count > Limit - Position) then
+    raise ENTizginUpdateError.Create('Update metadata is too large.');
+  Result := inherited Write(Buffer, Count);
+end;
+
+function FetchMetadata(Client: THTTPClient; const Url: string; MaxBytes: Integer): TBytes;
+begin
+  var Stream := TManifestStream.Create;
+  try
+    Stream.Limit := MaxBytes;
+    var Response := Client.Get(Url, Stream);
+    if Response.StatusCode <> 200 then
+      raise ENTizginUpdateError.CreateFmt('Update metadata HTTP %d.', [Response.StatusCode]);
+    if Stream.Size = 0 then raise ENTizginUpdateError.Create('Empty update metadata.');
+    SetLength(Result, Stream.Size);
+    Move(Stream.Memory^, Result[0], Stream.Size);
+  finally
+    Stream.Free;
+  end;
+end;
+
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+function UpdateBundle: string;
+begin
+  Result := TPath.GetFullPath(TPath.Combine(NTizginApplicationDir, '../..'));
+end;
+
+function MacTask(const Executable: string; const Arguments: array of string): NSTask;
+begin
+  var Args := TNSMutableArray.Create;
+  for var Arg in Arguments do
+    Args.addObject((StrToNSStr(Arg) as ILocalObject).GetObjectID);
+  Result := TNSTask.Create;
+  Result.setLaunchPath(StrToNSStr(Executable));
+  Result.setArguments(Args);
+end;
+
+function VerifyMacManifest(const Data, Signature: TBytes): Boolean;
+begin
+  Result := False;
+  if Length(Signature) <> 384 then Exit;
+  var Key := TPath.Combine(UpdateBundle, 'Contents/Resources/update-public.pem');
+  if not TFile.Exists(Key) then Exit;
+  var Dir := TPath.Combine(TPath.GetTempPath, 'ntizgin-' + TGUID.NewGuid.ToString);
+  var Path := TPath.Combine(Dir, 'manifest.json');
+  var Encoded := UTF8String(Dir);
+  if __mkdir(MarshaledAString(Encoded), $1C0) <> 0 then Exit; // 0700
+  try
+    TFile.WriteAllBytes(Path, Data);
+    TFile.WriteAllBytes(Path + '.sig', Signature);
+    var Task := MacTask('/usr/bin/openssl', ['dgst', '-sha256', '-verify',
+      Key, '-signature', Path + '.sig', Path]);
+    Task.launch;
+    Task.waitUntilExit;
+    Result := Task.terminationStatus = 0;
+  finally
+    System.SysUtils.DeleteFile(Path + '.sig');
+    System.SysUtils.DeleteFile(Path);
+    RemoveDir(Dir);
+  end;
+end;
+{$ENDIF}
+
 class function TNTizginUpdateClient.FetchManifest(const AUrl: string;
   AAllowInsecureHttp: Boolean): TNTizginUpdateManifest;
 var
   Uri: TURI;
   Client: THTTPClient;
-  Response: IHTTPResponse;
-  Json: string;
+  Data: TBytes;
+{$IF Defined(MSWINDOWS) or Defined(LINUX) or (Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS))}
+  Signature: TBytes;
+{$ENDIF}
 begin
   Uri := TURI.Create(AUrl);
   if AAllowInsecureHttp and not IsPolygonManifestUrl(AUrl) then
@@ -479,17 +686,39 @@ begin
   try
     Client.ConnectionTimeout := 10000;
     Client.ResponseTimeout := 15000;
-    Response := Client.Get(AUrl);
-    if Response.StatusCode <> 200 then
-      raise ENTizginUpdateError.CreateFmt('Update server returned HTTP %d.',
-        [Response.StatusCode]);
-    if (Response.ContentLength > MaximumManifestBytes) then
-      raise ENTizginUpdateError.Create('Update manifest is too large.');
-    Json := Response.ContentAsString(TEncoding.UTF8);
-    if Length(TEncoding.UTF8.GetBytes(Json)) > MaximumManifestBytes then
-      raise ENTizginUpdateError.Create('Update manifest is too large.');
-    Result := TNTizginUpdateManifest.Parse(Json);
+    Client.HandleRedirects := False;
+    Data := FetchMetadata(Client, AUrl, MaximumManifestBytes);
+{$IF Defined(MSWINDOWS) or Defined(LINUX) or (Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS))}
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
     try
+      Signature := FetchMetadata(Client, AUrl + '.sig', 384);
+    except
+      raise ENTizginUpdateError.Create('Не удалось получить подпись манифеста обновления.');
+    end;
+    if not VerifyMacManifest(Data, Signature) then
+      raise ENTizginUpdateError.Create('Подпись манифеста обновления не прошла проверку.');
+{$ELSE}
+    Signature := FetchMetadata(Client, AUrl + '.sig', 384);
+{$IFDEF MSWINDOWS}
+    if not VerifyWindowsManifest(Data, Signature) then
+{$ELSE}
+    if RunVerifiedUpdate(Data, Signature, '', '') <> 0 then
+{$ENDIF}
+      raise ENTizginUpdateError.Create('Update manifest signature verification failed.');
+{$ENDIF}
+{$ENDIF}
+    Result := TNTizginUpdateManifest.Parse(TEncoding.UTF8.GetString(Data));
+    try
+{$IF Defined(MSWINDOWS) or Defined(LINUX) or (Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS))}
+      if Result.Channel <> 'stable' then
+        raise ENTizginUpdateError.Create('Unexpected update channel.');
+{$ENDIF}
+{$IFDEF LINUX}
+      Result.FSignedData := Data;
+      Result.FSignature := Signature;
+{$ENDIF}
+      ValidateArtifactTransport(Result.ArtifactForPlatform('macos-arm64'),
+        AAllowInsecureHttp);
       ValidateArtifactTransport(Result.ArtifactForPlatform('win64'),
         AAllowInsecureHttp);
       ValidateArtifactTransport(Result.ArtifactForPlatform('linux64'),
@@ -507,7 +736,21 @@ begin
   end;
 end;
 
-procedure DownloadArtifact(const AArtifact: TNTizginUpdateArtifact;
+class procedure TNTizginUpdateMonitor.ReceiveData(const Sender: TObject;
+  AContentLength, AReadCount: Int64; var AAbort: Boolean);
+begin
+  TMonitor.Enter(FLock);
+  try
+    if AReadCount > FSnapshot.TotalBytes then
+      AAbort := True
+    else if AReadCount > FSnapshot.DownloadedBytes then
+      FSnapshot.DownloadedBytes := AReadCount;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+class procedure TNTizginUpdateMonitor.DownloadArtifact(const AArtifact: TNTizginUpdateArtifact;
   const ADestination: string);
 var
   Client: THTTPClient;
@@ -524,6 +767,14 @@ begin
     try
       Client.ConnectionTimeout := 15000;
       Client.ResponseTimeout := 120000;
+      Client.HandleRedirects := False;
+      TMonitor.Enter(FLock);
+      try
+        FSnapshot.TotalBytes := AArtifact.Size;
+      finally
+        TMonitor.Exit(FLock);
+      end;
+      Client.OnReceiveData := TNTizginUpdateMonitor.ReceiveData;
       Stream := TFileStream.Create(ADestination, fmCreate);
       try
         Response := Client.Get(AArtifact.Url, Stream);
@@ -597,7 +848,7 @@ var
   StartupInfo: TStartupInfo;
   ProcessInfo: TProcessInformation;
 begin
-  ScriptCopy := NTizginCacheFile('nTizginUpdater-pending.ps1');
+  ScriptCopy := TPath.ChangeExtension(APackagePath, '.ps1');
   ExtractBootstrapFromPackage(APackagePath, ScriptCopy);
   PowerShellPath := TPath.Combine(GetEnvironmentVariable('SystemRoot'),
     'System32\WindowsPowerShell\v1.0\powershell.exe');
@@ -665,34 +916,13 @@ begin
   Result := 125;
 end;
 
-procedure InstallLinuxPackage(const APackagePath, APlatform: string);
-const
-  AptGetPath = '/usr/bin/apt-get';
-  DnfPath = '/usr/bin/dnf';
-  PkexecPath = '/usr/bin/pkexec';
-var
-  PackageManager: string;
-  ExitCode: Integer;
+procedure InstallLinuxPackage(const APackagePath, APlatform: string;
+  const Manifest: TNTizginUpdateManifest);
 begin
-  if not TFile.Exists(PkexecPath) then
-    raise ENTizginUpdateError.Create(
-      'pkexec is required to install Linux updates.');
-  if SameText(APlatform, 'linux64-deb') then
-  begin
-    PackageManager := AptGetPath;
-    if not TFile.Exists(PackageManager) then
-      raise ENTizginUpdateError.Create(
-        'apt-get is required to install Debian Linux updates.');
-  end
-  else
-  begin
-    PackageManager := DnfPath;
-    if not TFile.Exists(PackageManager) then
-      raise ENTizginUpdateError.Create(
-        'dnf is required to install RPM Linux updates.');
-  end;
-  ExitCode := RunLinuxProcess(PkexecPath,
-    [PackageManager, 'install', '-y', APackagePath]);
+  if not TFile.Exists('/usr/bin/pkexec') then
+    raise ENTizginUpdateError.Create('pkexec is required to install Linux updates.');
+  var ExitCode := RunVerifiedUpdate(Manifest.FSignedData, Manifest.FSignature,
+    APlatform, APackagePath);
   if ExitCode = 126 then
     raise ENTizginUpdateError.Create('Linux update authorization was cancelled.');
   if ExitCode <> 0 then
@@ -752,6 +982,16 @@ begin
   FLock := TObject.Create;
   FSnapshot := Default(TNTizginUpdateSnapshot);
   FSnapshot.Status := nusIdle;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  try
+    var Bundle := UpdateBundle;
+    var Helper := TPath.Combine(Bundle, 'Contents/Resources/update-mac.sh');
+    if TFile.Exists(Helper) then
+      MacTask('/bin/bash', [Helper, Bundle, '--cleanup', NTIZGIN_APP_VERSION]).launch;
+  except
+    Log('[startup] update cleanup unavailable');
+  end;
+{$ENDIF}
   FSnapshot.CurrentVersion := NTIZGIN_APP_VERSION;
 {$IFDEF MSWINDOWS}
   LegacyBootstrap := TPath.Combine(NTizginApplicationDir,
@@ -777,6 +1017,11 @@ begin
   TMonitor.Enter(FLock);
   try
     FSnapshot.Status := AStatus;
+    FSnapshot.WaitingForDialog := False;
+    FSnapshot.MacPreparationStarted := 0;
+    FSnapshot.TotalBytes := 0;
+    FSnapshot.DownloadedBytes := 0;
+    FSnapshot.Verifying := False;
     FSnapshot.CurrentVersion := NTIZGIN_APP_VERSION;
     FSnapshot.RemoteVersion := ARemoteVersion;
     FSnapshot.Platform := APlatform;
@@ -850,6 +1095,57 @@ begin
   end;
 end;
 
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+class procedure TNTizginUpdateMonitor.TraceUpdateTimer;
+begin
+  var Status := Snapshot.Status;
+  if not (Status in [nusDownloading, nusInstalling]) then Exit;
+  var Tick := TThread.GetTickCount64;
+  if (FLastTimerLog <> 0) and (Tick - FLastTimerLog < 5000) then Exit;
+  FLastTimerLog := Tick;
+  Log('[install] AboutRefreshTimer tick status=' + IntToStr(Ord(Status)));
+end;
+
+class procedure TNTizginUpdateMonitor.TraceConfirmation(const Event: string);
+begin
+  Log('[install] confirmation ' + Event);
+end;
+
+class procedure TNTizginUpdateMonitor.PrepareMacUpdate(const PackagePath, Url, Version: string);
+begin
+  Log('[install] PrepareMacUpdate start');
+  var Code: Integer := -1;
+  try
+    var Bundle := UpdateBundle;
+    var Helper := TPath.Combine(Bundle, 'Contents/Resources/update-mac.sh');
+    if not TFile.Exists(Helper) then
+      raise ENTizginUpdateError.Create('Не найден помощник обновления macOS.');
+    var Task := MacTask('/bin/bash', [Helper, Bundle, PackagePath, Url, Version, IntToStr(getpid)]);
+    Task.launch;
+    Task.waitUntilExit;
+    Code := Task.terminationStatus;
+  finally
+    Log('[install] PrepareMacUpdate end code=' + IntToStr(Code));
+  end;
+  case Code of
+    0: Exit;
+    10: raise ENTizginUpdateError.Create('Нет прав на запись в папку приложения.');
+    11: raise ENTizginUpdateError.Create('Неверный пакет обновления macOS.');
+    12: raise ENTizginUpdateError.Create('Не удалось скачать подпись DMG.');
+    13: raise ENTizginUpdateError.Create('Подпись обновления не прошла проверку.');
+    14: raise ENTizginUpdateError.Create('Не удалось открыть образ DMG.');
+    15: raise ENTizginUpdateError.Create('Приложение в образе не прошло проверку.');
+    16: raise ENTizginUpdateError.Create('Не удалось подготовить подтверждение перезапуска.');
+    17: raise ENTizginUpdateError.Create('Верните приложению имя nTizgin.app.');
+    18: raise ENTizginUpdateError.Create('Приложение запущено из карантинной копии. Переместите его в Программы и откройте оттуда.');
+    19: raise ENTizginUpdateError.Create('Не удалось отключить образ DMG. Извлеките его и повторите обновление.');
+  else
+    raise ENTizginUpdateError.CreateFmt('Ошибка подготовки обновления macOS (%d).',
+      [Code]);
+  end;
+end;
+{$ENDIF}
+
 class procedure TNTizginUpdateMonitor.ExecuteInstall;
 var
   Config: TNTizginMachineConfig;
@@ -858,7 +1154,7 @@ var
   Url, PackagePath, Platform: string;
   AllowInsecureHttp: Boolean;
 begin
-{$IF not (defined(MSWINDOWS) or defined(LINUX))}
+{$IF not (defined(MSWINDOWS) or defined(LINUX) or (Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)))}
   raise ENTizginUpdateError.Create(
     'Automatic installation is not available on this platform.');
 {$ELSE}
@@ -878,6 +1174,8 @@ begin
     if not TNTizginUpdateClient.IsUpdateAvailable(NTIZGIN_APP_VERSION,
       Manifest.Version) then
       raise ENTizginUpdateError.Create('The current version is already up to date.');
+    if Manifest.Version <> Snapshot.RemoteVersion then
+      raise ENTizginUpdateError.Create('Release changed. Check for updates again.');
     Platform := TNTizginUpdateClient.CurrentPlatform;
     Artifact := Manifest.ArtifactForPlatform(Platform);
     if not Artifact.Present then
@@ -886,37 +1184,90 @@ begin
     ValidateArtifactTransport(Artifact, AllowInsecureHttp);
     SetState(nusDownloading, Manifest.Version, Artifact.Platform,
       Manifest.Summary, '', True);
-{$IFDEF MSWINDOWS}
-    PackagePath := NTizginCacheFile('ntizgin-update-pending-win64.zip');
+{$IF Defined(MSWINDOWS)}
+    PackagePath := NTizginCacheFile('ntizgin-' + TGUID.NewGuid.ToString + '.zip');
+{$ELSEIF Defined(MACOS)}
+    PackagePath := NTizginCacheFile('ntizgin-' + TGUID.NewGuid.ToString + '.dmg');
 {$ELSE}
     if SameText(Platform, 'linux64-deb') then
-      PackagePath := NTizginCacheFile('ntizgin-update-pending-linux64.deb')
+      PackagePath := NTizginCacheFile('ntizgin-' + TGUID.NewGuid.ToString + '.deb')
     else
-      PackagePath := NTizginCacheFile('ntizgin-update-pending-linux64.rpm');
+      PackagePath := NTizginCacheFile('ntizgin-' + TGUID.NewGuid.ToString + '.rpm');
 {$ENDIF}
     Log(Format('[install] downloading: target=%s size=%d',
       [Manifest.Version, Artifact.Size]));
     DownloadArtifact(Artifact, PackagePath);
+    TMonitor.Enter(FLock);
+    try
+      FSnapshot.DownloadedBytes := Artifact.Size;
+      FSnapshot.Verifying := True;
+    finally
+      TMonitor.Exit(FLock);
+    end;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+    Log('[install] downloaded');
+{$ELSE}
     Log(Format('[install] downloaded: target=%s path=%s',
       [Manifest.Version, PackagePath]));
+{$ENDIF}
+{$IFDEF MSWINDOWS}
+    // Deny replacement between hashing the ZIP and reading its bootstrap.
+    var PackageGuard := TFileStream.Create(PackagePath, fmOpenRead or fmShareDenyWrite);
+    try
+{$ENDIF}
     VerifyPackageHash(PackagePath, Artifact.Sha256);
     Log(Format('[install] verified: target=%s sha256=%s',
       [Manifest.Version, Artifact.Sha256]));
-    SetState(nusInstalling, Manifest.Version, Artifact.Platform,
-      Manifest.Summary, '', True);
-{$IFDEF MSWINDOWS}
-    LaunchUpdateBootstrap(PackagePath, Artifact, Manifest.Version);
+{$IF Defined(MSWINDOWS)}
+      LaunchUpdateBootstrap(PackagePath, Artifact, Manifest.Version);
+      PackagePath := ''; // The bootstrap owns the verified ZIP now.
+    finally
+      PackageGuard.Free;
+    end;
     Log(Format('[install] launched: current=%s target=%s size=%d',
       [NTIZGIN_APP_VERSION, Manifest.Version, Artifact.Size]));
+{$ELSEIF Defined(MACOS)}
+    TMonitor.Enter(FLock);
+    try
+      FSnapshot.MacPreparationStarted := TThread.GetTickCount64;
+    finally
+      TMonitor.Exit(FLock);
+    end;
+    Log('[install] preparing signed macOS bundle');
+    PrepareMacUpdate(PackagePath, Artifact.Url, Manifest.Version);
+    FRestartTicket := PackagePath + '.restart';
+    if not TDirectory.Exists(FRestartTicket) then
+      raise ENTizginUpdateError.Create('Помощник обновления не подтвердил готовность.');
+    PackagePath := ''; // DMG moved by helper
+    FRestartStarted := TThread.GetTickCount64;
+    FCloseRequested := False;
+    FNextWake := 0;
+    Log('[restart] waiting for main window');
 {$ELSE}
-    InstallLinuxPackage(PackagePath, Platform);
+    InstallLinuxPackage(PackagePath, Platform, Manifest);
     Log(Format('[install] package manager completed: current=%s target=%s size=%d',
       [NTIZGIN_APP_VERSION, Manifest.Version, Artifact.Size]));
     LaunchLinuxRestart;
 {$ENDIF}
+    SetState(nusInstalling, Manifest.Version, Artifact.Platform,
+      Manifest.Summary, '', True);
   finally
+{$IF Defined(LINUX) or Defined(MSWINDOWS) or (Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS))}
+    if PackagePath <> '' then System.SysUtils.DeleteFile(PackagePath);
+{$ENDIF}
     Manifest.Free;
   end;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  // Wake the UI even if the About timer is throttled while the app is idle.
+  Log('[restart] ForceQueue submitted');
+  TThread.ForceQueue(nil,
+    procedure
+    begin
+      TNTizginUpdateMonitor.Log('[restart] ForceQueue executing');
+      if not Application.Terminated then
+        TNTizginUpdateMonitor.ProcessPendingRestart;
+    end);
+{$ELSEIF not Defined(MACOS)}
   TThread.ForceQueue(nil,
     procedure
     begin
@@ -926,21 +1277,115 @@ begin
         Application.Terminate;
     end);
 {$ENDIF}
+{$ENDIF}
 end;
+
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+// Dispatched on the main thread. The About timer also retries after modal dialogs.
+// Only an accepted FMX close may stop the outer Cocoa event loop.
+class procedure TNTizginUpdateMonitor.ProcessPendingRestart;
+var
+  State: TNTizginUpdateSnapshot;
+  Service: IFMXApplicationService;
+  App: NSApplication;
+  procedure Failed(const Reason: string);
+  begin
+    if TDirectory.Exists(FRestartTicket) then
+      if not RemoveDir(FRestartTicket) then Log('[restart] ticket cleanup failed');
+    Log('[restart] ' + Reason);
+    SetState(nusFailed, State.RemoteVersion, State.Platform, State.Summary,
+      Reason, State.ArtifactPresent);
+  end;
+begin
+  State := Snapshot;
+  if State.Status <> nusInstalling then
+  begin
+    Log('[restart] skipped status=' + IntToStr(Ord(State.Status)));
+    Exit;
+  end;
+  var Missing := not TDirectory.Exists(FRestartTicket);
+  if Missing or (TThread.GetTickCount64 - FRestartStarted >= 110000) then
+  begin
+    if Missing then Log('[restart] missing ticket') else Log('[restart] timeout');
+    Failed('Время ожидания выхода истекло. Проверьте обновления ещё раз.');
+    Exit;
+  end;
+  App := TNSApplication.Wrap(TNSApplication.OCClass.sharedApplication);
+  if App.modalWindow <> nil then
+  begin
+    Log('[restart] waiting for modal dialog');
+    if not State.WaitingForDialog then
+    begin
+      TMonitor.Enter(FLock);
+      try
+        FSnapshot.WaitingForDialog := True;
+      finally
+        TMonitor.Exit(FLock);
+      end;
+    end;
+    Exit;
+  end;
+  if FCloseRequested and ((FNextWake = 0) or (TThread.GetTickCount64 < FNextWake)) then
+  begin
+    Log('[restart] waiting for next wake');
+    Exit;
+  end;
+  try
+    if not FCloseRequested then
+    begin
+      FCloseRequested := True;
+      Log('[restart] closing main form');
+      if (Application.MainForm = nil) or
+         (Application.MainForm.Close = TCloseAction.caNone) then
+      begin
+        Failed('Закрытие окна отменено. Обновление не установлено.');
+        Exit;
+      end;
+      if not TPlatformServices.Current.SupportsPlatformService(IFMXApplicationService, Service)
+         or not Service.Terminating then
+      begin
+        Failed('Приложение отклонило выход. Проверьте открытые окна.');
+        Exit;
+      end;
+      Log('[restart] exit accepted, stopping Cocoa run loop');
+    end
+    else
+      Log('[restart] Cocoa still running, repeating wake');
+    // stop: may be invoked while AppKit is waiting for the next event.
+    // FMX posts an application-defined event without generating user input.
+    FNextWake := TThread.GetTickCount64 + 1500;
+    App.stop(nil);
+    if Assigned(System.Classes.WakeMainThread) then
+      System.Classes.WakeMainThread(nil);
+  except
+    on E: Exception do
+    begin
+      Log('[restart] close failed: ' + E.ClassName);
+      Failed('Не удалось завершить nTizgin. Проверьте обновления ещё раз.');
+    end;
+  end;
+end;
+{$ENDIF}
 
 class procedure TNTizginUpdateMonitor.CheckAsync(const ATrigger: string);
 var
   Trigger: string;
   Worker: TThread;
 begin
+  if TInterlocked.CompareExchange(FInFlight, 1, 0) <> 0 then
+    Exit;
   try
-    if TInterlocked.CompareExchange(FInFlight, 1, 0) <> 0 then
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+    if Snapshot.Status = nusInstalling then
+    begin
+      TInterlocked.Exchange(FInFlight, 0);
       Exit;
+    end;
+{$ENDIF}
     Trigger := ATrigger;
     SetState(nusChecking, '', TNTizginUpdateClient.CurrentPlatform, '', '',
       False);
-    try
-      Worker := TThread.CreateAnonymousThread(
+    Worker := TThread.CreateAnonymousThread(
         procedure
         begin
           try
@@ -958,15 +1403,18 @@ begin
             TInterlocked.Exchange(FInFlight, 0);
           end;
         end);
-      Worker.FreeOnTerminate := True;
-      Worker.Start;
-    except
-      TInterlocked.Exchange(FInFlight, 0);
-      SetState(nusFailed, '', '', '', 'Failed to start update check.', False);
-      raise;
-    end;
+    Worker.FreeOnTerminate := True;
+    Worker.Start;
   except
-    // Starting an update check must never affect the application workflow.
+    on E: Exception do
+    begin
+      try
+        SetState(nusFailed, '', '', '', E.Message, False);
+        Log(Format('[%s] check startup failed: %s', [ATrigger, E.Message]));
+      finally
+        TInterlocked.Exchange(FInFlight, 0);
+      end;
+    end;
   end;
 end;
 
@@ -981,6 +1429,13 @@ begin
     Exit;
   end;
   State := Snapshot;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  if State.Status = nusInstalling then
+  begin
+    TInterlocked.Exchange(FInFlight, 0);
+    Exit;
+  end;
+{$ENDIF}
   SetState(nusDownloading, State.RemoteVersion, State.Platform,
     State.Summary, '', State.ArtifactPresent);
   Log(Format('[install] requested: current=%s target=%s',

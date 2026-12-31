@@ -20,6 +20,7 @@ type
     function QueryString(const ASQL: string): string;
     procedure CopyLegacyTables(const ALegacyConnection: TFDConnection);
     procedure ApplyPragmas;
+    procedure EnsureScriptHistoryModes;
     procedure Migrate;
     procedure MigrateToVersion1;
     procedure MigrateToVersion2;
@@ -55,17 +56,10 @@ uses
   FireDAC.FMXUI.Wait, NTizgin.App.Paths;
 
 constructor TNTizginLocalDatabase.Create;
-var
-  LibraryName: string;
 begin
   inherited Create;
   FDriverLink := TFDPhysSQLiteDriverLink.Create(nil);
-{$IFDEF MSWINDOWS}
-  LibraryName := 'sqlite3.dll';
-{$ELSE}
-  LibraryName := 'libsqlite3.so';
-{$ENDIF}
-  FDriverLink.VendorLib := TPath.Combine(NTizginApplicationDir, LibraryName);
+  FDriverLink.VendorLib := NTizginSQLiteLibrary;
   FConnection := TFDConnection.Create(nil);
   FConnection.LoginPrompt := False;
 end;
@@ -107,6 +101,30 @@ end;
 function TNTizginLocalDatabase.IsOpen: Boolean;
 begin
   Result := FConnection.Connected;
+end;
+
+procedure TNTizginLocalDatabase.EnsureScriptHistoryModes;
+const
+  CreateHistory = 'CREATE TABLE IF NOT EXISTS script_shell_history ('
+    + 'script_id INTEGER PRIMARY KEY REFERENCES scripts(id) ON DELETE CASCADE,'
+    + 'mode INTEGER NOT NULL CHECK (mode BETWEEN 0 AND 4))';
+begin
+  ExecSQL(CreateHistory);
+  // SQLite cannot widen the existing CHECK constraint in place.
+  if QueryInteger('SELECT count(*) FROM sqlite_master WHERE type=''table'' '
+    + 'AND name=''script_shell_history'' AND sql LIKE ''%mode BETWEEN 0 AND 3%''') = 0 then Exit;
+  FConnection.StartTransaction;
+  try
+    ExecSQL('ALTER TABLE script_shell_history RENAME TO script_shell_history_old');
+    ExecSQL(CreateHistory);
+    ExecSQL('INSERT INTO script_shell_history(script_id, mode) '
+      + 'SELECT script_id, mode FROM script_shell_history_old');
+    ExecSQL('DROP TABLE script_shell_history_old');
+    FConnection.Commit;
+  except
+    FConnection.Rollback;
+    raise;
+  end;
 end;
 
 procedure TNTizginLocalDatabase.Migrate;
@@ -171,6 +189,16 @@ begin
   end;
   if Version = 10 then
     MigrateToVersion11;
+
+  // Optional companion data. Older v11 clients can still open this profile.
+  ExecSQL('CREATE TABLE IF NOT EXISTS browser_workspace ('
+    + 'workspace TEXT NOT NULL, snapshot TEXT NOT NULL, pages TEXT NOT NULL,'
+    + 'PRIMARY KEY (workspace, snapshot))');
+  EnsureScriptHistoryModes;
+  ExecSQL('CREATE TABLE IF NOT EXISTS script_result_formats ('
+    + 'script_id INTEGER UNIQUE REFERENCES scripts(id) ON DELETE CASCADE,'
+    + 'run_id INTEGER UNIQUE REFERENCES script_runs(id) ON DELETE CASCADE,'
+    + 'definition TEXT NOT NULL, CHECK ((script_id IS NULL) <> (run_id IS NULL)))');
 end;
 
 procedure TNTizginLocalDatabase.MigrateToVersion1;

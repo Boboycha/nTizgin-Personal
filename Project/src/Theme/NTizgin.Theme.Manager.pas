@@ -67,6 +67,7 @@ type
 const
   DEFAULT_THEME_NAME = 'nTizgin Default';
   DEFAULT_THEME_FILE = 'nTizgin Default.style';
+  BUNDLED_THEME_FILE = 'Termius Dark.style';
 
 function BlendColor(A, B: TAlphaColor; T: Single): TAlphaColor;
 var
@@ -142,7 +143,9 @@ begin
     if TFile.Exists(Candidate) then
       Exit(Candidate);
   end;
-  Candidate := System.IOUtils.TPath.Combine(NTizginAssetDir('files'), 'winui3.style');
+  var Assets := NTizginAssetDir('files');
+  if Assets = '' then Exit('');
+  Candidate := System.IOUtils.TPath.Combine(Assets, 'winui3.style');
   if TFile.Exists(Candidate) then
     Exit(Candidate);
   Result := '';
@@ -161,13 +164,24 @@ begin
     Item.DisplayName := DEFAULT_THEME_NAME;
     Item.FileName := DEFAULT_THEME_FILE;
     Item.FullPath := FindDefaultStyle;
+    ThemeDir := FindThemesDir;
+    // Keep the actual file name so lists use the matching YAML palette.
+    if (Item.FullPath = '') and (ThemeDir <> '') then
+    begin
+      FileName := System.IOUtils.TPath.Combine(ThemeDir, BUNDLED_THEME_FILE);
+      if TFile.Exists(FileName) then
+      begin
+        Item.FullPath := FileName;
+        Item.FileName := BUNDLED_THEME_FILE;
+        Item.DisplayName := System.IOUtils.TPath.GetFileNameWithoutExtension(FileName);
+      end;
+    end;
     Items.Add(Item);
 
-    ThemeDir := FindThemesDir;
     if ThemeDir <> '' then
     begin
       for FileName in TDirectory.GetFiles(ThemeDir, '*.style') do
-        if not SameText(System.IOUtils.TPath.GetFileName(FileName), DEFAULT_THEME_FILE) then
+        if not SameText(System.IOUtils.TPath.GetFileName(FileName), Items[0].FileName) then
           Files.Add(FileName);
       Files.Sort;
       for FileName in Files do
@@ -307,18 +321,22 @@ begin
   if not Result and (Index <> 0) then
   begin
     Log(Format('Theme %s is unavailable; using %s',
-      [AFileName, DEFAULT_THEME_NAME]));
+      [AFileName, FThemes[0].DisplayName]));
     Index := 0;
     Result := LoadStyle(FThemes[0].FullPath);
   end;
   if not Result then
     Log('Default theme is unavailable; FMX platform style remains active');
 
-  FSelectedFileName := FThemes[Index].FileName;
-  FSettings.AppThemeFile := FSelectedFileName;
-  FSettings.Save;
+  if Result then
+  begin
+    FSelectedFileName := FThemes[Index].FileName;
+    FSettings.AppThemeFile := FSelectedFileName;
+    FSettings.Save;
+  end;
   Colors := ReadThemeColors;
-  Log(Format('Applied %s: background=%.8x surface=%.8x text=%.8x accent=%.8x',
+  if Result then
+    Log(Format('Applied %s: background=%.8x surface=%.8x text=%.8x accent=%.8x',
     [FSelectedFileName, Colors.Background, Colors.Surface, Colors.Text,
      Colors.Accent]));
   if Assigned(FOnApplied) then

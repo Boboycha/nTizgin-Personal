@@ -41,6 +41,8 @@ uses
   System.Classes, System.IOUtils
 {$IFDEF MSWINDOWS}
   , Winapi.AccCtrl, Winapi.AclAPI, Winapi.Windows
+{$ELSE}
+  , Posix.Base, Posix.Errno, Posix.SysStat, Posix.SysWait, Posix.Fcntl
 {$ENDIF}
   , nbSSH.KeyValidation;
 
@@ -72,10 +74,47 @@ begin
   raise ENTizginSSHKeyError.Create(
     'ssh-keygen.exe не найден. Установите компонент OpenSSH Client.');
 {$ELSE}
-  Result := '';
+  Result := '/usr/bin/ssh-keygen';
+  if not FileExists(Result) then
+    raise ENTizginSSHKeyError.Create('Не найден /usr/bin/ssh-keygen. Установите клиент OpenSSH.');
 {$ENDIF}
 end;
-function RunSSHKeygen(const AArguments: string; out AOutput: string): Boolean;
+
+function NewKeyPath: string;
+begin
+  Result := TPath.Combine(TPath.GetTempPath, NewTempFileName);
+{$IFNDEF MSWINDOWS}
+  var Path := UTF8String(Result);
+  if __mkdir(PAnsiChar(Path), $1C0) <> 0 then // 0700, before writing any key data
+    RaiseLastOSError(errno);
+  Result := TPath.Combine(Result, 'key');
+{$ENDIF}
+end;
+
+{$IFNDEF MSWINDOWS}
+// As in the ShellCheck runner, Darwin and glibc own the opaque action data.
+type
+  TFileActions = array[0..31] of NativeUInt;
+
+function ActionsInit(var A: TFileActions): Integer; cdecl;
+  external libc name _PU + 'posix_spawn_file_actions_init';
+function ActionsDone(var A: TFileActions): Integer; cdecl;
+  external libc name _PU + 'posix_spawn_file_actions_destroy';
+function AddOpen(var A: TFileActions; FD: Integer; Path: PAnsiChar;
+  Flags, Mode: Integer): Integer; cdecl;
+  external libc name _PU + 'posix_spawn_file_actions_addopen';
+function Spawn(var PID: Integer; Path: PAnsiChar; var A: TFileActions;
+  Attr, Args, Env: Pointer): Integer; cdecl;
+  external libc name _PU + 'posix_spawn';
+
+procedure CheckSpawn(Code: Integer);
+begin
+  if Code <> 0 then RaiseLastOSError(Code);
+end;
+{$ENDIF}
+
+function RunSSHKeygen(const AKeyFile: string; const AArguments: array of string;
+  out AOutput: string): Boolean;
 {$IFDEF MSWINDOWS}
 var
   SA: TSecurityAttributes;
@@ -102,7 +141,10 @@ begin
     SI.wShowWindow := SW_HIDE;
     SI.hStdOutput := WritePipe;
     SI.hStdError := WritePipe;
-    CommandLine := '"' + Executable + '" ' + AArguments;
+    CommandLine := '"' + Executable + '"';
+    for var Arg in AArguments do
+      CommandLine := CommandLine + ' "' + Arg + '"';
+    CommandLine := CommandLine + ' -f "' + AKeyFile + '"';
     UniqueString(CommandLine);
     if not CreateProcess(nil, PChar(CommandLine), nil, nil, True,
       CREATE_NO_WINDOW, nil, nil, SI, PI) then
@@ -134,9 +176,56 @@ begin
   end;
 end;
 {$ELSE}
+var
+  Actions: TFileActions;
+  Strings: TArray<UTF8String>;
+  Args: TArray<PAnsiChar>;
+  Env: array[0..1] of PAnsiChar;
+  PID, Status, N: Integer;
+  OutFile, ErrFile: string;
 begin
   AOutput := '';
-  Result := False;
+  OutFile := AKeyFile + '.out';
+  ErrFile := AKeyFile + '.err';
+  SetLength(Strings, Length(AArguments) + 3);
+  Strings[0] := UTF8String(FindSSHKeygen);
+  for var I := 0 to High(AArguments) do
+    Strings[I + 1] := UTF8String(AArguments[I]);
+  Strings[High(Strings) - 1] := '-f';
+  Strings[High(Strings)] := UTF8String(AKeyFile);
+  SetLength(Args, Length(Strings) + 1);
+  for var I := 0 to High(Strings) do
+    Args[I] := PAnsiChar(Strings[I]);
+  Args[High(Args)] := nil;
+  Env[0] := 'SSH_ASKPASS_REQUIRE=never';
+  Env[1] := nil;
+  try
+    CheckSpawn(ActionsInit(Actions));
+    try
+      CheckSpawn(AddOpen(Actions, 0, '/dev/null', O_RDONLY, 0));
+      CheckSpawn(AddOpen(Actions, 1, PAnsiChar(UTF8String(OutFile)), O_WRONLY or O_CREAT or O_EXCL, $180));
+      CheckSpawn(AddOpen(Actions, 2, PAnsiChar(UTF8String(ErrFile)), O_WRONLY or O_CREAT or O_EXCL, $180));
+      CheckSpawn(Spawn(PID, Args[0], Actions, nil, @Args[0], @Env));
+    finally
+      ActionsDone(Actions);
+    end;
+    repeat
+      N := waitpid(PID, @Status, 0);
+    until (N >= 0) or (errno <> EINTR);
+    if N < 0 then RaiseLastOSError(errno);
+    Result := Status = 0;
+    if Result then
+      AOutput := Trim(TFile.ReadAllText(OutFile, TEncoding.UTF8))
+    else
+    begin
+      AOutput := Trim(TFile.ReadAllText(ErrFile, TEncoding.UTF8));
+      if AOutput = '' then
+        AOutput := Format('ssh-keygen (status %d)', [Status]);
+    end;
+  finally
+    DeleteFile(OutFile);
+    DeleteFile(ErrFile);
+  end;
 end;
 {$ENDIF}
 
@@ -199,6 +288,8 @@ begin
 end;
 {$ELSE}
 begin
+  if chmod(PAnsiChar(UTF8String(AFileName)), $180) <> 0 then
+    RaiseLastOSError(errno);
 end;
 {$ENDIF}
 
@@ -224,14 +315,18 @@ var
   TempFile: string;
 begin
   Result := '';
-  TempFile := TPath.Combine(TPath.GetTempPath, NewTempFileName);
+  TempFile := NewKeyPath;
   try
     TFile.WriteAllBytes(TempFile,
       TEncoding.UTF8.GetBytes(Trim(APrivateKey) + sLineBreak));
     SecurePrivateKeyFile(TempFile);
-    RunSSHKeygen('-y -f "' + TempFile + '"', Result);
+    if not RunSSHKeygen(TempFile, ['-y', '-P', ''], Result) then
+      Result := ''; // An encrypted key can still be imported without its public half.
   finally
     BestEffortDeletePrivateFile(TempFile, Length(APrivateKey));
+{$IFNDEF MSWINDOWS}
+    RemoveDir(ExtractFileDir(TempFile));
+{$ENDIF}
   end;
 end;
 
@@ -261,56 +356,56 @@ end;
 
 function GenerateSSHKey(const AOptions: TSSHKeyGenerationOptions): TSSHKeyPair;
 var
-  KeyFile, PublicFile, Arguments, Output, Comment: string;
+  KeyFile, PublicFile, Output, Comment, Algorithm: string;
+  Arguments: TArray<string>;
   Bits: Integer;
 begin
   Result.PrivateKey := '';
   Result.PublicKey := '';
-  KeyFile := TPath.Combine(TPath.GetTempPath, NewTempFileName);
+  KeyFile := NewKeyPath;
   PublicFile := KeyFile + '.pub';
   Comment := AOptions.Comment.Replace('"', '');
   if Comment = '' then
     Comment := 'ntizgin-generated';
-  case AOptions.KeyType of
-    sktED25519:
-      Arguments := Format('-t ed25519 -C "%s" -N "" -f "%s"',
-        [Comment, KeyFile]);
-    sktECDSA:
-      begin
+  try
+    case AOptions.KeyType of
+      sktED25519: Algorithm := 'ed25519';
+      sktECDSA: Algorithm := 'ecdsa';
+      sktRSA: Algorithm := 'rsa';
+    end;
+    Arguments := ['-q', '-t', Algorithm, '-C', Comment, '-N', ''];
+    if AOptions.KeyType <> sktED25519 then
+    begin
+      if AOptions.KeyType = sktECDSA then
         case AOptions.ECDSABits of
           ecb384: Bits := 384;
           ecb521: Bits := 521;
         else
           Bits := 256;
-        end;
-        Arguments := Format('-t ecdsa -b %d -C "%s" -N "" -f "%s"',
-          [Bits, Comment, KeyFile]);
-      end;
-    sktRSA:
-      begin
+        end
+      else
         case AOptions.RSABits of
           rb2048: Bits := 2048;
           rb3072: Bits := 3072;
         else
           Bits := 4096;
         end;
-        Arguments := Format('-t rsa -b %d -C "%s" -N "" -f "%s"',
-          [Bits, Comment, KeyFile]);
-      end;
-  end;
-  try
-    if not RunSSHKeygen(Arguments, Output) then
+      Arguments := Arguments + ['-b', IntToStr(Bits)];
+    end;
+    if not RunSSHKeygen(KeyFile, Arguments, Output) then
       raise ENTizginSSHKeyError.CreateFmt(
         'ssh-keygen завершился с ошибкой:' + sLineBreak + '%s', [Output]);
     if not FileExists(KeyFile) then
       raise ENTizginSSHKeyError.Create('ssh-keygen не создал приватный ключ.');
     Result.PrivateKey := TFile.ReadAllText(KeyFile, TEncoding.UTF8);
-    if FileExists(PublicFile) then
-      Result.PublicKey := Trim(TFile.ReadAllText(PublicFile, TEncoding.UTF8));
+    Result.PublicKey := Trim(TFile.ReadAllText(PublicFile, TEncoding.UTF8));
   finally
     BestEffortDeletePrivateFile(KeyFile, Length(Result.PrivateKey));
     if FileExists(PublicFile) then
       TFile.Delete(PublicFile);
+{$IFNDEF MSWINDOWS}
+    RemoveDir(ExtractFileDir(KeyFile));
+{$ENDIF}
   end;
 end;
 procedure ValidateAndDescribePrivateKey(const APrivateKey: string;

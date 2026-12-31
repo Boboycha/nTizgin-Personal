@@ -115,6 +115,8 @@ implementation
 {$R *.fmx}
 
 uses
+  NTizgin.UI.PasswordButton,
+  NTizgin.UI.ListRules,
   System.StrUtils, System.Generics.Collections, System.Generics.Defaults, FMX.Dialogs, FMX.DialogService.Sync, NTizgin.UI.Icons;
 
 procedure TNTizginServersPane.ApplyThemeFromFile(const AFileName: string);
@@ -331,6 +333,9 @@ end;
 
 procedure TNTizginServersPane.Initialize(ADatabase: TNTizginLocalDatabase; AImages: TCustomImageList);
 begin
+  AddPasswordButton(PasswordEdit);
+  BindListRules(GroupsList, 'Servers.Pane.GroupsList');
+  BindListRules(ServerList, 'Servers.Pane.ServerList');
   Commands.Images := AImages;
   AddServerButton.Images := AImages;
   EditServerButton.Images := AImages;
@@ -646,6 +651,7 @@ begin
   if AuthTypeCombo.ItemIndex = Ord(satPublicKey) then
     PasswordEdit.Text := '';
 end;
+
 procedure TNTizginServersPane.UpdateCommandState;
 begin
   ActServerEdit.Update;

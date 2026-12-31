@@ -52,7 +52,7 @@ type
     Name: string;
     KeyType: string;
     KeyPub: string;
-    ServerCount: Integer;
+    ReferenceCount: Integer;
   end;
 
   TLocalSSHKeyInfoArray = TArray<TLocalSSHKeyInfo>;

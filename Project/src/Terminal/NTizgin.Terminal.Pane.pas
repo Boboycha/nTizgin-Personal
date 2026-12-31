@@ -4,16 +4,21 @@ interface
 
 uses
   System.Classes, System.Actions, System.Types, System.UITypes, System.Rtti,
-  FMX.Types, FMX.ActnList,
+  FMX.Types, FMX.ActnList, FMX.Menus,
   FMX.Controls, FMX.Layouts, FMX.Objects, FMX.StdCtrls, FMX.Edit,
-  nbDocking.Types, ModernSSHClient, Terminal.Control, nbCodeEditor, nbTextDocument,
-  NTizgin.Servers.Model, NTizgin.Database.Local,
+  nbDocking.Types, nbDocking.PaneHost, ModernSSHClient, Terminal.Control, nbCodeEditor, nbTextDocument,
+  NTizgin.UI.Appearance, NTizgin.Servers.Model, NTizgin.Database.Local,
   NTizgin.SFTP.Types, NTizgin.SFTP.Control, NTizgin.SFTP.TransferManager,
-  NTizgin.Scripts.Model, NTizgin.Scripts.Repository,
+  NTizgin.Tools.ValueDialog, NTizgin.Scripts.VariableUI, NTizgin.Scripts.Diagnostics, NTizgin.Scripts.Model, NTizgin.Scripts.ShellLaunch, NTizgin.Scripts.Repository,
   NTizgin.Servers.Repository, NTizgin.Terminal.ScriptsPanel,
+  NTizgin.Tools.Panel, NTizgin.Tools.Transport,
   UniList.Control, UniList.Items, NTizgin.UI.Shortcuts;
 
 type
+  TScriptValueDraft = record
+    Original, Value, Source: string;
+  end;
+
   TNTizginTerminalPane = class;
   TTerminalThemeRequestedEvent = procedure(Sender: TNTizginTerminalPane) of object;
   TTerminalInputEvent = procedure(Sender: TNTizginTerminalPane;
@@ -29,6 +34,7 @@ type
     FServerId: Integer;
     FInstanceNumber: Integer;
     FSSHClient: TnbSSHClient;
+    FGlass: TNTizginAppearance;
     FTerminal: TnbTerminalControl;
     FLocalTerminal: Boolean;
     FClosing: Boolean;
@@ -71,7 +77,13 @@ type
     FSFTPTransferManager: TNTizginSFTPTransferManager;
     FSFTPControl: TNTizginSFTPControl;
     FSFTPSplitter: TSplitter;
+    FSFTPLayoutUpdatePending: Boolean;
+    FSFTPLocalHiddenForGroup: Boolean;
+    FSFTPLocalVisibleBeforeGroup: Boolean;
     FScriptRepository: TNTizginScriptsRepository;
+    FTools: TNTizginToolsPanel;
+    FToolsSplitter: TSplitter;
+    FToolsKey, FToolsFingerprint: string;
     FScriptsFrame: TNTizginTerminalScriptsPanel;
     FScriptsPanel: TLayout;
     FScriptsToolbar: TLayout;
@@ -81,7 +93,8 @@ type
     FScriptsStatusLabel: TLabel;
     FScriptsVariableInfoLabel: TLabel;
     FScriptsVariableList: TUniListView;
-    FScriptsVariableValueEdit: TEdit;
+    FScriptDrafts: TArray<TScriptValueDraft>;
+    FScriptDraftServerId: Integer;
     FScriptsVariableValuesList: TUniListView;
     FScriptsVariableValueAddButton: TButton;
     FScriptsVariableValueDeleteButton: TButton;
@@ -92,8 +105,13 @@ type
     FScripts: TNTizginScriptArray;
     FScriptVariables: TNTizginScriptVariableArray;
     FSelectedScriptId: Integer;
+    FChoiceMenu: TPopupMenu;
+    FHistoryPopup: TPopupMenu;
+    FHistoryScriptId: Integer;
     FSelectedScriptVariableId: Integer;
+    FScriptLaunch: TScriptShellLaunch;
     FPwdPending: Boolean;
+    FNextNavigationPath: string;
     FPwdCapture: string;
     FPwdMarkerStart: string;
     FPwdMarkerEnd: string;
@@ -131,32 +149,53 @@ type
     procedure OpenSFTP;
     procedure CloseSFTP;
     function IsGroupedTerminal: Boolean;
+    procedure ScheduleSFTPLayoutUpdate;
+    procedure UpdateSFTPLayout;
+    procedure CaptureHostKey(Sender: TObject; const Host, Fingerprint: string; var Accept: Boolean);
+    procedure ToggleTools(Sender: TnbDockingPaneContent; const ActionId: string);
+    function CloseTools: Boolean;
     procedure ToggleScripts;
     procedure OpenScripts;
     procedure CloseScripts;
     procedure ReloadScripts;
     procedure RefreshScriptsList;
-    procedure SelectScript(AIndex: Integer);
-    procedure RefreshScriptVariables;
+    procedure FilterScripts(Sender: TObject);
+    function SelectScript(AIndex: Integer): Boolean;
+    function PrepareScriptCheck: Boolean;
+    function ScriptPanelValue(const V: TNTizginScriptVariable; out Source: string): string;
+    procedure RefreshScriptVariables(const AScript: TNTizginScript);
     procedure SelectScriptVariable(AIndex: Integer);
     procedure ScriptsListItemClick(Sender: TObject; const AItemIndex: Integer);
     procedure ScriptsVariableListItemClick(Sender: TObject; const AItemIndex: Integer);
+    procedure ChoiceClick(Sender: TObject);
     procedure ScriptsVariableSaveClick(Sender: TObject);
+    procedure ValueToolClick(Sender: TObject);
     procedure ScriptsVariableValueAddClick(Sender: TObject);
-    procedure ScriptsVariableValueDeleteClick(Sender: TObject);
-    procedure ScriptsVariableValueEdited(Sender: TObject; AItem: TUniListItem;
+    procedure ListRowEdited(Sender: TObject; AItem: TUniListItem;
       const AFieldName: string; const AOldValue, ANewValue: TValue);
+    procedure ScriptsVariableValueDeleteClick(Sender: TObject);
+    function VariableIndex(AId: Integer): Integer;
+    function ReadChecks(out Values: TScriptBindings): Boolean;
+    function CommitVariableEdits: Boolean;
+    function CanDiscardVariables: Boolean;
+    procedure UpdateVariableStatus;
+    function VariableEnabled(Index: Integer): Boolean;
+    procedure PrepareVariableEdit(Sender: TObject; AItem: TUniListItem;
+      const AFieldName: string; var AText: string; var APassword, AAllow: Boolean);
+    procedure ValidateVariableEdit(Sender: TObject; AItem: TUniListItem;
+      const AFieldName: string; var AValue: TValue; var AError: string);
+    procedure SetListDraft(Index: Integer; const Values: TArray<string>);
+    procedure ShowScriptHistory(Sender: TObject);
+    procedure ChooseScriptHistory(Sender: TObject);
     procedure ScriptsRunButtonClick(Sender: TObject);
     procedure ScriptsCloseButtonClick(Sender: TObject);
     procedure ApplyScriptsTheme;
     function ScriptSyntaxFor(const AScript: TNTizginScript): string;
-    function CurrentScriptVariable: TNTizginScriptVariable;
-    function CurrentScriptListValue: string;
     function BuildScriptContext(const AScript: TNTizginScript): TNTizginScriptRunContext;
-    function ExpandScriptForTerminal(const AScript: TNTizginScript): string;
-    function EncodeScriptBody(const AText: string): string;
-    function ShellQuote(const AText: string): string;
-    procedure RunScriptInTerminal(const AScript: TNTizginScript);
+    function ExpandScriptForTerminal(const AScript: TNTizginScript;
+      const Context: TNTizginScriptRunContext): string;
+    procedure RunScriptInTerminal(const AScript: TNTizginScript;
+      const Context: TNTizginScriptRunContext);
     procedure RequestTerminalPath(ASource: TNTizginSFTPNavigationSource;
       const AChangeToPath: string = '');
     procedure HandlePwdSyncTimer(Sender: TObject);
@@ -177,6 +216,12 @@ type
     procedure LogLifecycle(const AMessage: string);
     function EndpointText: string;
   protected
+    function CanSubmitShellCommand: Boolean;
+    function BeginPathCapture(ASource: TNTizginSFTPNavigationSource): string;
+    procedure CancelPathCapture;
+    procedure CreateEmbeddedSFTP;
+    procedure Resize; override;
+    procedure AncestorParentChanged; override;
     procedure DoPaneActivate; override;
     procedure DoPaneDeactivate; override;
   public
@@ -193,7 +238,9 @@ type
     procedure SetInBroadcast(AValue: Boolean);
     procedure UpdateFocusModeVisual(AEnabled: Boolean);
     procedure FocusTerminal;
+    procedure FocusAfterDock; override;
     procedure ApplyTheme(const AThemeFile: string);
+    procedure SetGlass(Value: TNTizginAppearance);
     procedure ApplyAppTheme(ABackground, ASurface, AText,
       AAccent: TAlphaColor);
     procedure ApplyFontSettings(const AFontFamily: string; AFontSize: Single;
@@ -206,7 +253,7 @@ type
     function AcceptsSettings: Boolean;
     function TryHandleShortcut(ACommand: TNTizginShortcutCommand;
       AFocused: TFmxObject): Boolean;
-    function TryHandleFindShortcut(var Key: Word; var KeyChar: WideChar;
+    function TryHandleScriptEditorKey(var Key: Word; var KeyChar: WideChar;
       Shift: TShiftState; AFocused: TFmxObject): Boolean;
     property Server: TLocalServer read FServer;
     property IsLocalTerminal: Boolean read FLocalTerminal;
@@ -230,11 +277,175 @@ type
 implementation
 
 uses
-  System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.NetEncoding, FMX.Graphics,
+  System.SysUtils, System.StrUtils, System.Math, System.IOUtils, FMX.Graphics, FMX.Dialogs,
+{$IFDEF MACOS}
+  FMX.Forms, FMX.Platform.Mac, Macapi.AppKit, Macapi.ObjCRuntime, Posix.Dlfcn,
+{$ENDIF}
   Terminal.Theme, GoghThemeLoader, NTizgin.Terminal.ThemePaths, NTizgin.UI.Icons,
-  NTizgin.App.Paths, NTizgin.Platform.Fonts;
+  NTizgin.App.Language, NTizgin.Platform.ContextMenu,
+  NTizgin.App.Paths, NTizgin.Platform.Fonts, NTizgin.Platform.Confirmation;
 
-function TNTizginTerminalPane.TryHandleFindShortcut(var Key: Word;
+type
+  TZoomTerminal = class(TnbTerminalControl)
+  private
+    FPinchDistance, FPinchSize: Single;
+    procedure ZoomTo(Size: Single);
+  protected
+    procedure DoGesture(const EventInfo: TGestureEventInfo; var Handled: Boolean); override;
+    procedure MouseWheel(Shift: TShiftState; WheelDelta: Integer; var Handled: Boolean); override;
+  public
+    constructor Create(AOwner: TComponent); override;
+{$IFDEF MACOS}
+    destructor Destroy; override;
+{$ENDIF}
+  end;
+
+{$IFDEF MACOS}
+// AppKit supplies magnification deltas even when FMX cannot obtain two raw
+// touches. Use a single local monitor and leave non-terminal events intact.
+// Delphi's OCBlocks adapter discards callback results. AppKit needs the
+// returned event, so use a capture-free global block (Apple Block ABI).
+type
+  TMagnifyDescriptor = record
+    Reserved, Size: NativeUInt;
+  end;
+  TMagnifyBlock = record
+    Isa: Pointer;
+    Flags, Reserved: Integer;
+    Invoke: Pointer;
+    Descriptor: ^TMagnifyDescriptor;
+  end;
+
+var
+  MagnifyDescriptor: TMagnifyDescriptor;
+  MagnifyBlock: TMagnifyBlock;
+  MagnifyMonitor: Pointer;
+  PinchTarget: TZoomTerminal;
+
+function HandleMagnify(Block, RawEvent: Pointer): Pointer; cdecl;
+const
+  PhaseBegan = 1;
+  PhaseEnded = 8;
+  PhaseCancelled = 16;
+begin
+  Result := RawEvent;
+  try
+    var E := TNSEvent.Wrap(RawEvent);
+    var Phase := NativeUInt(objc_msgSend(RawEvent, sel_getUid('phase')));
+    if (Phase and PhaseBegan) <> 0 then
+    begin
+      PinchTarget := nil;
+      var Form: TCommonCustomForm := nil;
+      var WindowId := E.windowNumber;
+      for var I := 0 to Screen.FormCount - 1 do
+      begin
+        var Candidate := Screen.Forms[I];
+        if Candidate.Visible and Candidate.IsHandleAllocated and
+          (WindowHandleToPlatform(Candidate.Handle).Wnd.windowNumber = WindowId) then
+        begin
+          Form := Candidate;
+          Break;
+        end;
+      end;
+      if Form = nil then Exit;
+      // ObjectAtPoint already takes screen coordinates.
+      var Hit := Form.ObjectAtPoint(Screen.MousePos);
+      if (Hit = nil) or not (Hit.GetObject is TZoomTerminal) then Exit;
+      PinchTarget := TZoomTerminal(Hit.GetObject);
+      PinchTarget.FPinchSize := PinchTarget.FontSize;
+      PinchTarget.FPinchDistance := 1;
+    end;
+    if PinchTarget = nil then Exit;
+    Result := nil;
+    if (Phase and PhaseCancelled) = 0 then
+    begin
+      PinchTarget.FPinchDistance := PinchTarget.FPinchDistance + E.magnification;
+      PinchTarget.ZoomTo(PinchTarget.FPinchSize * PinchTarget.FPinchDistance);
+    end;
+    if (Phase and (PhaseEnded or PhaseCancelled)) <> 0 then PinchTarget := nil;
+  except
+    // Never unwind a Delphi exception through the AppKit callback.
+    PinchTarget := nil;
+    Result := RawEvent;
+  end;
+end;
+
+procedure InstallMagnifyMonitor;
+const
+  BlockIsGlobal = 1 shl 28;
+begin
+  if MagnifyMonitor <> nil then Exit;
+  MagnifyBlock.Isa := dlsym(RTLD_DEFAULT, '_NSConcreteGlobalBlock');
+  if MagnifyBlock.Isa = nil then Exit;
+  MagnifyDescriptor.Size := SizeOf(MagnifyBlock);
+  MagnifyBlock.Flags := BlockIsGlobal;
+  MagnifyBlock.Invoke := @HandleMagnify;
+  MagnifyBlock.Descriptor := @MagnifyDescriptor;
+  MagnifyMonitor := objc_msgSendP2(objc_getClass('NSEvent'),
+    sel_getUid('addLocalMonitorForEventsMatchingMask:handler:'),
+    Pointer(NSEventMaskMagnify), @MagnifyBlock);
+end;
+
+destructor TZoomTerminal.Destroy;
+begin
+  if PinchTarget = Self then PinchTarget := nil;
+  inherited;
+end;
+{$ENDIF}
+
+constructor TZoomTerminal.Create(AOwner: TComponent);
+begin
+  inherited;
+{$IFDEF MACOS}
+  InstallMagnifyMonitor;
+  if MagnifyMonitor <> nil then Exit;
+{$ENDIF}
+  Touch.InteractiveGestures := Touch.InteractiveGestures + [TInteractiveGesture.Zoom];
+end;
+
+procedure TZoomTerminal.ZoomTo(Size: Single);
+begin
+  var Target := EnsureRange(Round(Size), 6, 72);
+  if Target = FontSize then Exit;
+  FontSize := Target;
+  // The terminal paint pass updates the grid and schedules a PTY resize.
+  Repaint;
+end;
+
+procedure TZoomTerminal.MouseWheel(Shift: TShiftState; WheelDelta: Integer;
+  var Handled: Boolean);
+begin
+  if ((ssCtrl in Shift) or (ssCommand in Shift)) and (WheelDelta <> 0) then
+  begin
+    FPinchDistance := 0;
+    ZoomTo(FontSize + Sign(WheelDelta) * Max(1, Abs(WheelDelta) div 120));
+    Handled := True;
+    Exit;
+  end;
+  inherited;
+end;
+
+procedure TZoomTerminal.DoGesture(const EventInfo: TGestureEventInfo; var Handled: Boolean);
+begin
+  if EventInfo.GestureID <> igiZoom then
+  begin
+    inherited;
+    Exit;
+  end;
+  Handled := True;
+  if TInteractiveGestureFlag.gfBegin in EventInfo.Flags then FPinchDistance := 0;
+  if EventInfo.Distance > 0 then
+    if FPinchDistance = 0 then
+    begin
+      FPinchDistance := EventInfo.Distance;
+      FPinchSize := FontSize;
+    end
+    else
+      ZoomTo(FPinchSize * EventInfo.Distance / FPinchDistance);
+  if TInteractiveGestureFlag.gfEnd in EventInfo.Flags then FPinchDistance := 0;
+end;
+
+function TNTizginTerminalPane.TryHandleScriptEditorKey(var Key: Word;
   var KeyChar: WideChar; Shift: TShiftState; AFocused: TFmxObject): Boolean;
 var
   Obj: TFmxObject;
@@ -246,7 +457,7 @@ begin
   while Obj <> nil do
   begin
     if Obj = FScriptsFrame then
-      Exit(FScriptsFrame.TryHandleFindShortcut(Key, KeyChar, Shift));
+      Exit(FScriptsFrame.TryHandleScriptEditorKey(Key, KeyChar, Shift));
     if Obj = Self then
       Break;
     Obj := Obj.Parent;
@@ -294,6 +505,10 @@ end;
 procedure TNTizginTerminalPane.BuildVisualShell;
 begin
   EnsureFooter;
+  {$IFDEF MACOS}
+  // Keep the opaque status strip inside the rounded terminal outline.
+  Footer.Margins.Rect := RectF(2, 0, 2, 2);
+  {$ENDIF}
   Footer.Height := 24;
   Footer.Visible := True;
   FStatusLabel := TLabel.Create(Self);
@@ -308,6 +523,7 @@ begin
   FBroadcastLabel.Align := TAlignLayout.Right;
   FBroadcastLabel.Width := 84;
   FBroadcastLabel.Text := '';
+  FBroadcastLabel.Visible := False;
   FBroadcastLabel.HitTest := False;
   FErrorOverlay := TRectangle.Create(Self);
   FErrorOverlay.Parent := Self;
@@ -402,6 +618,39 @@ begin
   Result.ErrorColor := ATheme.AnsiColors[9];
 end;
 
+procedure TNTizginTerminalPane.SetGlass(Value: TNTizginAppearance);
+begin
+  if FGlass=Value then Exit;
+  FGlass := Value;
+  if Value<>nil then
+  begin
+    var OldX := XRadius;
+    var OldY := YRadius;
+    var OldRight := Header.Padding.Right;
+    Value.Remember(Self,
+      procedure
+      begin
+        XRadius := OldX;
+        YRadius := OldY;
+        Header.Padding.Right := OldRight;
+        SetGlass(nil);
+      end);
+    Value.Surface(Self);
+    Header.Padding.Right := OldRight + GlassActionInset;
+    XRadius := 18;
+    YRadius := 18;
+    FTerminal.Renderer.BackgroundAlpha := GlassContentAlpha;
+  end
+  else
+    FTerminal.Renderer.BackgroundAlpha := 255;
+  if FSFTPControl<>nil then FSFTPControl.SetGlass(Value);
+  if FScriptsEditor<>nil then
+    if Value<>nil then FScriptsEditor.BackgroundAlpha := GlassContentAlpha
+    else FScriptsEditor.BackgroundAlpha := 255;
+  UpdateBroadcastVisual;
+  FTerminal.Repaint;
+end;
+
 procedure TNTizginTerminalPane.ApplyAppTheme(ABackground, ASurface, AText,
   AAccent: TAlphaColor);
 begin
@@ -409,6 +658,7 @@ begin
   FAppSurface := ASurface;
   FAppText := AText;
   FAppAccent := AAccent;
+  if FTools <> nil then FTools.Colors(ABackground, ASurface, AText, AAccent);
   HeaderBgColor := ASurface;
   HeaderTextColor := AText;
   Footer.Fill.Color := ASurface;
@@ -429,6 +679,7 @@ end;
 procedure TNTizginTerminalPane.UpdateBroadcastVisual;
 begin
   if FBroadcastLabel = nil then Exit;
+  FBroadcastLabel.Visible := FInBroadcast;
   if FInBroadcast then
   begin
     FBroadcastLabel.Text := 'BROADCAST';
@@ -437,12 +688,27 @@ begin
   else
   begin
     FBroadcastLabel.Text := '';
-    HeaderBgColor := FAppSurface;
+    if FGlass<>nil then HeaderBgColor := FGlass.TextColor and $FFFFFF
+    else HeaderBgColor := FAppSurface;
   end;
   if FState = mtsError then
     HeaderTextColor := FAppAccent
+  else if (FGlass<>nil) and not FInBroadcast then
+    HeaderTextColor := FGlass.TextColor
   else
     HeaderTextColor := FAppText;
+  if FGlass<>nil then
+  begin
+    Fill.Color := 0;
+    FStatusLabel.TextSettings.FontColor := FGlass.TextColor;
+    Footer.Fill.Color := 0;
+  end
+  else
+  begin
+    Fill.Color := HeaderBgColor;
+    FStatusLabel.TextSettings.FontColor := FAppText;
+    Footer.Fill.Color := FAppSurface;
+  end;
   ApplyBorderState;
 end;
 
@@ -480,6 +746,8 @@ begin
   FState := AState;
   if AState = mtsError then
     HeaderTextColor := FAppAccent
+  else if (FGlass<>nil) and not FInBroadcast then
+    HeaderTextColor := FGlass.TextColor
   else
     HeaderTextColor := FAppText;
   if FStatusLabel <> nil then
@@ -645,6 +913,7 @@ begin
     FActTerminalFocus.Hint);
   AddHeaderAction('sftp', NTizginIconGlyph(miSFTP), HandleSFTPAction,
     'Файлы SFTP');
+  AddHeaderAction('tools', 'list', ToggleTools, 'Инструменты сервера · Firewall и pg_hba.conf');
   AddHeaderAction('scripts', NTizginIconGlyph(miScripts), HandleScriptsAction,
     FActTerminalScripts.Hint);
   AddHeaderAction('theme', NTizginIconGlyph(miTheme), HandleThemeAction,
@@ -652,13 +921,14 @@ begin
   AddHeaderAction('close', NTizginIconGlyph(miClose), HandleCloseAction,
     FActTerminalClose.Hint);
   FSSHClient := TnbSSHClient.Create(Self);
+  FSSHClient.OnVerifyHostKey := CaptureHostKey;
   FSSHClient.OnConnecting := HandleConnecting;
   FSSHClient.OnAuthenticating := HandleAuthenticating;
   FSSHClient.OnConnected := HandleConnected;
   FSSHClient.OnDisconnected := HandleDisconnected;
   FSSHClient.OnError := HandleError;
 
-  FTerminal := TnbTerminalControl.Create(Self);
+  FTerminal := TZoomTerminal.Create(Self);
   FTerminal.Parent := Self;
   FTerminal.Align := TAlignLayout.Client;
   FTerminal.Margins.Rect := RectF(6, 1, 6, 1);
@@ -703,13 +973,15 @@ function TNTizginTerminalPane.CanClose: Boolean;
 begin
   if FSFTPControl <> nil then
     FSFTPControl.RestoreEditor;
-  Result := inherited CanClose;
+  Result := inherited CanClose and ((FTools = nil) or FTools.CanLeave);
 end;
 
 procedure TNTizginTerminalPane.Connect(const AServer: TLocalServer;
   const AKey: TLocalSSHKey);
 begin
   FLocalTerminal := False;
+  FToolsFingerprint := '';
+  FToolsKey := AKey.KeyData;
   CancelReconnect;
   FTerminal.ShowSSHErrors := False;
   FWasConnected := False;
@@ -814,6 +1086,7 @@ begin
     Caption := 'Local terminal'
   else
     Caption := Format('Local terminal (%d)', [FInstanceNumber]);
+  RemoveHeaderAction('tools');
   RemoveHeaderAction('sftp');
   ApplyTheme(LocalServer.ThemeFile);
   ApplyFontSettings(LocalServer.FontFamily, LocalServer.FontSize,
@@ -889,6 +1162,11 @@ begin
     SetHeaderActionVisual('focus', 'focus', 'Режим фокусировки');
 end;
 
+procedure TNTizginTerminalPane.FocusAfterDock;
+begin
+  if not FClosing and Active then FocusTerminal;
+end;
+
 procedure TNTizginTerminalPane.FocusTerminal;
 begin
   if FTerminal <> nil then
@@ -959,6 +1237,63 @@ begin
   ToggleScripts;
 end;
 
+procedure TNTizginTerminalPane.CaptureHostKey(Sender: TObject; const Host, Fingerprint: string;
+  var Accept: Boolean);
+begin
+  if Accept then FToolsFingerprint := Fingerprint;
+end;
+
+function TNTizginTerminalPane.CloseTools: Boolean;
+begin
+  Result := (FTools = nil) or FTools.CanLeave;
+  if not Result then Exit;
+  FreeAndNil(FToolsSplitter);
+  FreeAndNil(FTools);
+  if FSFTPControl <> nil then FSFTPControl.Visible := True;
+  if FSFTPSplitter <> nil then FSFTPSplitter.Visible := True;
+end;
+
+procedure TNTizginTerminalPane.ToggleTools(Sender: TnbDockingPaneContent; const ActionId: string);
+var
+  Connection: TToolEndpoint;
+begin
+  if FTools <> nil then
+  begin
+    CloseTools;
+    Exit;
+  end;
+  if FLocalTerminal or (FState <> mtsConnected) or (FToolsFingerprint = '') then
+  begin
+    FStatusLabel.Text := 'Для инструментов требуется подключённый SSH-терминал.';
+    Exit;
+  end;
+  Connection.Server := FServer;
+  Connection.KeyData := FToolsKey;
+  Connection.Fingerprint := FToolsFingerprint;
+  CloseScripts;
+  if FScriptsFrame <> nil then Exit;
+  FTools := TNTizginToolsPanel.Create(Self);
+  try
+    FTools.Bind(Connection, Self);
+    FTools.Colors(FAppBackground, FAppSurface, FAppText, FAppAccent);
+    FTools.Height := Max(240, Height * 0.48);
+    FTools.Align := TAlignLayout.Bottom;
+    FTools.Margins.Rect := RectF(6, 0, 6, 4);
+    FTools.Parent := Self;
+    FToolsSplitter := TSplitter.Create(Self);
+    FToolsSplitter.Height := 5;
+    FToolsSplitter.Align := TAlignLayout.Bottom;
+    FToolsSplitter.Parent := Self;
+    // Leave running transfers and unsaved remote editors intact.
+    if FSFTPControl <> nil then FSFTPControl.Visible := False;
+    if FSFTPSplitter <> nil then FSFTPSplitter.Visible := False;
+  except
+    FreeAndNil(FToolsSplitter);
+    FreeAndNil(FTools);
+    raise;
+  end;
+end;
+
 procedure TNTizginTerminalPane.ToggleScripts;
 begin
   if FScriptsPanel = nil then OpenScripts else CloseScripts;
@@ -966,11 +1301,13 @@ end;
 
 procedure TNTizginTerminalPane.OpenScripts;
 begin
-  if (FScriptsPanel <> nil) or (FScriptRepository = nil) then Exit;
+  if (FScriptsPanel <> nil) or (FScriptRepository = nil) or not CloseTools then Exit;
   if FSFTPControl <> nil then
     CloseSFTP;
 
   FScriptsFrame := TNTizginTerminalScriptsPanel.Create(Self);
+  FScriptsFrame.Checks.PrepareCheck := PrepareScriptCheck;
+  FScriptsFrame.Checks.ReadBindings := ReadChecks;
   FScriptsFrame.Parent := Self;
   FScriptsFrame.Align := TAlignLayout.Bottom;
   FScriptsFrame.Height := Max(220, Height * 0.34);
@@ -981,10 +1318,16 @@ begin
   FScriptsList := FScriptsFrame.ScriptList;
   FScriptsDocument := FScriptsFrame.Document;
   FScriptsEditor := FScriptsFrame.CodeEditor;
+  if FGlass<>nil then FScriptsEditor.BackgroundAlpha := GlassContentAlpha;
   FScriptsStatusLabel := FScriptsFrame.StatusLabel;
+  FScriptsStatusLabel.Align := TAlignLayout.Right;
+  FScriptsStatusLabel.WordWrap := False;
+  FScriptsStatusLabel.TextSettings.Trimming := TTextTrimming.Character;
+  FScriptsStatusLabel.TextSettings.HorzAlign := TTextAlign.Trailing;
+  FScriptsStatusLabel.HitTest := False;
+  FScriptsStatusLabel.Parent := Footer;
   FScriptsVariableInfoLabel := FScriptsFrame.VariableInfoLabel;
   FScriptsVariableList := FScriptsFrame.VariableList;
-  FScriptsVariableValueEdit := FScriptsFrame.VariableValueEdit;
   FScriptsVariableValuesList := FScriptsFrame.VariableValuesList;
   FScriptsVariableValueAddButton := FScriptsFrame.VariableValueAddButton;
   FScriptsVariableValueDeleteButton := FScriptsFrame.VariableValueDeleteButton;
@@ -992,13 +1335,29 @@ begin
   FScriptsRunButton := FScriptsFrame.RunButton;
   FScriptsCloseButton := FScriptsFrame.CloseButton;
 
+  FScriptsFrame.Search.OnChangeTracking := FilterScripts;
   FScriptsList.OnItemClick := ScriptsListItemClick;
   FScriptsVariableList.OnItemClick := ScriptsVariableListItemClick;
-  FScriptsVariableValuesList.OnFieldEdited := ScriptsVariableValueEdited;
+  FScriptsVariableList.OnPrepareEdit := PrepareVariableEdit;
+  FScriptsVariableList.OnValidateEdit := ValidateVariableEdit;
+  FScriptsVariableValuesList.OnPrepareEdit := PrepareVariableEdit;
+  FScriptsVariableValuesList.OnFieldEdited := ListRowEdited;
+  FScriptsVariableValuesList.OnValidateEdit := ValidateVariableEdit;
   FScriptsVariableValueAddButton.OnClick := ScriptsVariableValueAddClick;
   FScriptsVariableValueDeleteButton.OnClick := ScriptsVariableValueDeleteClick;
   FScriptsVariableSaveButton.OnClick := ScriptsVariableSaveClick;
+  AttachTools(FScriptsVariableSaveButton.ParentControl,ValueToolClick);
   FScriptsRunButton.OnClick := ScriptsRunButtonClick;
+  FScriptsFrame.HistoryButton.OnClick := ShowScriptHistory;
+  FHistoryPopup := TPopupMenu.Create(FScriptsFrame);
+  for var Mode := Low(TScriptHistoryMode) to High(TScriptHistoryMode) do
+  begin
+    var Choice := TMenuItem.Create(FHistoryPopup);
+    Choice.Text := ScriptHistoryCaption(Mode);
+    Choice.Tag := Ord(Mode);
+    Choice.OnClick := ChooseScriptHistory;
+    FHistoryPopup.AddObject(Choice);
+  end;
   FScriptsCloseButton.OnClick := ScriptsCloseButtonClick;
   ApplyScriptsTheme;
 
@@ -1012,8 +1371,22 @@ begin
 end;
 procedure TNTizginTerminalPane.CloseScripts;
 begin
+  if FScriptsFrame <> nil then
+  begin
+    if not FClosing and not CanDiscardVariables then Exit;
+    FScriptsVariableList.CancelEdit;
+    FScriptsVariableValuesList.CancelEdit;
+  end;
   FreeAndNil(FScriptsSplitter);
-  FreeAndNil(FScriptsFrame);
+  // Close can be called by a button inside the frame. FMX still accesses the
+  // button after OnClick returns, so detach now and defer destruction.
+  if FScriptsFrame <> nil then
+  begin
+    // The old frame stays owned until Release runs; allow immediate reopening.
+    FScriptsStatusLabel.Parent := nil;
+    FScriptsFrame.Name := '';
+    FScriptsFrame.Release;
+  end;
   FScriptsFrame := nil;
   FScriptsPanel := nil;
   FScriptsToolbar := nil;
@@ -1022,12 +1395,15 @@ begin
   FScriptsDocument := nil;
   FScriptsStatusLabel := nil;
   FScriptsVariableInfoLabel := nil;
+  FChoiceMenu := nil;
+  if FScriptRepository<>nil then FScriptRepository.ClearSession;
   FScriptsVariableList := nil;
-  FScriptsVariableValueEdit := nil;
+  FScriptDrafts := nil;
   FScriptsVariableValuesList := nil;
   FScriptsVariableValueAddButton := nil;
   FScriptsVariableValueDeleteButton := nil;
   FScriptsVariableSaveButton := nil;
+  FHistoryPopup := nil;
   FScriptsRunButton := nil;
   FScriptsCloseButton := nil;
   SetLength(FScripts, 0);
@@ -1044,41 +1420,87 @@ begin
     FScripts := FScriptRepository.LoadScripts;
   RefreshScriptsList;
   if Length(FScripts) > 0 then
-    SelectScript(0)
-  else if FScriptsStatusLabel <> nil then
+    ScriptsListItemClick(FScriptsList, 0)
+  else
+  begin
     FScriptsStatusLabel.Text := 'Скриптов нет';
+    FScriptsFrame.ShowScript('', 0, 0);
+  end;
+  FScriptsFrame.OpenCatalog;
+end;
+
+procedure TNTizginTerminalPane.FilterScripts(Sender: TObject);
+begin
+  if (FScriptsFrame <> nil) and (Sender = FScriptsFrame.Search) then
+    RefreshScriptsList;
 end;
 
 procedure TNTizginTerminalPane.RefreshScriptsList;
-var
-  I: Integer;
-  Item: TUniListItem;
 begin
   if FScriptsList = nil then Exit;
+  var Query := Trim(FScriptsFrame.Search.Text);
   FScriptsList.Items.BeginUpdate;
   try
     FScriptsList.Items.Clear;
-    for I := 0 to High(FScripts) do
-    begin
-      Item := FScriptsList.Items.Add;
-      Item.ID := FScripts[I].Id.ToString;
-      Item.Title := FScripts[I].DisplayName;
-      if FScripts[I].Created > 0 then
-        Item.Text := FormatDateTime('dd.mm.yyyy', FScripts[I].Created)
-      else
-        Item.Text := '';
-      if FScripts[I].Id = FSelectedScriptId then
-        FScriptsList.SelectedIndex := I;
-    end;
+    var Selected := -1;
+    for var Pass := 0 to 1 do
+      for var Script in FScripts do
+      begin
+        var Star := FScriptsFrame.Favorites.IndexOf(Script.Id.ToString) >= 0;
+        if Star <> (Pass = 0) then Continue;
+        if (Query <> '') and not ContainsText(Script.DisplayName, Query) and
+          not ContainsText(Script.Body, Query) then Continue;
+        var Item := FScriptsList.Items.Add;
+        Item.ID := Script.Id.ToString;
+        Item.Title := Script.DisplayName;
+        if Star then Item.Title := '★ ' + Item.Title;
+        Item.Detail := UpperCase(ScriptSyntaxFor(Script));
+        if Script.Id = FSelectedScriptId then Selected := FScriptsList.Items.Count-1;
+      end;
+    FScriptsList.SelectedIndex := Selected;
   finally
     FScriptsList.Items.EndUpdate;
   end;
+  FScriptsFrame.UpdateSelection;
 end;
 
-procedure TNTizginTerminalPane.SelectScript(AIndex: Integer);
+function TNTizginTerminalPane.PrepareScriptCheck: Boolean;
 begin
+  Result := False;
+  if (FSelectedScriptId = 0) or not CommitVariableEdits then Exit;
+  for var I := 0 to High(FScripts) do
+    if FScripts[I].Id = FSelectedScriptId then
+      Exit(SelectScript(I));
+end;
+
+function TNTizginTerminalPane.SelectScript(AIndex: Integer): Boolean;
+begin
+  Result := False;
   if (AIndex < 0) or (AIndex > High(FScripts)) then Exit;
-  FSelectedScriptId := FScripts[AIndex].Id;
+  // The list is a snapshot taken when this terminal opened its scripts panel.
+  var Latest: TNTizginScript;
+  try
+    Latest := FScriptRepository.LoadScript(FScripts[AIndex].Id);
+  except
+    on E: ENTizginScriptsError do
+    begin
+      ShowMessage(E.Message);
+      Exit;
+    end;
+  end;
+  if (FSelectedScriptId = Latest.Id) and (FScripts[AIndex].Body = Latest.Body) then
+  begin
+    FScriptsFrame.ShowScript(Latest.DisplayName, Length(FScriptVariables), Latest.Id);
+    Exit(True);
+  end;
+  if not CanDiscardVariables then
+  begin
+    RefreshScriptsList;
+    Exit;
+  end;
+  FScriptRepository.ClearSession;
+  FScripts[AIndex] := Latest;
+  FSelectedScriptId := Latest.Id;
   if FScriptsDocument <> nil then
   begin
     FScriptsDocument.LoadText(FScripts[AIndex].Body, False, leLF);
@@ -1088,13 +1510,31 @@ begin
   end;
   if FScriptsStatusLabel <> nil then
     FScriptsStatusLabel.Text := FScripts[AIndex].DisplayName;
-  RefreshScriptsList;
-  RefreshScriptVariables;
+  RefreshScriptVariables(Latest);
+  FScriptsFrame.ShowScript(Latest.DisplayName, Length(FScriptVariables), Latest.Id);
+  Result := True;
 end;
 
-procedure TNTizginTerminalPane.RefreshScriptVariables;
+function TNTizginTerminalPane.ScriptPanelValue(const V: TNTizginScriptVariable;
+  out Source: string): string;
+begin
+  if V.Decl.SessionOnly then
+  begin
+    Source := UiText('Сеанс');
+    Exit(FScriptRepository.LoadValue(FSelectedScriptId,V.Id,FServer.Id));
+  end;
+  Source := 'server';
+  Result := FScriptRepository.LoadValue(FSelectedScriptId, V.Id, FServer.Id);
+  if Result <> '' then Exit;
+  Source := 'global';
+  Result := FScriptRepository.LoadValue(FSelectedScriptId, V.Id, 0);
+  if Result <> '' then Exit;
+  Result := V.DisplayDefault(Source);
+end;
+
+procedure TNTizginTerminalPane.RefreshScriptVariables(const AScript: TNTizginScript);
 var
-  I, SelectedIndex, ServerId: Integer;
+  I, SelectedIndex: Integer;
   Variable: TNTizginScriptVariable;
   Item: TUniListItem;
   Value, Source: string;
@@ -1103,8 +1543,10 @@ begin
   if (FScriptRepository = nil) or (FSelectedScriptId = 0) then
     SetLength(FScriptVariables, 0)
   else
-    FScriptVariables := FScriptRepository.LoadVariables(FSelectedScriptId);
+    FScriptVariables := FScriptRepository.LoadScriptVariables(AScript);
 
+  FScriptDraftServerId := FServer.Id;
+  SetLength(FScriptDrafts, Length(FScriptVariables));
   SelectedIndex := -1;
   FScriptsVariableList.Items.BeginUpdate;
   try
@@ -1115,27 +1557,17 @@ begin
       Item := FScriptsVariableList.Items.Add;
       Item.ID := Variable.Id.ToString;
       Item.Title := Variable.Name;
+      if Variable.Decl.Caption<>'' then Item.Title := Variable.DisplayLabel;
       if Variable.IsList then
         Item.Detail := 'список'
       else if Variable.IsSecret then
         Item.Detail := 'секрет'
       else
         Item.Detail := 'значение';
-      ServerId := FServer.Id;
-      Value := FScriptRepository.LoadValue(FSelectedScriptId, Variable.Id, ServerId);
-      if Value <> '' then
-        Source := 'server'
-      else
-      begin
-        Value := FScriptRepository.LoadValue(FSelectedScriptId, Variable.Id, 0);
-        if Value <> '' then
-          Source := 'global'
-        else
-        begin
-          Value := Variable.DefaultValue;
-          Source := 'default';
-        end;
-      end;
+      Value := ScriptPanelValue(Variable, Source);
+      FScriptDrafts[I].Original := Value;
+      FScriptDrafts[I].Value := Value;
+      FScriptDrafts[I].Source := Source;
       if Variable.IsSecret and (Value <> '') then
         Item.Text := '<hidden>'
       else
@@ -1149,17 +1581,13 @@ begin
     FScriptsVariableList.Items.EndUpdate;
   end;
 
-  if (SelectedIndex < 0) and (Length(FScriptVariables) > 0) then
-    SelectScriptVariable(0)
-  else if SelectedIndex < 0 then
+  if Length(FScriptVariables) > 0 then
+    SelectScriptVariable(Max(0, SelectedIndex))
+  else
   begin
     FSelectedScriptVariableId := 0;
-    if FScriptsVariableValueEdit <> nil then
-    begin
-      FScriptsVariableValueEdit.Text := '';
-      FScriptsVariableValueEdit.TextPrompt := 'Нет переменных';
-      FScriptsVariableValueEdit.Enabled := False;
-    end;
+    FScriptsVariableValueAddButton.Visible := False;
+    FScriptsVariableValueDeleteButton.Visible := False;
     if FScriptsVariableValuesList <> nil then
     begin
       FScriptsVariableValuesList.Items.Clear;
@@ -1172,78 +1600,110 @@ begin
   end;
 end;
 
-function TNTizginTerminalPane.CurrentScriptVariable: TNTizginScriptVariable;
-var
-  Variable: TNTizginScriptVariable;
+function TNTizginTerminalPane.VariableIndex(AId: Integer): Integer;
 begin
-  Result := Default(TNTizginScriptVariable);
-  for Variable in FScriptVariables do
-    if Variable.Id = FSelectedScriptVariableId then
-      Exit(Variable);
+  for var I := 0 to High(FScriptVariables) do
+    if FScriptVariables[I].Id = AId then Exit(I);
+  Result := -1;
+end;
+
+function TNTizginTerminalPane.ReadChecks(out Values: TScriptBindings): Boolean;
+begin
+  Result := (FSelectedScriptId <> 0) and (Length(FScriptVariables) = Length(FScriptDrafts));
+  if not Result then Exit;
+  SetLength(Values, Length(FScriptVariables));
+  for var I := 0 to High(Values) do
+  begin
+    Values[I].VariableDef := FScriptVariables[I];
+    Values[I].Value := FScriptDrafts[I].Value;
+  end;
+end;
+
+function TNTizginTerminalPane.CommitVariableEdits: Boolean;
+begin
+  Result := FScriptsVariableList.CommitEdit and FScriptsVariableValuesList.CommitEdit;
+end;
+
+function TNTizginTerminalPane.CanDiscardVariables: Boolean;
+begin
+  if not CommitVariableEdits then Exit(False);
+  for var I := 0 to High(FScriptDrafts) do
+    if not FScriptVariables[I].Decl.SessionOnly and (FScriptDrafts[I].Value <> FScriptDrafts[I].Original) then
+      Exit(ConfirmNTizginAction('Закрыть скрипт без сохранения изменений переменных?'));
+  Result := True;
+end;
+
+function VisibleVariableValue(const Value: string; Secret: Boolean): string;
+begin
+  if Secret and (Value <> '') then Result := '<hidden>' else Result := Value;
+end;
+
+function TNTizginTerminalPane.VariableEnabled(Index: Integer): Boolean;
+begin
+  if (Index<0) or (Index>High(FScriptVariables)) then Exit(False);
+  var D := FScriptVariables[Index].Decl;
+  if D.Condition='' then Exit(True);
+  var Bindings: TScriptBindings;
+  Result := ReadChecks(Bindings) and DeclarationEnabled(D,Bindings);
+end;
+
+procedure TNTizginTerminalPane.UpdateVariableStatus;
+begin
+  var Count := 0;
+  for var D in FScriptDrafts do
+    if D.Value <> D.Original then Inc(Count);
+  var Index := VariableIndex(FSelectedScriptVariableId);
+  if Index < 0 then Exit;
+  for var I := 0 to High(FScriptVariables) do
+    if FScriptVariables[I].Decl.Condition<>'' then
+      for var Row in FScriptsVariableList.Items do
+        if Row.ID=FScriptVariables[I].Id.ToString then
+        begin
+          if not VariableEnabled(I) then Row.Text := '—'
+          else Row.Text := VisibleVariableValue(FScriptDrafts[I].Value,FScriptVariables[I].IsSecret);
+          Break;
+        end;
+  var Info := FScriptVariables[Index].Name + ' · ' + FServer.DisplayName +
+    ' (' + FScriptDrafts[Index].Source + ')';
+  if Count > 0 then Info := 'Изменено ' + Count.ToString + ' · ' + Info;
+  FScriptsVariableInfoLabel.Text := Info;
+  FScriptsVariableSaveButton.Enabled := True;
 end;
 
 procedure TNTizginTerminalPane.SelectScriptVariable(AIndex: Integer);
-var
-  Variable: TNTizginScriptVariable;
-  ServerId, I: Integer;
-  Value, Source: string;
-  Item: TUniListItem;
-  Values: TArray<string>;
 begin
-  if (AIndex < 0) or (AIndex > High(FScriptVariables)) then Exit;
-  Variable := FScriptVariables[AIndex];
-  FSelectedScriptVariableId := Variable.Id;
-  if FScriptsVariableValueEdit = nil then Exit;
-
-  ServerId := FServer.Id;
-  FScriptsVariableValueEdit.Password := Variable.IsSecret;
-  Value := FScriptRepository.LoadValue(FSelectedScriptId, Variable.Id, ServerId);
-  if Value <> '' then
-    Source := 'server'
-  else
-  begin
-    Value := FScriptRepository.LoadValue(FSelectedScriptId, Variable.Id, 0);
-    if Value <> '' then
-      Source := 'global'
-    else
-    begin
-      Value := Variable.DefaultValue;
-      Source := 'default';
-    end;
-  end;
-
-  FScriptsVariableValueEdit.Text := Value;
-  FScriptsVariableValueEdit.Visible := not Variable.IsList;
-  FScriptsVariableValuesList.Visible := Variable.IsList;
-  FScriptsVariableValueAddButton.Visible := Variable.IsList;
-  FScriptsVariableValueDeleteButton.Visible := Variable.IsList;
+  if (AIndex < 0) or (AIndex >= FScriptsVariableList.Items.Count) then Exit;
+  if not FScriptsVariableValuesList.CommitEdit then Exit;
+  var Index := VariableIndex(StrToIntDef(FScriptsVariableList.Items[AIndex].ID, 0));
+  if Index < 0 then Exit;
+  var V := FScriptVariables[Index];
+  FSelectedScriptVariableId := V.Id;
+  FScriptsVariableList.SelectedIndex := AIndex;
+  FScriptsVariableValuesList.Visible := V.IsList;
+  FScriptsVariableValueAddButton.Visible := V.IsList;
+  FScriptsVariableValueDeleteButton.Visible := V.IsList;
   FScriptsVariableValuesList.Items.BeginUpdate;
   try
     FScriptsVariableValuesList.Items.Clear;
-    if Variable.IsList then
+    if V.IsList then
     begin
-      Values := DecodeScriptVariableList(Value);
-      for I := 0 to High(Values) do
+      var Values := DecodeScriptVariableList(FScriptDrafts[Index].Value);
+      for var I := 0 to High(Values) do
       begin
-        Item := FScriptsVariableValuesList.Items.Add;
-        Item.Title := Values[I];
-        Item.SetField('value', Values[I]);
+        var Item := FScriptsVariableValuesList.Items.Add;
+        Item.ID := I.ToString;
+        Item.Title := VisibleVariableValue(Values[I], V.IsSecret);
+        Item.SetField('value', Item.Title);
       end;
     end;
   finally
     FScriptsVariableValuesList.Items.EndUpdate;
   end;
-  FScriptsVariableValueEdit.TextPrompt := 'server #' + ServerId.ToString + ' / ' + Source;
-  FScriptsVariableValueEdit.Enabled := True;
-  if FScriptsVariableInfoLabel <> nil then
-    FScriptsVariableInfoLabel.Text := Variable.Name + ': value для ' +
-      FServer.DisplayName + ' (' + Source + ')';
-  if FScriptsVariableSaveButton <> nil then
-  begin
-    FScriptsVariableSaveButton.Text := 'Сохранить для сервера';
-    FScriptsVariableSaveButton.Enabled := True;
-  end;
+  FScriptsFrame.RefreshVariableLayout;
+  if V.IsList then FScriptsVariableList.ScrollToItem(AIndex);
+  UpdateVariableStatus;
 end;
+
 procedure TNTizginTerminalPane.ApplyScriptsTheme;
 begin
   if (FTerminal = nil) or (FScriptsFrame = nil) then
@@ -1279,29 +1739,65 @@ procedure TNTizginTerminalPane.ScriptsVariableListItemClick(Sender: TObject;
   const AItemIndex: Integer);
 begin
   SelectScriptVariable(AItemIndex);
+  var I := VariableIndex(FSelectedScriptVariableId);
+  if VariableEnabled(I) then ShowVariableChoices(FChoiceMenu,FScriptsVariableList,
+    FScriptVariables[I],FScriptDrafts[I].Value,ChoiceClick);
+end;
+
+procedure TNTizginTerminalPane.ChoiceClick(Sender: TObject);
+begin
+  var Item := TMenuItem(Sender);
+  if (FScriptsFrame=nil) or (Item.Tag<>FSelectedScriptVariableId) then Exit;
+  var I := VariableIndex(FSelectedScriptVariableId);
+  if I<0 then Exit;
+  FScriptDrafts[I].Value := Item.Hint;
+  for var Row in FScriptsVariableList.Items do
+    if Row.ID=Item.Tag.ToString then Row.Text := Item.Hint;
+  FScriptsFrame.Checks.InvalidateCheck;
+  UpdateVariableStatus;
 end;
 
 procedure TNTizginTerminalPane.ScriptsVariableSaveClick(Sender: TObject);
 var
-  Variable: TNTizginScriptVariable;
+  Changes: TNTizginScriptVariableValueArray;
 begin
-  if (FScriptRepository = nil) or (FSelectedScriptId = 0) or
-    (FScriptsVariableValueEdit = nil) then
-    Exit;
-  Variable := CurrentScriptVariable;
-  if Variable.Id = 0 then
-    Exit;
-  FScriptRepository.SaveValue(FSelectedScriptId, Variable.Id, FServer.Id,
-    IfThen(Variable.IsList, CurrentScriptListValue,
-      FScriptsVariableValueEdit.Text));
-  RefreshScriptVariables;
-  if FScriptsStatusLabel <> nil then
-    FScriptsStatusLabel.Text := 'Value сохранён для ' + FServer.DisplayName;
+  if (FScriptRepository = nil) or (FSelectedScriptId = 0) or not CommitVariableEdits then Exit;
+  if FScriptDraftServerId <> FServer.Id then
+    raise Exception.Create('Сервер изменился. Откройте скрипт заново.');
+  SetLength(Changes, Length(FScriptDrafts));
+  var Count := 0;
+  var PersistentCount := 0;
+  for var I := 0 to High(FScriptDrafts) do
+    if FScriptDrafts[I].Value <> FScriptDrafts[I].Original then
+    begin
+      if not FScriptVariables[I].Decl.SessionOnly then Inc(PersistentCount);
+      Changes[Count].VariableId := FScriptVariables[I].Id;
+      Changes[Count].Value := FScriptDrafts[I].Value;
+      Inc(Count);
+    end;
+  SetLength(Changes, Count);
+  var Latest := FScriptRepository.LoadScript(FSelectedScriptId);
+  if Latest.Body.Replace(#13#10,#10)<>FScriptsDocument.Text.Replace(#13#10,#10) then
+    raise Exception.Create('Код на диске изменился. Откройте скрипт заново.');
+  FScriptRepository.SaveValues(FSelectedScriptId, FServer.Id, Changes);
+  RefreshScriptVariables(FScriptRepository.LoadScript(FSelectedScriptId));
+  FScriptsVariableInfoLabel.Text := Format('Сохранено для %s · %d', [FServer.DisplayName, PersistentCount]);
+  if PersistentCount<Count then FScriptsVariableInfoLabel.Text := FScriptsVariableInfoLabel.Text +
+    ' · '+UiText('Сеанс')+' · '+IntToStr(Count-PersistentCount);
 end;
+
 procedure TNTizginTerminalPane.ScriptsListItemClick(Sender: TObject;
   const AItemIndex: Integer);
 begin
-  SelectScript(AItemIndex);
+  if (FScriptsList = nil) or (AItemIndex < 0) or (AItemIndex >= FScriptsList.Items.Count) then Exit;
+  var Id := StrToIntDef(FScriptsList.Items[AItemIndex].ID, 0);
+  for var I := 0 to High(FScripts) do
+    if FScripts[I].Id = Id then
+    begin
+      FScriptsList.SelectedIndex := AItemIndex;
+      SelectScript(I);
+      Exit;
+    end;
 end;
 
 function TNTizginTerminalPane.BuildScriptContext(
@@ -1315,7 +1811,7 @@ begin
   if FScriptRepository = nil then
     SetLength(Vars, 0)
   else
-    Vars := FScriptRepository.LoadVariables(AScript.Id);
+    Vars := FScriptRepository.LoadScriptVariables(AScript);
   SetLength(Result.Values, Length(Vars));
   for I := 0 to High(Vars) do
   begin
@@ -1326,16 +1822,19 @@ begin
       Value := FScriptRepository.LoadValue(AScript.Id, Vars[I].Id, 0);
     if Value = '' then
       Value := Vars[I].DefaultValue;
+    if Vars[I].Decl.SessionOnly and (AScript.Id=FSelectedScriptId) and
+       (FScriptDraftServerId=ServerId) then
+    begin
+      var DraftIndex := VariableIndex(Vars[I].Id);
+      if DraftIndex>=0 then Value := FScriptDrafts[DraftIndex].Value;
+    end;
     Result.Values[I].Value := Value;
   end;
 end;
 
 function TNTizginTerminalPane.ExpandScriptForTerminal(
-  const AScript: TNTizginScript): string;
-var
-  Context: TNTizginScriptRunContext;
+  const AScript: TNTizginScript; const Context: TNTizginScriptRunContext): string;
 begin
-  Context := BuildScriptContext(AScript);
   Result := AScript.Body;
   Result := StringReplace(Result, '{{server}}', FServer.DisplayName,
     [rfReplaceAll, rfIgnoreCase]);
@@ -1348,61 +1847,173 @@ begin
   Result := ExpandScriptVariables(Result, Context.Values);
 end;
 
-function TNTizginTerminalPane.CurrentScriptListValue: string;
-var
-  I: Integer;
-  Values: TArray<string>;
+procedure TNTizginTerminalPane.PrepareVariableEdit(Sender: TObject; AItem: TUniListItem;
+  const AFieldName: string; var AText: string; var APassword, AAllow: Boolean);
 begin
-  SetLength(Values, FScriptsVariableValuesList.Items.Count);
-  for I := 0 to FScriptsVariableValuesList.Items.Count - 1 do
-    Values[I] := FScriptsVariableValuesList.Items[I].FieldAsString('value');
-  Result := EncodeScriptVariableList(Values);
+  AAllow := False;
+  if Sender = FScriptsVariableList then
+  begin
+    var Index := VariableIndex(StrToIntDef(AItem.ID, 0));
+    if not VariableEnabled(Index) or FScriptVariables[Index].IsList or (AFieldName <> 'text') then Exit;
+    APassword := FScriptVariables[Index].IsSecret;
+    AText := FScriptDrafts[Index].Value;
+  end
+  else
+  begin
+    var Index := VariableIndex(FSelectedScriptVariableId);
+    if (Index < 0) or not FScriptVariables[Index].IsList then Exit;
+    APassword := FScriptVariables[Index].IsSecret;
+    if AItem.ID = PendingListItem then
+    begin
+      AText := '';
+      AAllow := True;
+      Exit;
+    end;
+    var Values := DecodeScriptVariableList(FScriptDrafts[Index].Value);
+    var N := StrToIntDef(AItem.ID, -1);
+    if (N < 0) or (N > High(Values)) then Exit;
+    AText := Values[N];
+  end;
+  AAllow := True;
+end;
+
+procedure TNTizginTerminalPane.SetListDraft(Index: Integer; const Values: TArray<string>);
+begin
+  var Value := EncodeScriptVariableList(Values);
+  FScriptDrafts[Index].Value := Value;
+  FScriptsFrame.Checks.InvalidateCheck;
+  for var Item in FScriptsVariableList.Items do
+    if Item.ID = FScriptVariables[Index].Id.ToString then
+    begin
+      Item.Text := VisibleVariableValue(Value, FScriptVariables[Index].IsSecret);
+      Break;
+    end;
+  UpdateVariableStatus;
+end;
+
+procedure TNTizginTerminalPane.ValidateVariableEdit(Sender: TObject; AItem: TUniListItem;
+  const AFieldName: string; var AValue: TValue; var AError: string);
+begin
+  AError := 'Переменная больше недоступна';
+  var Value := AValue.ToString;
+  if Sender = FScriptsVariableList then
+  begin
+    var Index := VariableIndex(StrToIntDef(AItem.ID, 0));
+    if (Index < 0) or FScriptVariables[Index].IsList then Exit;
+    AError := FScriptVariables[Index].Decl.ErrorFor(Value);
+    if AError<>'' then Exit;
+    FScriptDrafts[Index].Value := Value;
+    FScriptsFrame.Checks.InvalidateCheck;
+    AValue := VisibleVariableValue(Value, FScriptVariables[Index].IsSecret);
+    UpdateVariableStatus;
+  end
+  else
+  begin
+    var Index := VariableIndex(FSelectedScriptVariableId);
+    if (Index < 0) or not FScriptVariables[Index].IsList then Exit;
+    var Values := DecodeScriptVariableList(FScriptDrafts[Index].Value);
+    var N := StrToIntDef(AItem.ID, -1);
+    if AItem.ID = PendingListItem then
+    begin
+      if Value.Trim.IsEmpty then
+      begin
+        AValue := '';
+        AError := '';
+        Exit;
+      end;
+      N := Length(Values);
+      SetLength(Values, N + 1);
+    end;
+    if (N < 0) or (N > High(Values)) then Exit;
+    var Invalid := FScriptVariables[Index].Decl.ErrorFor(Value);
+    if Invalid<>'' then
+    begin
+      AError := Invalid;
+      Exit;
+    end;
+    Values[N] := Value;
+    SetListDraft(Index, Values);
+    AValue := VisibleVariableValue(Value, FScriptVariables[Index].IsSecret);
+    AItem.Title := AValue.ToString;
+  end;
+  AError := '';
+end;
+
+procedure TNTizginTerminalPane.ValueToolClick(Sender: TObject);
+var
+  Values: TArray<string>;
+  Initial: string;
+begin
+  if not CommitVariableEdits then Exit;
+  var Id := FSelectedScriptVariableId;
+  var ScriptId := FSelectedScriptId;
+  var Index := VariableIndex(Id);
+  var Target := vtCopy;
+  if VariableEnabled(Index) then
+  begin
+    var V := FScriptVariables[Index];
+    if V.IsSecret and not V.IsList then Target := vtSecret
+    else if not V.IsSecret and V.IsList then Target := vtAddressList
+    else if not V.IsSecret then
+    begin
+      Target := vtAddress;
+      Initial := FScriptDrafts[Index].Value;
+    end;
+  end;
+  var PasswordLength := 0;
+  if Index>=0 then PasswordLength := FScriptVariables[Index].Decl.Generate;
+  if not ChooseValue(Sender,Target,Initial,Values,PasswordLength) then Exit;
+  if (FScriptsFrame=nil) or (ScriptId<>FSelectedScriptId) or
+     (Id<>FSelectedScriptVariableId) or (VariableIndex(Id)<>Index) then Exit;
+  if Target=vtAddressList then
+  begin
+    SetListDraft(Index,DecodeScriptVariableList(FScriptDrafts[Index].Value)+Values);
+    SelectScriptVariable(FScriptsVariableList.SelectedIndex);
+    FScriptsVariableValuesList.ScrollToItem(FScriptsVariableValuesList.Items.Count-1);
+  end
+  else
+  begin
+    FScriptDrafts[Index].Value := Values[0];
+    FScriptsFrame.Checks.InvalidateCheck;
+    for var Item in FScriptsVariableList.Items do
+      if Item.ID=Id.ToString then
+        Item.Text := VisibleVariableValue(Values[0],FScriptVariables[Index].IsSecret);
+    UpdateVariableStatus;
+  end;
 end;
 
 procedure TNTizginTerminalPane.ScriptsVariableValueAddClick(Sender: TObject);
-var
-  Item: TUniListItem;
 begin
-  Item := FScriptsVariableValuesList.Items.Add;
-  Item.SetField('value', '');
-  FScriptsVariableValuesList.SelectedIndex :=
-    FScriptsVariableValuesList.Items.Count - 1;
-  FScriptsVariableValuesList.BeginFieldEdit(
-    FScriptsVariableValuesList.SelectedIndex, 'value');
+  if not CommitVariableEdits then Exit;
+  var Index := VariableIndex(FSelectedScriptVariableId);
+  if (Index < 0) or not FScriptVariables[Index].IsList then Exit;
+  AddListRow(FScriptsVariableValuesList);
+end;
+
+procedure TNTizginTerminalPane.ListRowEdited(Sender: TObject; AItem: TUniListItem;
+  const AFieldName: string; const AOldValue, ANewValue: TValue);
+begin
+  FinishListRow(FScriptsVariableValuesList, AItem, ANewValue.ToString);
 end;
 
 procedure TNTizginTerminalPane.ScriptsVariableValueDeleteClick(Sender: TObject);
 begin
-  if FScriptsVariableValuesList.SelectedIndex >= 0 then
-    FScriptsVariableValuesList.Items.Delete(
-      FScriptsVariableValuesList.SelectedIndex);
+  if not CommitVariableEdits then Exit;
+  var Index := VariableIndex(FSelectedScriptVariableId);
+  var Row := FScriptsVariableValuesList.SelectedIndex;
+  if (Index < 0) or not FScriptVariables[Index].IsList or (Row < 0) then Exit;
+  var Values := DecodeScriptVariableList(FScriptDrafts[Index].Value);
+  var N := StrToIntDef(FScriptsVariableValuesList.Items[Row].ID, -1);
+  if (N < 0) or (N > High(Values)) then Exit;
+  Delete(Values, N, 1);
+  SetListDraft(Index, Values);
+  SelectScriptVariable(FScriptsVariableList.SelectedIndex);
 end;
 
-procedure TNTizginTerminalPane.ScriptsVariableValueEdited(Sender: TObject;
-  AItem: TUniListItem; const AFieldName: string;
-  const AOldValue, ANewValue: TValue);
-begin
-  if SameText(AFieldName, 'value') then
-    AItem.Title := ANewValue.ToString;
-end;
-
-function TNTizginTerminalPane.EncodeScriptBody(const AText: string): string;
+procedure TNTizginTerminalPane.RunScriptInTerminal(const AScript: TNTizginScript;
+  const Context: TNTizginScriptRunContext);
 var
-  Bytes: TBytes;
-begin
-  Bytes := TEncoding.UTF8.GetBytes(AText.Replace(#13#10, #10).Replace(#13, #10));
-  Result := TNetEncoding.Base64.EncodeBytesToString(Bytes);
-  Result := Result.Replace(#13, '').Replace(#10, '');
-end;
-
-function TNTizginTerminalPane.ShellQuote(const AText: string): string;
-begin
-  Result := '''' + StringReplace(AText, '''', '''\''''', [rfReplaceAll]) + '''';
-end;
-
-procedure TNTizginTerminalPane.RunScriptInTerminal(const AScript: TNTizginScript);
-var
-  Command, EncodedBody, Caption: string;
+  Command, Caption: string;
 begin
   if (FSSHClient = nil) or (FSSHClient.Status <> ssConnected) then
   begin
@@ -1411,45 +2022,75 @@ begin
     Exit;
   end;
 
+  if FScriptLaunch.Pending or FPwdPending then
+  begin
+    if FScriptsStatusLabel <> nil then
+      FScriptsStatusLabel.Text := 'Дождитесь ответа терминала';
+    Exit;
+  end;
+  if not CanSubmitShellCommand then
+  begin
+    if FScriptsStatusLabel <> nil then
+      FScriptsStatusLabel.Text := 'Нужна пустая строка оболочки. Сброс ввода — Ctrl+C';
+    Exit;
+  end;
   Caption := AScript.DisplayName;
-  EncodedBody := EncodeScriptBody(ExpandScriptForTerminal(AScript));
-  Command :=
-    '__ntizgin_tmp=$(mktemp /tmp/ntizgin_terminal_script.XXXXXX); ' +
-    'printf %s ' + ShellQuote(EncodedBody) + ' | base64 -d > "$__ntizgin_tmp"; ' +
-    'stty echo; ' +
-    'printf ''\n# nTizgin: run script %s\n'' ' + ShellQuote(Caption) + '; ' +
-    'bash "$__ntizgin_tmp"; __ntizgin_exit=$?; ' +
-    'rm -f "$__ntizgin_tmp"; ' +
-    'printf ''\n# nTizgin: script finished: %d\n'' "$__ntizgin_exit"; ' +
-    'set -o history; ' +
-    'unset __ntizgin_tmp __ntizgin_exit' + #13;
-  SendRaw('stty -echo; set +o history' + #13);
-  TThread.CreateAnonymousThread(
-    procedure
-    begin
-      TThread.Sleep(150);
-      TThread.Queue(nil,
-        procedure
-        begin
-          if not FClosing then
-            SendRaw(Command);
-        end);
-    end).Start;
+  var Mode := AScript.HistoryMode;
+  for var B in Context.Values do
+    if (B.VariableDef.Decl.SessionOnly or (B.VariableDef.Decl.Kind='password')) and
+       (B.Value<>'') and (Mode<>shmNone) then Mode := shmTitle;
+  Command := FScriptLaunch.Start(Caption, ExpandScriptForTerminal(AScript,Context),
+    '', '', Mode, AScript.Body);
+  SendRaw(Command);
   if FScriptsStatusLabel <> nil then
     FScriptsStatusLabel.Text := 'Отправлено в терминал: ' + Caption;
 end;
+procedure TNTizginTerminalPane.ShowScriptHistory(Sender: TObject);
+begin
+  if (FSelectedScriptId <= 0) or (FScriptRepository = nil) then Exit;
+  FHistoryScriptId := FSelectedScriptId;
+  var Script := FScriptRepository.LoadScript(FHistoryScriptId);
+  for var I := 0 to FHistoryPopup.ItemsCount-1 do
+    FHistoryPopup.Items[I].IsChecked := FHistoryPopup.Items[I].Tag = Ord(Script.HistoryMode);
+  var Button := FScriptsFrame.HistoryButton;
+  ShowNTizginContextMenu(FHistoryPopup,Button,Button.LocalToScreen(PointF(0,Button.Height)));
+end;
+
+procedure TNTizginTerminalPane.ChooseScriptHistory(Sender: TObject);
+begin
+  if (FHistoryScriptId <> FSelectedScriptId) or (FScriptRepository = nil) then Exit;
+  var Mode := TScriptHistoryMode(TMenuItem(Sender).Tag);
+  FScriptRepository.SaveHistoryMode(FHistoryScriptId,Mode);
+  FScriptsStatusLabel.Text := UiText('История Bash') + ' · ' + ScriptHistoryCaption(Mode);
+end;
+
 procedure TNTizginTerminalPane.ScriptsRunButtonClick(Sender: TObject);
 var
   I: Integer;
   Script: TNTizginScript;
 begin
-  if FScriptRepository = nil then
-    Exit;
+  if (FScriptRepository = nil) or not CommitVariableEdits then Exit;
+  for I := 0 to High(FScriptDrafts) do
+    if not FScriptVariables[I].Decl.SessionOnly and (FScriptDrafts[I].Value <> FScriptDrafts[I].Original) then
+    begin
+      if not ConfirmNTizginAction('Сохранить изменения переменных для сервера и запустить скрипт?') then Exit;
+      ScriptsVariableSaveClick(Self);
+      Break;
+    end;
   for I := 0 to High(FScripts) do
     if FScripts[I].Id = FSelectedScriptId then
     begin
       Script := FScriptRepository.LoadScript(FSelectedScriptId);
-      RunScriptInTerminal(Script);
+      if (FScriptDraftServerId<>FServer.Id) or
+         (Script.Body.Replace(#13#10,#10)<>FScriptsDocument.Text.Replace(#13#10,#10)) then
+        raise Exception.Create('Сервер или код изменился. Откройте скрипт заново.');
+      var Targets: TNTizginScriptRunContextArray := [BuildScriptContext(Script)];
+      if not FScriptsFrame.Checks.Preflight(Script.Body,Targets) then
+      begin
+        FScriptsFrame.ShowChecks;
+        Exit;
+      end;
+      RunScriptInTerminal(Script,Targets[0]);
       Exit;
     end;
 end;
@@ -1473,16 +2114,63 @@ begin
 end;
 function TNTizginTerminalPane.IsGroupedTerminal: Boolean;
 var
-  I, Count: Integer;
+  Obj: TFmxObject;
+  Host: TnbDockingPaneHost;
 begin
+  Obj := Parent;
+  while Obj <> nil do
+  begin
+    if Obj is TnbDockingPaneHost then
+    begin
+      Host := TnbDockingPaneHost(Obj);
+      Exit((Host.Tree <> nil) and (Host.Tree.LeafCount > 1) and
+        not Host.FocusMode);
+    end;
+    Obj := Obj.Parent;
+  end;
   Result := False;
-  if Parent = nil then
-    Exit;
-  Count := 0;
-  for I := 0 to Parent.ChildrenCount - 1 do
-    if Parent.Children[I] is TNTizginTerminalPane then
-      Inc(Count);
-  Result := Count > 1;
+end;
+
+procedure TNTizginTerminalPane.ScheduleSFTPLayoutUpdate;
+begin
+  if (FSFTPControl = nil) or FSFTPLayoutUpdatePending or
+    (csDestroying in ComponentState) then Exit;
+  FSFTPLayoutUpdatePending := True;
+  // Docking temporarily detaches content while rebuilding its visual tree.
+  // Inspect the final parent chain after that rebuild has finished.
+  TThread.ForceQueue(nil, UpdateSFTPLayout);
+end;
+
+procedure TNTizginTerminalPane.UpdateSFTPLayout;
+begin
+  FSFTPLayoutUpdatePending := False;
+  if (FSFTPControl = nil) or (csDestroying in ComponentState) then Exit;
+  if IsGroupedTerminal then
+  begin
+    if not FSFTPLocalHiddenForGroup then
+    begin
+      FSFTPLocalVisibleBeforeGroup := FSFTPControl.LocalPaneVisible;
+      FSFTPLocalHiddenForGroup := True;
+    end;
+    FSFTPControl.LocalPaneVisible := False;
+  end
+  else if FSFTPLocalHiddenForGroup then
+  begin
+    FSFTPLocalHiddenForGroup := False;
+    FSFTPControl.LocalPaneVisible := FSFTPLocalVisibleBeforeGroup;
+  end;
+end;
+
+procedure TNTizginTerminalPane.Resize;
+begin
+  inherited;
+  ScheduleSFTPLayoutUpdate;
+end;
+
+procedure TNTizginTerminalPane.AncestorParentChanged;
+begin
+  inherited;
+  ScheduleSFTPLayoutUpdate;
 end;
 procedure TNTizginTerminalPane.ToggleSFTP;
 begin
@@ -1490,17 +2178,30 @@ begin
 end;
 
 procedure TNTizginTerminalPane.OpenSFTP;
-var
-  PixelScale, PaneHeight: Single;
 begin
-  if FLocalTerminal then Exit;
+  if FLocalTerminal or not CloseTools then Exit;
   if (FSFTPControl <> nil) or (FSFTPDatabase = nil) or
     (FSFTPTransferManager = nil) then Exit;
+  CreateEmbeddedSFTP;
+  FSFTPControl.ConnectSingle(FServer);
+  if (FSSHClient <> nil) and (FSSHClient.Status = ssConnected) then
+    RequestTerminalPath(snsInitialOpen);
+end;
+
+procedure TNTizginTerminalPane.CreateEmbeddedSFTP;
+var
+  PixelScale, PaneHeight: Single;
+  procedure AlignBelowTerminal(Control: TControl);
+  begin
+    Control.Margins.Rect := RectF(FTerminal.Margins.Left, 0, FTerminal.Margins.Right, 0);
+    Control.Align := TAlignLayout.Bottom;
+    Control.Parent := Self;
+  end;
+begin
   FSFTPControl := TNTizginSFTPControl.Create(Self, smDual, FSFTPDatabase,
     FSFTPTransferManager);
   FSFTPControl.EmbeddedPresentation := True;
-  FSFTPControl.Parent := Self;
-  FSFTPControl.Align := TAlignLayout.Bottom;
+  AlignBelowTerminal(FSFTPControl);
   FSFTPControl.OnPathHistoryNeeded := FOnSFTPPathHistoryNeeded;
   FSFTPControl.OnPathHistoryChanged := FOnSFTPPathHistoryChanged;
   PixelScale := Abs(AbsoluteScale.Y);
@@ -1511,21 +2212,20 @@ begin
   FSFTPControl.OnNavigationConfirmed := HandleSFTPNavigation;
   FSFTPControl.ApplyColors(FAppBackground, FAppSurface, FAppText, FAppAccent);
   FSFTPControl.LoadListThemeFromFile(FTerminalThemePath);
+  FSFTPControl.SetGlass(FGlass);
   FSFTPControl.SetListFontSize(FTerminal.FontSize);
-  FSFTPControl.LocalPaneVisible := not IsGroupedTerminal;
+  UpdateSFTPLayout;
   FSFTPSplitter := TSplitter.Create(Self);
-  FSFTPSplitter.Parent := Self;
-  FSFTPSplitter.Align := TAlignLayout.Bottom;
+  AlignBelowTerminal(FSFTPSplitter);
   FSFTPSplitter.Height := 5;
-  FSFTPControl.ConnectSingle(FServer);
-  if (FSSHClient <> nil) and (FSSHClient.Status = ssConnected) then
-    RequestTerminalPath(snsInitialOpen);
 end;
 
 procedure TNTizginTerminalPane.CloseSFTP;
 begin
-  FPwdPending := False;
-  FPwdCapture := '';
+  TThread.RemoveQueuedEvents(UpdateSFTPLayout);
+  FSFTPLayoutUpdatePending := False;
+  FSFTPLocalHiddenForGroup := False;
+  CancelPathCapture;
   if FSFTPControl <> nil then
   begin
     FSFTPControl.OnNavigationConfirmed := nil;
@@ -1539,24 +2239,75 @@ procedure TNTizginTerminalPane.HandleSFTPNavigation(Sender: TObject;
 begin
   if (ASource = snsUser) and (FSSHClient <> nil) and
     (FSSHClient.Status = ssConnected) then
-    RequestTerminalPath(snsTerminalSync, APath);
+  begin
+    if FPwdPending or (FNextNavigationPath <> '') then
+      FNextNavigationPath := APath
+    else
+      RequestTerminalPath(snsTerminalSync, APath);
+  end;
 end;
 
-procedure TNTizginTerminalPane.RequestTerminalPath(
-  ASource: TNTizginSFTPNavigationSource; const AChangeToPath: string);
-var
-  Token, Command, QuotedPath: string;
-  I: Integer;
-  NeedsQuote: Boolean;
+function TNTizginTerminalPane.CanSubmitShellCommand: Boolean;
 begin
-  if FPwdPending or (FSSHClient = nil) or
-    (FSSHClient.Status <> ssConnected) then Exit;
-  Token := IntToHex(NativeInt(Self), 8) + IntToHex(TThread.GetTickCount, 8);
+  Result := False;
+  if FClosing or (FTerminal = nil) or (FTerminalInputLine <> '') then Exit;
+  var Buffer := FTerminal.Buffer;
+  if Buffer.IsAlternateBuffer or (Buffer.ViewportOffset <> 0) then Exit;
+  var Cursor := Buffer.Cursor;
+  var Cells := Buffer.Lines[Cursor.Y].Cells;
+  if (Cursor.X < 1) or (Cursor.X > Length(Cells)) then Exit;
+  // Do not insert shell commands into a line being edited or a nested REPL.
+  for var I := Cursor.X to High(Cells) do
+    if Trim(Cells[I].Char) <> '' then Exit;
+  var Last := Cursor.X - 1;
+  while (Last >= 0) and (Trim(Cells[Last].Char) = '') do Dec(Last);
+  if Last < 0 then Exit;
+  var Mark := Cells[Last].Char;
+  if (Mark <> '#') and (Mark <> '$') and (Mark <> '%') then Exit;
+  // psql prompt states include =#, -#, (#, '#, "#, $#, *# and !#.
+  if Last > 0 then
+  begin
+    var Prev := Cells[Last - 1].Char;
+    if (Prev <> '') and CharInSet(Prev[1], ['=', '-', '(', #39, '"', '$', '*', '!', '^']) then Exit;
+  end;
+  Result := True;
+end;
+
+function TNTizginTerminalPane.BeginPathCapture(ASource: TNTizginSFTPNavigationSource): string;
+begin
+  var Token := IntToHex(NativeInt(Self), 8) + IntToHex(TThread.GetTickCount, 8);
+  Result := Token;
   FPwdMarkerStart := '__NTIZGIN_PWD_BEGIN_' + Token + '__';
   FPwdMarkerEnd := '__NTIZGIN_PWD_END_' + Token + '__';
   FPwdCapture := '';
   FPwdPending := True;
   FPwdNavigationSource := ASource;
+  FPwdSyncTimer.Enabled := False;
+  FPwdSyncTimer.Interval := 2000;
+  FPwdSyncTimer.Enabled := True;
+end;
+
+procedure TNTizginTerminalPane.CancelPathCapture;
+begin
+  if FPwdSyncTimer <> nil then FPwdSyncTimer.Enabled := False;
+  FPwdPending := False;
+  FNextNavigationPath := '';
+  if not FClosing and (FPwdCapture <> '') and (FTerminal <> nil) then
+    FTerminal.WriteText(FPwdCapture);
+  FPwdCapture := '';
+end;
+
+procedure TNTizginTerminalPane.RequestTerminalPath(
+  ASource: TNTizginSFTPNavigationSource; const AChangeToPath: string);
+var
+  Command, QuotedPath: string;
+  I: Integer;
+  NeedsQuote: Boolean;
+begin
+  if FScriptLaunch.Pending or FPwdPending or (FSSHClient = nil) or
+    (FSSHClient.Status <> ssConnected) or (FSFTPControl = nil) or
+    not CanSubmitShellCommand then Exit;
+  BeginPathCapture(ASource);
 
   if AChangeToPath <> '' then
   begin
@@ -1607,7 +2358,17 @@ var
     end;
   end;
 begin
+  if FScriptLaunch.Pending then
+  begin
+    var Payload := FScriptLaunch.TakePayload(S);
+    if (Payload <> '') and not FClosing then SendRaw(Payload);
+  end;
   if not FPwdPending then Exit;
+  if Length(FPwdCapture) + Length(S) > 32768 then
+  begin
+    CancelPathCapture;
+    Exit;
+  end;
   FPwdCapture := FPwdCapture + S;
   S := '';
   P1 := MarkerLinePos(FPwdMarkerStart, FPwdCapture);
@@ -1623,29 +2384,48 @@ begin
     not CharInSet(FPwdCapture[HideFrom - 1], [#10, #13]) do
     Dec(HideFrom);
   Suffix := Copy(FPwdCapture, P2 + Length(FPwdMarkerEnd), MaxInt);
-  if HideFrom > 1 then
-  begin
-    if Suffix.StartsWith(#13#10) then
-      Delete(Suffix, 1, 2)
-    else if (Suffix <> '') and CharInSet(Suffix[1], [#10, #13]) then
-      Delete(Suffix, 1, 1);
-  end;
-  Tail := Copy(FPwdCapture, 1, HideFrom - 1) + Suffix;
+  // A PTY can split the marker's CRLF across SSH reads.
+  if Suffix = #13 then Exit;
+  if Suffix.StartsWith(#13#10) then
+    Delete(Suffix, 1, 2)
+  else if (Suffix <> '') and CharInSet(Suffix[1], [#10, #13]) then
+    Delete(Suffix, 1, 1);
+  // A standalone pwd probe starts on an already displayed shell prompt.
+  // Redraw that line in place. Keep the visible cd and its output when
+  // navigation started in the file pane.
+  if HideFrom = 1 then
+    Tail := #13#27'[2K' + Suffix
+  else
+    Tail := Copy(FPwdCapture, 1, HideFrom - 1) + Suffix;
 
-  Path := Trim(StringReplace(StringReplace(Path, #13, '', [rfReplaceAll]),
-    #10, ' ', [rfReplaceAll]));
-  if Pos(' ', Path) > 0 then
-    Path := Trim(Copy(Path, 1, Pos(' ', Path) - 1));
+  // Remove only the PTY line delimiters. Spaces are part of the path.
+  Path := Path.Trim([#13, #10]);
+  if Path.Contains(#13) or Path.Contains(#10) then Path := '';
+  FPwdSyncTimer.Enabled := False;
   FPwdPending := False;
   FPwdCapture := '';
   S := Tail;
+  if FNextNavigationPath <> '' then
+  begin
+    // Let the terminal consume the prompt before testing CanSubmitShellCommand.
+    FPwdSyncTimer.Interval := 150;
+    FPwdSyncTimer.Enabled := True;
+    Exit;
+  end;
   if (Path <> '') and (FSFTPControl <> nil) then
     FSFTPControl.NavigateSingle(Path, FPwdNavigationSource);
 end;
 procedure TNTizginTerminalPane.HandlePwdSyncTimer(Sender: TObject);
 begin
   FPwdSyncTimer.Enabled := False;
-  RequestTerminalPath(snsTerminalSync);
+  if FPwdPending then
+    CancelPathCapture
+  else
+  begin
+    var NextPath := FNextNavigationPath;
+    FNextNavigationPath := '';
+    if not FClosing then RequestTerminalPath(snsTerminalSync, NextPath);
+  end;
 end;
 
 procedure TNTizginTerminalPane.HandleBroadcastAction(
@@ -1686,18 +2466,28 @@ procedure TNTizginTerminalPane.HandleUserInput(const AData: string);
 begin
   if Assigned(FOnInput) then
     FOnInput(Self, AData);
-  FTerminalInputLine := FTerminalInputLine + AData;
-  if (Pos(#13, AData) > 0) or (Pos(#10, AData) > 0) then
-  begin
-    if (FSFTPControl <> nil) and
-      (StartsText('cd ', Trim(FTerminalInputLine)) or
-       SameText(Trim(FTerminalInputLine), 'cd')) then
+  if FPwdPending or (FNextNavigationPath <> '') then CancelPathCapture;
+  // Keep any unsubmitted suffix of a multiline paste. A recalled history
+  // entry also counts as input, even before its echo arrives from the PTY.
+  var Start := 1;
+  for var I := 1 to Length(AData) do
+    if CharInSet(AData[I], [#3, #13, #10]) then
     begin
-      FPwdSyncTimer.Enabled := False;
-      FPwdSyncTimer.Enabled := True;
+      if (AData[I] <> #3) and (FSFTPControl <> nil) then
+      begin
+        var Line := Trim(FTerminalInputLine + Copy(AData, Start, I - Start));
+        if StartsText('cd ', Line) or SameText(Line, 'cd') then
+        begin
+          FPwdSyncTimer.Enabled := False;
+          FPwdSyncTimer.Interval := 150;
+          FPwdSyncTimer.Enabled := True;
+        end;
+      end;
+      FTerminalInputLine := '';
+      Start := I + 1;
     end;
-    FTerminalInputLine := '';
-  end;
+  if Start <= Length(AData) then
+    FTerminalInputLine := FTerminalInputLine + Copy(AData, Start, MaxInt);
 end;
 
 procedure TNTizginTerminalPane.HandleAuthenticating(Sender: TObject);
@@ -1720,12 +2510,15 @@ begin
     HideErrorOverlay;
     SetSessionState(mtsConnected, 'Подключено: ' + EndpointText);
     LogLifecycle('connected ' + EndpointText);
-    FocusTerminal;
+    if Active and IsVisible then FocusTerminal;
   end;
 end;
 
 procedure TNTizginTerminalPane.HandleConnecting(Sender: TObject);
 begin
+  FScriptLaunch.Reset;
+  CancelPathCapture;
+  FTerminalInputLine := '';
   if not FClosing then
   begin
     SetSessionState(mtsConnecting, 'Подключение к ' + EndpointText + '...');
@@ -1735,6 +2528,9 @@ end;
 
 procedure TNTizginTerminalPane.HandleDisconnected(Sender: TObject);
 begin
+  FScriptLaunch.Reset;
+  CancelPathCapture;
+  FTerminalInputLine := '';
   if FClosing or FRetrying then Exit;
   SetSessionState(mtsDisconnected, 'Соединение потеряно: ' + EndpointText);
   LogLifecycle('remote disconnect ' + EndpointText);
@@ -1745,6 +2541,9 @@ end;
 
 procedure TNTizginTerminalPane.HandleError(Sender: TObject; const AMsg: string);
 begin
+  FScriptLaunch.Reset;
+  CancelPathCapture;
+  FTerminalInputLine := '';
   if FClosing then Exit;
   SetSessionState(mtsError, 'Ошибка подключения');
   LogLifecycle('ssh error ' + AMsg);
@@ -1830,4 +2629,10 @@ begin
 end;
 
 
+{$IFDEF MACOS}
+initialization
+  MagnifyMonitor := nil;
+finalization
+  if MagnifyMonitor <> nil then TNSEvent.OCClass.removeMonitor(MagnifyMonitor);
+{$ENDIF}
 end.

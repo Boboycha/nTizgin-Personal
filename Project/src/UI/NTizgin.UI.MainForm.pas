@@ -3,12 +3,17 @@
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, System.Actions, System.Types, System.UITypes,
+  NTizgin.Servers.CatalogPane,
+  NTizgin.Servers.KeysPane,
+  NTizgin.Settings.PreferencesPane,
+  NTizgin.UI.AboutPane,
+  NTizgin.App.Language, NTizgin.UI.Appearance, NTizgin.Tools.ValueDialog,
+  System.Threading, System.SysUtils, System.Classes, System.Generics.Collections, System.Actions, System.Types, System.UITypes,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Layouts, FMX.Objects, FMX.StdCtrls, FMX.Edit, FMX.ComboEdit, FMX.Memo, FMX.ListBox, FMX.TabControl,
   FMX.Menus, FMX.Controls.Presentation, FMX.ActnList, FMX.ImgList,
   nbDocking.PaneHost, nbDocking.PaneTree, nbDocking.Types,
-  nbDocking.WindowTitleBar, nbVectorButton,
-  NTizgin.Auth.Session, NTizgin.Database.Local, NTizgin.Servers.Model,
+  nbDocking.WindowTitleBar, nbVectorButton, nbVectorIcons,
+  NTizgin.Auth.Session, NTizgin.Database.Local, NTizgin.Servers.Model, NTizgin.Servers.Search,
   NTizgin.UserNavigation.Repository,
   NTizgin.SSHKeys.Repository,
   UniList.Control, UniList.Items, UniList.Columns, UniList.Types,
@@ -18,18 +23,18 @@ uses
   NTizgin.SFTP.Types, NTizgin.SFTP.Control, NTizgin.SFTP.TransferManager,
   NTizgin.FileEditor.Pane,
   NTizgin.Scripts.Pane,
+  NTizgin.UI.BrowserPane,
   NTizgin.Workspace.ContentFactory, NTizgin.Workspace.Serializer,
   NTizgin.UI.TerminalWindow,
   NTizgin.App.Settings, NTizgin.App.NetworkAvailability, NTizgin.App.Update,
   NTizgin.Theme.Manager, NTizgin.UI.Shortcuts,
-  NTizgin.UI.DockingChrome,
+  NTizgin.UI.DockingChrome, NTizgin.UI.DeferredAction,
+  NTizgin.UI.About, NTizgin.UI.Preferences, NTizgin.UI.WorkspaceNavigation,
   NTizgin.Settings.ShortcutsPane,
   Terminal.Clipboard,
   FMX.Memo.Types, FMX.ScrollBox;
 
 type
-  TServerEditorMode = (semNone, semCreate, semEdit);
-
   TNTizginMainForm = class(TForm)
     RootLayout: TLayout;
     WindowButtonsLayout: TLayout;
@@ -61,102 +66,18 @@ type
     SftpTab: TTabItem;
     SettingsTab: TTabItem;
     AboutTab: TTabItem;
-    AboutPane: TLayout;
-    AboutContentLayout: TLayout;
-    AboutTitleLabel: TLabel;
-    AboutProductLabel: TLabel;
-    AboutCurrentVersionCaptionLabel: TLabel;
-    AboutCurrentVersionValueLabel: TLabel;
-    AboutRemoteVersionCaptionLabel: TLabel;
-    AboutRemoteVersionValueLabel: TLabel;
-    AboutUpdateStatusLabel: TLabel;
-    AboutReleaseSummaryLabel: TLabel;
-    AboutCheckButton: TButton;
-    AboutInstallButton: TButton;
-    AboutRefreshTimer: TTimer;
     DocumentWorkspace: TLayout;
     DockHost: TnbDockingPaneHost;
-    ServerHeaderContent: TLayout;
-    SearchEdit: TComboEdit;
-    ServersDockPane: TnbDockingPaneHost;
-    ServerGroupsDockPanel: TnbDockingPaneContent;
-    ServerBodyDockPanel: TnbDockingPaneContent;
-    ServerEditDockPanel: TnbDockingPaneContent;
-    GroupsPanel: TLayout;
-    GroupsList: TUniListView;
-    ServerList: TUniListView;
-    EditorPanel: TLayout;
-    EditorTitleLabel: TLabel;
-    NameEdit: TEdit;
-    HostEdit: TEdit;
-    PortEdit: TEdit;
-    UsernameEdit: TEdit;
-    GroupCombo: TComboBox;
-    AuthTypeCombo: TComboBox;
-    PasswordEdit: TEdit;
-    NotesMemo: TMemo;
-    PublicKeyHintLabel: TLabel;
-    ServerKeyCombo: TComboBox;
-    SaveButton: TnbVectorButton;
-    CancelButton: TnbVectorButton;
     Commands: TActionList;
-    ActServerAdd: TAction;
-    ActServerOpen: TAction;
-    ActServerEdit: TAction;
-    ActServerFavorite: TAction;
-    ActServerSearchHistory: TAction;
-    ActServerDuplicate: TAction;
-    ActServerDelete: TAction;
     ActTerminalTabDuplicate: TAction;
     ActTerminalTabDuplicateNewWindow: TAction;
     ActTerminalTabNewWindow: TAction;
-    ActToggleGroups: TAction;
-    ActGroupAdd: TAction;
-    ActGroupAddChild: TAction;
-    ActGroupRename: TAction;
-    ActGroupDelete: TAction;
-    ActSave: TAction;
-    ActCancel: TAction;
-    ActKeyAdd: TAction;
-    ActKeyEdit: TAction;
-    ActKeyDelete: TAction;
-    ActKeyImport: TAction;
-    ActKeyGenerate: TAction;
-    ActFleetImport: TAction;
-    ActKeySave: TAction;
-    ActKeyCancel: TAction;
-    ServerContextMenu: TPopupMenu;
-    ServerMenuOpen: TMenuItem;
-    ServerMenuEdit: TMenuItem;
-    ServerMenuDuplicate: TMenuItem;
-    ServerMenuDelete: TMenuItem;
     TerminalTabContextMenu: TPopupMenu;
     TerminalTabMenuDuplicate: TMenuItem;
     TerminalTabMenuDuplicateNewWindow: TMenuItem;
     TerminalTabMenuNewWindow: TMenuItem;
-    KeysDockPane: TnbDockingPaneHost;
-    KeyListDockPanel: TnbDockingPaneContent;
-    KeyList: TUniListView;
-    KeyEditorDockPanel: TnbDockingPaneContent;
-    KeyEditorPanel: TLayout;
-    KeyNameEdit: TEdit;
-    KeyGenerationLayout: TLayout;
-    KeyGenerationControls: TLayout;
-    KeyTypeCombo: TComboBox;
-    KeyBitsCombo: TComboBox;
-    KeyTypeLabel: TLabel;
-    KeyPrivateMemo: TMemo;
-    KeyPublicMemo: TMemo;
-    KeyStatusLabel: TLabel;
     ScriptsPane: TLayout;
     SftpPane: TLayout;
-    SettingsPane: TLayout;
-    ContentLayout: TLayout;
-    TitleLabel: TLabel;
-    DescriptionLabel: TLabel;
-    ThemeLabel: TLabel;
-    ThemeCombo: TComboBox;
-    StatusLabel: TLabel;
     AppStyleBook: TStyleBook;
     NavigationActions: TActionList;
     ActOpenServers: TAction;
@@ -166,28 +87,8 @@ type
     ActOpenSFTP: TAction;
     ActOpenSettings: TAction;
     ActOpenAbout: TAction;
-    ActCheckUpdates: TAction;
-    ActInstallUpdate: TAction;
-    UIScaleLabel: TLabel;
-    UIScaleValueLabel: TLabel;
-    UIScaleTrackBar: TTrackBar;
-    Rectangle1: TRectangle;
-    ActSortAscending: TAction;
-    ActSortDescending: TAction;
-    Layout1: TLayout;
     TerminalServerLookup: TUniLookup;
-    procedure AddServerButtonClick(Sender: TObject);
     procedure OpenServerExecute(Sender: TObject);
-    procedure EditServerButtonClick(Sender: TObject);
-    procedure DuplicateServerExecute(Sender: TObject);
-    procedure DeleteServerButtonClick(Sender: TObject);
-    procedure ToggleGroupsActionExecute(Sender: TObject);
-    procedure AddGroupButtonClick(Sender: TObject);
-    procedure AddChildGroupButtonClick(Sender: TObject);
-    procedure RenameGroupButtonClick(Sender: TObject);
-    procedure DeleteGroupButtonClick(Sender: TObject);
-    procedure SaveButtonClick(Sender: TObject);
-    procedure CancelButtonClick(Sender: TObject);
     procedure SearchEditChangeTracking(Sender: TObject);
     procedure SearchEditEnter(Sender: TObject);
     procedure SearchEditExit(Sender: TObject);
@@ -195,34 +96,10 @@ type
       Shift: TShiftState; X, Y: Single);
     procedure SearchEditKeyDown(Sender: TObject; var Key: Word;
       var KeyChar: WideChar; Shift: TShiftState);
-    procedure ServerFavoriteExecute(Sender: TObject);
     procedure ServerSearchHistoryExecute(Sender: TObject);
-    procedure SortAscendingExecute(Sender: TObject);
-    procedure SortDescendingExecute(Sender: TObject);
-    procedure AuthTypeComboChange(Sender: TObject);
-    procedure KeyListItemClick(Sender: TObject; const AItemIndex: Integer);
-    procedure KeyListItemAction(Sender: TObject; const AItemIndex: Integer;
-      const AActionName: string);
-    procedure KeyAddExecute(Sender: TObject);
-    procedure KeyEditExecute(Sender: TObject);
-    procedure KeyDeleteExecute(Sender: TObject);
-    procedure KeyImportExecute(Sender: TObject);
-    procedure KeyGenerateExecute(Sender: TObject);
-    procedure KeyTypeComboChange(Sender: TObject);
-    procedure FleetImportExecute(Sender: TObject);
-    procedure KeySaveExecute(Sender: TObject);
-    procedure KeyCancelExecute(Sender: TObject);
-    procedure KeySelectionActionUpdate(Sender: TObject);
-    procedure KeyEditorActionUpdate(Sender: TObject);
-    procedure GroupsListItemClick(Sender: TObject; const AItemIndex: Integer);
-    procedure ServerListItemClick(Sender: TObject; const AItemIndex: Integer);
     procedure ServerListDblClick(Sender: TObject);
     procedure ServerListMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Single);
-    procedure ServerSelectionActionUpdate(Sender: TObject);
-    procedure GroupSelectionActionUpdate(Sender: TObject);
-    procedure EditorActionUpdate(Sender: TObject);
-    procedure ThemeComboChange(Sender: TObject);
     procedure MainFormClose(Sender: TObject; var Action: TCloseAction);
     procedure NavToggleButtonClick(Sender: TObject);
     procedure ActOpenServersExecute(Sender: TObject);
@@ -232,8 +109,7 @@ type
     procedure ActOpenSFTPExecute(Sender: TObject);
     procedure ActOpenSettingsExecute(Sender: TObject);
     procedure ActOpenAboutExecute(Sender: TObject);
-    procedure CheckUpdatesExecute(Sender: TObject);
-    procedure InstallUpdateExecute(Sender: TObject);
+    procedure ShowReports(Sender: TObject);
     procedure AboutRefreshTimerTimer(Sender: TObject);
     procedure HandleDockFocusModeChanged(Sender: TObject);
     procedure DockHostActiveTabChanged(Sender: TObject; AOldIndex,
@@ -258,14 +134,10 @@ type
     procedure TerminalTabNewWindowUpdate(Sender: TObject);
     procedure DockHostTabInvoked(Sender: TObject; AIndex: Integer);
     procedure SearchRefreshTimerTimer(Sender: TObject);
-    procedure UIScaleTrackBarChange(Sender: TObject);
   private const
     NAV_WIDTH_EXPANDED = 220;
     NAV_WIDTH_COLLAPSED = 56;
-    NAV_GROUP_FAVORITES = -1;
-    NAV_GROUP_RECENT = -2;
   private
-    FRepository: TLocalServersRepository;
     FUserNavigation: TNTizginUserNavigationRepository;
     FLocalSearchHistory: TArray<string>;
     FSearchHistoryUpdating: Boolean;
@@ -273,84 +145,69 @@ type
     FSearchRefreshTimer: TTimer;
     FSearchDoubleClickEdit: TComboEdit;
     FSearchDoubleClickTick: UInt64;
-    FLocalSearchExactIP: string;
     FLocalSearchPastePending: Boolean;
-    FKeyRepository: TLocalSSHKeysRepository;
-    FKeyInfos: TLocalSSHKeyInfoArray;
-    FSelectedKeyId: Integer;
-    FEditingKeyId: Integer;
-    FKeyEditing: Boolean;
-    FGroups: TLocalServerGroupArray;
-    FServers: TLocalServerArray;
-    FFilteredServers: TLocalServerArray;
-    FSelectedGroupId: Integer;
-    FSelectedServerId: Integer;
-    FEditorMode: TServerEditorMode;
-    FPendingCreateServer: TLocalServer;
-    FAppearanceUpdating: Boolean;
+    FServerDragId: Integer;
+    FServerDragOrigin: TPointF;
+    FServerDragList: TUniListView;
     FAuth: TNTizginAuthSession;
+    FWindowGroupMenu: TPopupMenu;
+    FBrowserAction: TAction;
+    FAddBrowserToGroup: TMenuItem;
     FDatabase: TNTizginLocalDatabase;
     FNavigationExpanded: Boolean;
     FTerminalPanes: TList<TNTizginTerminalPane>;
     FNetworkAvailability: TNTizginNetworkAvailabilityService;
     FUserSettings: TNTizginUserSettings;
     FThemeManager: TNTizginAppThemeManager;
+    FGlass: TNTizginAppearance;
     FAppThemeColors: TNTizginAppThemeColors;
     FTerminalThemeCoordinator: TNTizginTerminalThemeCoordinator;
     FBroadcastCoordinator: TNTizginBroadcastCoordinator;
     FWorkspaceContentFactory: TNTizginWorkspaceContentFactory;
     FWorkspaceSerializer: TNTizginWorkspaceSerializer;
     FWorkspaceShutdownSaved: Boolean;
+    FDeferredTerminalFocus: TNTizginDeferredAction;
+    FStoppingDeferredActions: Boolean;
     FTerminalLookupTargetHost: TnbDockingPaneHost;
     FTerminalWindows: TList<TNTizginTerminalWindow>;
     FSFTPTransferManager: TNTizginSFTPTransferManager;
     FSFTPControl: TNTizginSFTPControl;
     FScriptsFrame: TNTizginScriptsPane;
-    FServerSortDescending: Boolean;
     FShortcutRegistry: TNTizginShortcutRegistry;
     FShutdownTracking: Boolean;
     FShutdownComponent: string;
-    FShortcutSettingsPane: TNTizginShortcutSettingsPane;
     procedure UpdatePastedIPSearchMode(AEdit: TComboEdit;
       var AExactIP: string; var APastePending: Boolean);
-    procedure SetDockEditorVisible(AHost: TnbDockingPaneHost;
-      AAnchor, AEditor: TnbDockingPaneContent; AVisible: Boolean);
+    function CreateBrowserPane: TnbDockingPaneContent;
+    procedure OpenBrowser(Sender: TObject);
+    procedure AddBrowserToGroup(Sender: TObject);
+    procedure InitializeWorkspaceTools;
     function ResolveWorkspaceServer(Sender: TObject; AServerId: Integer;
       out AServer: TLocalServer): Boolean;
     function ResolveScriptServer(Sender: TObject; AServerId: Integer;
       out AServer: TLocalServer): Boolean;
-    procedure RefreshScriptServers;
-    function CreateTerminalWindow: TNTizginTerminalWindow;
+    procedure RefreshServerConsumers;
     function CreateWorkspaceWindowHost(Sender: TObject;
       const ABounds: TRectF; AMaximized: Boolean): TnbDockingPaneHost;
     procedure SaveWorkspaceState;
-    procedure EnsureRepository;
+    procedure DeliverTerminalTabFocus;
     procedure RefreshSearchHistories;
-    procedure UpdateSearchSuggestions(AEdit: TComboEdit;
-      const AHistory: TArray<string>);
+    procedure UpdateSearchSuggestions(AEdit: TComboEdit; ExplicitOpen: Boolean);
+    procedure LocalCatalogChanged;
+    procedure KeyBindingsChanged(ADeleted: Boolean);
+  private
+    FNavLogo: TnbVectorIcon;
+    FServersView: TNTizginServerCatalogPane;
+    FKeysView: TNTizginKeysPane;
+    FSettingsView: TNTizginPreferencesPane;
+    FAboutView: TNTizginAboutPane;
+  private
+    procedure DiagnosticFocusChanged(Sender: TObject);
+
     procedure StoreSearch(AEdit: TComboEdit; const AContext: string);
     function NavigateSearchHistory(AEdit: TComboEdit; var Key: Word;
       var KeyChar: WideChar): Boolean;
-    procedure LoadGroups;
-    procedure LoadServers;
-    procedure ApplyServerFilterAndSort;
-    procedure RefreshServerSort;
-    procedure RefreshGroupsList;
-    procedure RefreshServerList;
-    procedure RefreshGroupCombo;
-    procedure SelectServerById(AServerId: Integer);
-    procedure LoadServerToEditor(const AServer: TLocalServer);
-    procedure ClearEditor;
-    procedure SetEditorMode(AMode: TServerEditorMode);
-    procedure UpdateAuthControls;
-    procedure UpdateCommandState;
     procedure RequestOpenSelectedServer;
-    function CurrentGroupId: Integer;
-    function PromptGroupName(const ACaption: string; var AName: string): Boolean;
-    function ReadEditorServer: TLocalServer;
-    function DuplicateServerName(const ASourceName: string): string;
-    procedure InitializeServersPane;
-    procedure InitializeKeysPane;
     procedure InitializeSFTPPane;
     procedure HandleSFTPServerOpened(Sender: TObject; AServerId: Integer);
     procedure HandleSFTPPathHistoryNeeded(Sender: TObject;
@@ -358,14 +215,8 @@ type
     procedure HandleSFTPPathHistoryChanged(Sender: TObject;
       const AKey: string; const AHistory: TArray<string>);
     procedure InitializeScriptsPane;
-    procedure LoadKeys;
-    procedure RefreshKeyList;
-    procedure RefreshServerKeyCombo(ASelectedKeyId: Integer = 0);
-    procedure SetKeyEditorMode(AEditing: Boolean);
-    procedure LoadSelectedKeyForEdit;
     procedure ApplyServersThemeFromFile(const AFileName: string);
-    procedure PopulateAppearanceThemes;
-    procedure InitializeAppearancePane;
+    procedure ApplyAppearance;
     procedure UpdateAboutPane;
     procedure ApplyNavigationState;
     procedure ShowDefaultServicePane;
@@ -380,7 +231,18 @@ type
     procedure HandleTerminalFocusModeRequested(Sender: TNTizginTerminalPane);
     procedure HandleSFTPTransferState(Sender: TObject; const AStatus: string;
       ADone, ATotal: Int64; ABusy: Boolean);
-    procedure OpenTerminalForServer(AServerId: Integer);
+    procedure BindServerCommands(AList: TUniListView; AMenu: TPopupMenu);
+    procedure ServerMenuClick(Sender: TObject);
+    procedure ServerListMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Single);
+    procedure ServerListMouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Single);
+    procedure CancelServerDrag;
+    function ServerDropTarget(AList: TUniListView; X, Y: Single; out AIndex: Integer): Boolean;
+    procedure ConnectServerPane(Pane: TNTizginTerminalPane; AServerId, AIndex: Integer;
+      ABackground: Boolean);
+    function TabTerminalCount(AIndex: Integer; Host: TnbDockingPaneHost = nil): Integer;
+    procedure OpenTerminalForServer(AServerId: Integer; AIndex: Integer = -1;
+      ABackground: Boolean = False);
     procedure OpenLocalTerminal;
     function FocusedControlIsTerminal: Boolean;
     function FocusedControlIsTextInput: Boolean;
@@ -396,10 +258,19 @@ type
     procedure ApplyUIScale(AScale: Single);
     procedure UpdateRootLayoutGeometry;
   protected
+    procedure PrepareServerMenu(AMenu: TPopupMenu; AServerId: Integer);
+    procedure OpenListedServer(AServerId, AIndex: Integer; ABackground: Boolean = False); virtual;
+    procedure AttachServerPane(Pane: TNTizginTerminalPane; AIndex: Integer; ABackground: Boolean);
+    function CreateTerminalWindow: TNTizginTerminalWindow;
+{$IF Defined(MACOS) and not Defined(IOS)}
+    procedure DoActivate; override;
+{$ENDIF}
     procedure Resize; override;
     procedure Notification(AComponent: TComponent;
       Operation: TOperation); override;
   public
+    procedure ApplyLanguage;
+    constructor Create(AOwner: TComponent); override;
     procedure KeyDown(var Key: Word; var KeyChar: WideChar; Shift: TShiftState); override;
     destructor Destroy; override;
     procedure Initialize(AAuthorization: TNTizginAuthSession;
@@ -411,9 +282,73 @@ implementation
 {$R *.fmx}
 
 uses
-  System.StrUtils, System.Generics.Defaults, FMX.Dialogs, FMX.DialogService.Sync,
+  NTizgin.UI.PasswordButton, Terminal.Control, NTizgin.App.Diagnostics,
+  NTizgin.UI.ServerSearch, NTizgin.UI.ListRules,
+  System.StrUtils, FMX.Dialogs, FMX.DialogService.Sync,
   NTizgin.Terminal.ThemePaths, NTizgin.UI.Icons, NTizgin.App.Paths,
-  NTizgin.SSHKeys.Service, NTizgin.Platform.SecretStore;
+  NTizgin.SSHKeys.Service, NTizgin.Platform.SSHKeyDialog, NTizgin.Platform.SecretStore,
+  NTizgin.Platform.WindowChrome, NTizgin.Platform.ContextMenu
+  ;
+
+procedure TNTizginMainForm.LocalCatalogChanged;
+begin
+  if FSFTPControl <> nil then
+    FSFTPControl.SetServers(FServersView.Servers);
+  RefreshServerConsumers;
+end;
+
+
+procedure TNTizginMainForm.KeyBindingsChanged(ADeleted: Boolean);
+begin
+end;
+
+procedure TNTizginMainForm.DiagnosticFocusChanged(Sender: TObject);
+begin
+  if (Focused <> nil) and not (csDestroying in ComponentState) then
+    ReportFocus(Focused.GetObject);
+end;
+
+procedure TNTizginMainForm.ShowReports(Sender: TObject);
+begin
+  ShowDiagnostics;
+{$IF Defined(MACOS) and not Defined(IOS)}
+  FAboutView.RefreshReportCaption;
+  ApplyNavigationState;
+{$ENDIF}
+end;
+
+procedure TNTizginMainForm.ApplyLanguage;
+begin
+  if Assigned(ServersTab) and IsUiText(ServersTab.Text, 'Серверы') then
+    ServersTab.Text := UiText('Серверы');
+  if Assigned(KeysTab) and IsUiText(KeysTab.Text, 'SSH-ключи') then
+    KeysTab.Text := UiText('SSH-ключи');
+  if Assigned(ScriptsTab) and IsUiText(ScriptsTab.Text, 'Скрипты') then
+    ScriptsTab.Text := UiText('Скрипты');
+  if Assigned(SettingsTab) and IsUiText(SettingsTab.Text, 'Настройки') then
+    SettingsTab.Text := UiText('Настройки');
+  if Assigned(AboutTab) and IsUiText(AboutTab.Text, 'О программе') then
+    AboutTab.Text := UiText('О программе');
+  if Assigned(ActTerminalTabDuplicate) and IsUiText(ActTerminalTabDuplicate.Text, 'Дублировать терминал') then
+    ActTerminalTabDuplicate.Text := UiText('Дублировать терминал');
+  if Assigned(ActTerminalTabDuplicateNewWindow) and IsUiText(ActTerminalTabDuplicateNewWindow.Text, 'Дублировать в новом окне') then
+    ActTerminalTabDuplicateNewWindow.Text := UiText('Дублировать в новом окне');
+  if Assigned(ActTerminalTabNewWindow) and IsUiText(ActTerminalTabNewWindow.Text, 'Открыть в новом окне') then
+    ActTerminalTabNewWindow.Text := UiText('Открыть в новом окне');
+  if Assigned(ActOpenServers) then ActOpenServers.Hint := UiText('Открыть список серверов');
+  if Assigned(ActOpenLocalTerminal) then ActOpenLocalTerminal.Hint := UiText('Открыть локальный терминал');
+  if Assigned(ActOpenKeys) then ActOpenKeys.Hint := UiText('Открыть SSH-ключи');
+  if Assigned(ActOpenScripts) then ActOpenScripts.Hint := UiText('Открыть список скриптов');
+  if Assigned(ActOpenSFTP) then ActOpenSFTP.Hint := UiText('Открыть SFTP');
+  if Assigned(ActOpenSettings) then ActOpenSettings.Hint := UiText('Открыть настройки приложения');
+  if Assigned(ActOpenAbout) then ActOpenAbout.Hint := UiText('Открыть информацию о приложении');
+  FServersView.ApplyLanguage;
+  FKeysView.ApplyLanguage;
+  FSettingsView.ApplyLanguage;
+  FAboutView.ApplyLanguage;
+  if Assigned(FScriptsFrame) then FScriptsFrame.ApplyLanguage;
+  ApplyNavigationState;
+end;
 
 procedure TNTizginMainForm.ApplyNavigationState;
 begin
@@ -422,9 +357,17 @@ begin
     NavigationPanel.Width := NAV_WIDTH_EXPANDED;
     NavToggleButton.Text := '<';
     NavTitleLabel.Visible := True;
-    ActOpenServers.Text := 'Серверы';
-    ActOpenLocalTerminal.Text := 'Терминал';
-    ActOpenAbout.Text := 'О программе';
+    ActOpenServers.Text := UiText('Серверы');
+    ActOpenLocalTerminal.Text := UiText('Терминал');
+    if FBrowserAction <> nil then FBrowserAction.Text := UiText('Браузер');
+    ActOpenKeys.Text := UiText('SSH-ключи');
+    ActOpenScripts.Text := UiText('Скрипты');
+    ActOpenSFTP.Text := 'SFTP';
+    ActOpenSettings.Text := UiText('Настройки');
+    ActOpenAbout.Text := UiText('О программе');
+{$IF Defined(MACOS) and not Defined(IOS)}
+    if HasPendingDiagnostics then ActOpenAbout.Text := ActOpenAbout.Text + ' ●';
+{$ENDIF}
   end
   else
   begin
@@ -433,39 +376,118 @@ begin
     NavTitleLabel.Visible := False;
     ActOpenServers.Text := '';
     ActOpenLocalTerminal.Text := '';
+    if FBrowserAction <> nil then FBrowserAction.Text := '';
+    ActOpenKeys.Text := '';
+    ActOpenScripts.Text := '';
+    ActOpenSFTP.Text := '';
+    ActOpenSettings.Text := '';
     ActOpenAbout.Text := '';
   end;
+end;
+
+constructor TNTizginMainForm.Create(AOwner: TComponent);
+begin
+  inherited;
+  LoadNTizginIcons;
+  FNavLogo := TnbVectorIcon.Create(Self);
+  FNavLogo.IconName := 'logo';
+  FNavLogo.SetBounds(-37, (NavTitleLabel.Height - 28) / 2, 28, 28);
+  FNavLogo.Parent := NavTitleLabel;
+  FServersView := TNTizginServerCatalogPane.Create(Self);
+  FServersView.Align := TAlignLayout.Client;
+  FServersView.Parent := ServersTab;
+  FServersView.ServerList.OnDblClick := ServerListDblClick;
+  FServersView.ServerList.OnMouseDown := ServerListMouseDown;
+  FServersView.SearchEdit.OnChangeTracking := SearchEditChangeTracking;
+  FServersView.SearchEdit.OnKeyDown := SearchEditKeyDown;
+  FServersView.SearchEdit.OnEnter := SearchEditEnter;
+  FServersView.SearchEdit.OnExit := SearchEditExit;
+  FServersView.SearchEdit.OnMouseUp := SearchEditMouseUp;
+  FServersView.ActServerOpen.OnExecute := OpenServerExecute;
+  FServersView.ActServerSearchHistory.OnExecute := ServerSearchHistoryExecute;
+  FServersView.OnCatalogChanged := LocalCatalogChanged;
+  FKeysView := TNTizginKeysPane.Create(Self);
+  FKeysView.Align := TAlignLayout.Client;
+  FKeysView.Parent := KeysTab;
+  FKeysView.OnKeysLoaded := FServersView.SetKeys;
+  FKeysView.OnBindingsChanged := KeyBindingsChanged;
+  FKeysView.OnReloadGroups := FServersView.LoadGroups;
+  FKeysView.OnReloadServers := FServersView.LoadServers;
+  FSettingsView := TNTizginPreferencesPane.Create(Self);
+  FSettingsView.Align := TAlignLayout.Client;
+  FSettingsView.Parent := SettingsTab;
+  FSettingsView.OnScale := ApplyUIScale;
+  FSettingsView.OnAppearance := ApplyAppearance;
+  FSettingsView.OnLanguage := ApplyLanguage;
+  FAboutView := TNTizginAboutPane.Create(Self);
+  FAboutView.Align := TAlignLayout.Client;
+  FAboutView.Parent := AboutTab;
+  FAboutView.ReportsButton.OnClick := ShowReports;
+  FAboutView.AboutRefreshTimer.OnTimer := AboutRefreshTimerTimer;
+  FAboutView.OnRefresh := UpdateAboutPane;
+  OnFocusChanged := DiagnosticFocusChanged;
+  AddPasswordButton(FServersView.PasswordEdit);
+  ConfigureServerSearch(FServersView.SearchEdit);
+  if TerminalServerLookup <> nil then
+    BindListRules(TerminalServerLookup.ListView, 'terminal.lookup');
+  BindListRules(FServersView.GroupsList, 'UI.MainForm.GroupsList');
+  BindListRules(FKeysView.KeyList, 'UI.MainForm.KeyList');
+  BindServerCommands(FServersView.ServerList, FServersView.ServerContextMenu);
+  BindListRules(FServersView.ServerList, 'local.servers', FServersView.ServerContextMenu, FServersView.Rectangle1.ParentControl);
+  FTerminalWindows := TList<TNTizginTerminalWindow>.Create;
 end;
 
 destructor TNTizginMainForm.Destroy;
 var
   Pane: TNTizginTerminalPane;
   I: Integer;
-  Stage: string;
+  Stage, DeferredError: string;
+
+  procedure RememberError(E: Exception);
+  begin
+    if DeferredError = '' then
+      DeferredError := Format('%s [%s]: %s', [Stage, E.ClassName, E.Message]);
+  end;
+
 begin
+  TraceUI(duDestroyBegin);
+  OnFocusChanged := nil;
+  if FSearchRefreshTimer <> nil then FSearchRefreshTimer.Enabled := False;
+  if Assigned(FAboutView) and Assigned(FAboutView.AboutRefreshTimer) then FAboutView.AboutRefreshTimer.Enabled := False;
   Stage := 'theme shutdown';
   try
-    ThemeCombo.OnChange := nil;
-    UIScaleTrackBar.OnChange := nil;
+    FStoppingDeferredActions := True;
+    if Assigned(FSettingsView) then FSettingsView.Stop;
+    FreeAndNil(FDeferredTerminalFocus);
+    if TerminalServerLookup <> nil then
+      TerminalServerLookup.CloseDropDown;
+    FreeAndNil(FGlass);
     if FThemeManager <> nil then
       FThemeManager.BeginShutdown;
     FreeAndNil(FThemeManager);
     Stage := 'workspace save';
-    SaveWorkspaceState;
+    // A failed write must not leave terminal workers alive when the
+    // startup owner releases the database and authentication objects.
+    try
+      SaveWorkspaceState;
+    except
+      on E: Exception do RememberError(E);
+    end;
     Stage := 'terminal disconnect';
     if FTerminalPanes <> nil then
-      for Pane in FTerminalPanes do
-        Pane.Disconnect;
+      for Pane in FTerminalPanes.ToArray do
+        if FTerminalPanes.Contains(Pane) then
+          try
+            Pane.Disconnect;
+          except
+            on E: Exception do RememberError(E);
+          end;
     Stage := 'network availability';
     FreeAndNil(FNetworkAvailability);
     Stage := 'shortcut registry';
     FShortcutRegistry.Free;
     Stage := 'user navigation';
     FUserNavigation.Free;
-    Stage := 'key repository';
-    FKeyRepository.Free;
-    Stage := 'server repository';
-    FRepository.Free;
     Stage := 'service SFTP control';
     FreeAndNil(FSFTPControl);
     Stage := 'workspace serializer';
@@ -482,20 +504,26 @@ begin
     FShutdownComponent := '';
     for I := 0 to ComponentCount - 1 do
       Components[I].FreeNotification(Self);
-    inherited;
-    Stage := 'user settings';
-    FreeAndNil(FUserSettings);
-    Stage := 'terminal pane registry';
-    FTerminalWindows.Free;
-    FTerminalPanes.Free;
+    try
+      inherited;
+    finally
+      // Notification needs these registries until FMX has freed its children.
+      FreeAndNil(FUserSettings);
+      FreeAndNil(FTerminalWindows);
+      FreeAndNil(FTerminalPanes);
+    end;
+    TraceUI(duDestroyEnd);
   except
     on E: Exception do
     begin
       if FShutdownComponent <> '' then
         Stage := Stage + ' / ' + FShutdownComponent;
-      raise Exception.CreateFmt('MainForm.Destroy [%s]: %s', [Stage, E.Message]);
+      E.Message := Format('MainForm.Destroy [%s]: %s', [Stage, E.Message]);
+      raise;
     end;
   end;
+  if DeferredError <> '' then
+    raise Exception.Create('MainForm.Destroy: ' + DeferredError);
 end;
 
 procedure TNTizginMainForm.HandleAppThemeApplied(Sender: TObject;
@@ -503,29 +531,32 @@ procedure TNTizginMainForm.HandleAppThemeApplied(Sender: TObject;
 var
   TerminalWindow: TNTizginTerminalWindow;
 begin
+  FreeAndNil(FGlass);
   FAppThemeColors := AColors;
+  FNavLogo.IconColor := AColors.Accent;
+  Fill.Color := AColors.Background;
   TitleBarBackground.Fill.Color := AColors.Surface;
   ApplyNTizginDockHostChrome(DockHost, AColors.Background, AColors.Surface,
-    AColors.Text, AColors.Accent);
+    AColors.Text, AColors.Accent, True);
   if FTerminalWindows <> nil then
     for TerminalWindow in FTerminalWindows do
       TerminalWindow.ApplyColors(AColors.Background, AColors.Surface,
         AColors.Text, AColors.Accent);
-  ApplyNTizginDockHostChrome(ServersDockPane, AColors.Background,
+  ApplyNTizginDockHostChrome(FServersView.ServersDockPane, AColors.Background,
     AColors.Surface, AColors.Text, AColors.Accent);
-  ApplyNTizginDockPaneChrome(ServerGroupsDockPanel, AColors.Background,
+  ApplyNTizginDockPaneChrome(FServersView.ServerGroupsDockPanel, AColors.Background,
     AColors.Surface, AColors.Text);
-  ApplyNTizginDockPaneChrome(ServerBodyDockPanel, AColors.Background,
+  ApplyNTizginDockPaneChrome(FServersView.ServerBodyDockPanel, AColors.Background,
     AColors.Surface, AColors.Text);
-  ApplyNTizginDockPaneChrome(ServerEditDockPanel, AColors.Background,
+  ApplyNTizginDockPaneChrome(FServersView.ServerEditDockPanel, AColors.Background,
     AColors.Surface, AColors.Text);
 
 
-  ApplyNTizginDockHostChrome(KeysDockPane, AColors.Background, AColors.Surface,
+  ApplyNTizginDockHostChrome(FKeysView.KeysDockPane, AColors.Background, AColors.Surface,
     AColors.Text, AColors.Accent);
-  ApplyNTizginDockPaneColors(KeyListDockPanel, AColors.Background,
+  ApplyNTizginDockPaneColors(FKeysView.KeyListDockPanel, AColors.Background,
     AColors.Surface, AColors.Text);
-  ApplyNTizginDockPaneColors(KeyEditorDockPanel, AColors.Background,
+  ApplyNTizginDockPaneColors(FKeysView.KeyEditorDockPanel, AColors.Background,
     AColors.Surface, AColors.Text);
   if FScriptsFrame <> nil then
     FScriptsFrame.ApplyColors(AColors.Background, AColors.Surface,
@@ -538,6 +569,11 @@ begin
       AColors.Text, AColors.Accent);
     FSFTPControl.LoadListThemeFromFile(FThemeManager.SelectedUniThemeFile);
   end;
+  for var I := 0 to ComponentCount - 1 do
+    if Components[I] is TNTizginBrowserPane then
+      ApplyNTizginDockPaneChrome(TNTizginBrowserPane(Components[I]),
+        AColors.Background, AColors.Surface, AColors.Text);
+  if FSettingsView.AppearanceCombo.Items.Count > 0 then ApplyAppearance;
 end;
 
 procedure TNTizginMainForm.HandleSFTPTransferState(Sender: TObject;
@@ -555,20 +591,27 @@ end;
 procedure TNTizginMainForm.HandleTerminalPaneCreated(
   Sender: TNTizginTerminalPane);
 begin
+  if FGlass<>nil then Sender.SetGlass(FGlass);
   if FBroadcastCoordinator <> nil then
     FBroadcastCoordinator.RegisterPane(Sender);
   TNTizginUpdateMonitor.CheckAsync('terminal_created');
   if ServicePages.Visible and (ServicePages.ActiveTab = AboutTab) then
-    AboutRefreshTimer.Enabled := True;
+    FAboutView.AboutRefreshTimer.Enabled := True;
 end;
 
 procedure TNTizginMainForm.HandleDockFocusModeChanged(Sender: TObject);
 var
-  Pane: TNTizginTerminalPane;
+  Host: TnbDockingPaneHost;
 begin
-  if FTerminalPanes = nil then Exit;
-  for Pane in FTerminalPanes do
-    Pane.UpdateFocusModeVisual(DockHost.FocusMode);
+  if not (Sender is TnbDockingPaneHost) then Exit;
+  Host := TnbDockingPaneHost(Sender);
+  for var I := 0 to Host.TabCount - 1 do
+    Host.TabTree(I).EnumerateLeaves(
+      procedure(Leaf: TPaneLeaf)
+      begin
+        if Leaf.Content is TNTizginTerminalPane then
+          TNTizginTerminalPane(Leaf.Content).UpdateFocusModeVisual(Host.FocusMode);
+      end);
 end;
 
 procedure TNTizginMainForm.HandleTerminalFocusModeRequested(
@@ -615,6 +658,8 @@ end;
 procedure TNTizginMainForm.Initialize(AAuthorization: TNTizginAuthSession;
   ADatabase: TNTizginLocalDatabase);
 begin
+  ConfigureNTizginWindowChrome(RootLayout, TitleBarLayout, TabsHostLayout,
+    WindowTitleBar);
   FAuth := AAuthorization;
   FDatabase := ADatabase;
   FUserNavigation := TNTizginUserNavigationRepository.Create(FDatabase);
@@ -624,14 +669,14 @@ begin
   FShortcutRegistry.Load;
   FSearchRefreshTimer := TTimer.Create(Self);
   FSearchRefreshTimer.Enabled := False;
-  FSearchRefreshTimer.Interval := 1;
+  FSearchRefreshTimer.Interval := 100;
   FSearchRefreshTimer.OnTimer := SearchRefreshTimerTimer;
   FTerminalPanes := TList<TNTizginTerminalPane>.Create;
-  FTerminalWindows := TList<TNTizginTerminalWindow>.Create;
   FNetworkAvailability := TNTizginNetworkAvailabilityService.Create(Self);
   FNetworkAvailability.OnNetworkChanged := HandleNetworkChanged;
   FUserSettings := TNTizginUserSettings.Create;
   FUserSettings.Load;
+  SetUILanguage(FUserSettings.UILanguage);
   FThemeManager := TNTizginAppThemeManager.Create(AppStyleBook, FUserSettings);
   FThemeManager.OnApplied := HandleAppThemeApplied;
   FThemeManager.Restore;
@@ -643,6 +688,7 @@ begin
     HandleTerminalPaneCreated, HandleTerminalFocusModeRequested,
     FSFTPTransferManager, HandleSFTPPathHistoryNeeded,
     HandleSFTPPathHistoryChanged);
+  InitializeWorkspaceTools;
   FWorkspaceContentFactory.OnResolveServer := ResolveWorkspaceServer;
   FTerminalThemeCoordinator := TNTizginTerminalThemeCoordinator.Create(Self,
     DockHost, FDatabase, FTerminalPanes
@@ -650,14 +696,15 @@ begin
   FWorkspaceSerializer := TNTizginWorkspaceSerializer.Create(DockHost,
     FWorkspaceContentFactory, NTizginDataFile('ntizgin.workspace.json'));
   FWorkspaceSerializer.OnCreateWindowHost := CreateWorkspaceWindowHost;
-  InitializeServersPane;
+  FServersView.InitializeServersPane(FDatabase, FUserNavigation);
   RefreshSearchHistories;
-  InitializeKeysPane;
+  FKeysView.InitializeKeysPane(FDatabase);
   InitializeScriptsPane;
   InitializeSFTPPane;
   ApplyServersThemeFromFile(FThemeManager.SelectedUniThemeFile);
-    InitializeAppearancePane;
-  ApplyNavigationState;
+  FSettingsView.InitializeAppearancePane(FUserSettings, FThemeManager, FShortcutRegistry);
+  ApplyLanguage;
+  ApplyAppearance;
   if FWorkspaceSerializer.Restore and (DockHost.TabCount > 0) then
     ShowDocumentWorkspace
   else
@@ -672,15 +719,114 @@ end;
 
 procedure TNTizginMainForm.InitializeScriptsPane;
 begin
+  AttachTools(NavScriptsButton);
   FScriptsFrame := TNTizginScriptsPane.Create(Self);
   FScriptsFrame.Parent := ScriptsPane;
   FScriptsFrame.Align := TAlignLayout.Client;
-  FScriptsFrame.Initialize(FDatabase, FRepository);
+  FScriptsFrame.Initialize(FDatabase, FServersView.Repository);
   FScriptsFrame.OnResolveServer := ResolveScriptServer;
-  RefreshScriptServers;
+  RefreshServerConsumers;
   FScriptsFrame.ApplyColors(FAppThemeColors.Background, FAppThemeColors.Surface,
     FAppThemeColors.Text, FAppThemeColors.Accent);
 end;
+
+procedure TNTizginMainForm.InitializeWorkspaceTools;
+  function NavigationButton(Action: TAction; const Tip, Icon: string;
+    Click: TNotifyEvent; Offset: Integer): TnbVectorButton;
+  begin
+    Action.ActionList := NavigationActions;
+    Action.Category := 'Navigation';
+    Action.Hint := Tip;
+    Action.OnExecute := Click;
+    Result := TnbVectorButton.Create(Self);
+    Result.Parent := NavItemsLayout;
+    Result.Index := NavScriptsButton.Index + Offset;
+    Result.Action := Action;
+    Result.Align := TAlignLayout.Top;
+    Result.Margins.Rect := TRectF.Create(8,4,8,0);
+    Result.Size.PlatformDefault := False;
+    Result.Height := NavServersButton.Height;
+    Result.ShowHint := True;
+    Result.IconSize := NavServersButton.IconSize;
+    Result.IconMargin := NavServersButton.IconMargin;
+    Result.IconName := Icon;
+  end;
+begin
+  FWorkspaceContentFactory.OnCreateBrowser := CreateBrowserPane;
+  FWindowGroupMenu := TPopupMenu.Create(Self);
+  FAddBrowserToGroup := TMenuItem.Create(TerminalTabContextMenu);
+  FAddBrowserToGroup.Text := 'Добавить браузер в группу';
+  FAddBrowserToGroup.OnClick := AddBrowserToGroup;
+  TerminalTabContextMenu.AddObject(FAddBrowserToGroup);
+  var WindowItem := TMenuItem.Create(FWindowGroupMenu);
+  WindowItem.Text := FAddBrowserToGroup.Text;
+  WindowItem.OnClick := AddBrowserToGroup;
+  FWindowGroupMenu.AddObject(WindowItem);
+  FBrowserAction := TAction.Create(Self);
+  NavigationButton(FBrowserAction, 'Новая вкладка браузера',
+    'browser',
+    OpenBrowser, 1);
+end;
+
+function TNTizginMainForm.CreateBrowserPane: TnbDockingPaneContent;
+begin
+  var Browser := TNTizginBrowserPane.Create(Self);
+  Result := Browser;
+  if (FAuth<>nil) and (FAuth.Sub<>'') and (FDatabase<>nil) then
+    try
+      Browser.History.Connect(FDatabase.Connection,FAuth.Sub);
+      Browser.HistoryButton.Enabled := True;
+    except
+      on E: Exception do Browser.HistoryButton.Hint := UiText('История недоступна');
+    end;
+  ApplyNTizginDockPaneChrome(Result, FAppThemeColors.Background,
+    FAppThemeColors.Surface, FAppThemeColors.Text);
+  if FGlass<>nil then FGlass.Document(Result);
+end;
+
+procedure TNTizginMainForm.OpenBrowser(Sender: TObject);
+begin
+  var Pane := TNTizginBrowserPane(CreateBrowserPane);
+  try
+    DockHost.AddTabWithContent(Pane.Caption, Pane);
+  except
+    Pane.Free;
+    raise;
+  end;
+  ShowDocumentWorkspace;
+  Pane.FocusAddress;
+end;
+
+procedure TNTizginMainForm.AddBrowserToGroup(Sender: TObject);
+  function TryHost(Host: TnbDockingPaneHost): Boolean;
+  begin
+    Result := False;
+    for var I := 0 to Host.TabCount - 1 do
+      if (Host.TabTree(I) = TMenuItem(Sender).TagObject) and (TabTerminalCount(I, Host) > 0) then
+      begin
+        if Host = DockHost then ShowDocumentWorkspace;
+        Host.ActivateTab(I);
+        Host.ExitFocusMode;
+        var Pane := TNTizginBrowserPane(CreateBrowserPane);
+        var Leaf := Host.SplitRoot(sdRight, Pane);
+        if Leaf = nil then
+        begin
+          Pane.Free;
+          Exit;
+        end;
+        Host.SetLeafLogicalSize(Leaf, Host.Width / 2);
+        Host.ActivateContent(Pane);
+        Pane.FocusAddress;
+        Exit(True);
+      end;
+  end;
+begin
+  if TryHost(DockHost) then Exit;
+  if FTerminalWindows <> nil then
+    for var Window in FTerminalWindows do
+      if not (csDestroying in Window.ComponentState) and TryHost(Window.DockHost) then Exit;
+end;
+
 
 procedure TNTizginMainForm.InitializeSFTPPane;
 begin
@@ -691,7 +837,7 @@ begin
   FSFTPControl.OnServerOpened := HandleSFTPServerOpened;
   FSFTPControl.OnPathHistoryNeeded := HandleSFTPPathHistoryNeeded;
   FSFTPControl.OnPathHistoryChanged := HandleSFTPPathHistoryChanged;
-  FSFTPControl.SetServers(FServers);
+  FSFTPControl.SetServers(FServersView.Servers);
   FSFTPControl.ApplyColors(FAppThemeColors.Background, FAppThemeColors.Surface,
     FAppThemeColors.Text, FAppThemeColors.Accent);
   FSFTPControl.LoadListThemeFromFile(FThemeManager.SelectedUniThemeFile);
@@ -727,6 +873,8 @@ begin
   if FShutdownTracking and (Operation = opRemove) and (AComponent <> nil) then
     FShutdownComponent := AComponent.Name + ':' + AComponent.ClassName;
   inherited;
+  if (Operation = opRemove) and (AComponent = FTerminalLookupTargetHost) then
+    FTerminalLookupTargetHost := nil;
   if (Operation = opRemove) and (FTerminalPanes <> nil) and
     (AComponent is TNTizginTerminalPane) then
   begin
@@ -759,7 +907,7 @@ begin
   Obj := Focused.GetObject;
   while Obj <> nil do
   begin
-    if SameText(Obj.ClassName, 'TnbTerminalControl') then
+    if Obj is TnbTerminalControl then
       Exit(True);
     Obj := Obj.Parent;
   end;
@@ -970,8 +1118,7 @@ begin
           Result := ExecuteEnabledAction(FScriptsFrame.ActCancel);
       mscSearchFocus:
         begin
-          FScriptsFrame.SearchEdit.SetFocus;
-          FScriptsFrame.SearchEdit.SelectAll;
+          FScriptsFrame.FocusSearch;
           Result := True;
         end;
       mscItemCreate:
@@ -996,23 +1143,23 @@ begin
   begin
     case ACommand of
       mscDocumentSave:
-        if FocusedWithin(EditorPanel) then Result := ExecuteEnabledAction(ActSave);
+        if FocusedWithin(FServersView.EditorPanel) then Result := ExecuteEnabledAction(FServersView.ActSave);
       mscEditCancel:
-        if FocusedWithin(EditorPanel) then Result := ExecuteEnabledAction(ActCancel);
+        if FocusedWithin(FServersView.EditorPanel) then Result := ExecuteEnabledAction(FServersView.ActCancel);
       mscSearchFocus:
         begin
-          SearchEdit.SetFocus;
-          SearchEdit.SelectAll;
+          FServersView.SearchEdit.SetFocus;
+          FServersView.SearchEdit.SelectAll;
           Result := True;
         end;
       mscItemCreate:
-        if FocusedWithin(ServerList) then Result := ExecuteEnabledAction(ActServerAdd);
+        if FocusedWithin(FServersView.ServerList) then Result := ExecuteEnabledAction(FServersView.ActServerAdd);
       mscItemEdit:
-        if FocusedWithin(ServerList) then Result := ExecuteEnabledAction(ActServerEdit);
+        if FocusedWithin(FServersView.ServerList) then Result := ExecuteEnabledAction(FServersView.ActServerEdit);
       mscItemDelete:
-        if FocusedWithin(ServerList) then Result := ExecuteEnabledAction(ActServerDelete);
+        if FocusedWithin(FServersView.ServerList) then Result := ExecuteEnabledAction(FServersView.ActServerDelete);
       mscServerOpen:
-        if FocusedWithin(ServerList) and (FSelectedServerId <> 0) then
+        if FocusedWithin(FServersView.ServerList) and (FServersView.SelectedServerId <> 0) then
         begin RequestOpenSelectedServer; Result := True; end;
     end;
     Exit;
@@ -1030,15 +1177,15 @@ begin
   begin
     case ACommand of
       mscDocumentSave:
-        if FocusedWithin(KeyEditorPanel) then Result := ExecuteEnabledAction(ActKeySave);
+        if FocusedWithin(FKeysView.KeyEditorPanel) then Result := ExecuteEnabledAction(FKeysView.ActKeySave);
       mscEditCancel:
-        if FocusedWithin(KeyEditorPanel) then Result := ExecuteEnabledAction(ActKeyCancel);
+        if FocusedWithin(FKeysView.KeyEditorPanel) then Result := ExecuteEnabledAction(FKeysView.ActKeyCancel);
       mscItemCreate:
-        if FocusedWithin(KeyList) then Result := ExecuteEnabledAction(ActKeyAdd);
+        if FocusedWithin(FKeysView.KeyList) then Result := ExecuteEnabledAction(FKeysView.ActKeyAdd);
       mscItemEdit:
-        if FocusedWithin(KeyList) then Result := ExecuteEnabledAction(ActKeyEdit);
+        if FocusedWithin(FKeysView.KeyList) then Result := ExecuteEnabledAction(FKeysView.ActKeyEdit);
       mscItemDelete:
-        if FocusedWithin(KeyList) then Result := ExecuteEnabledAction(ActKeyDelete);
+        if FocusedWithin(FKeysView.KeyList) then Result := ExecuteEnabledAction(FKeysView.ActKeyDelete);
     end;
   end;
 end;
@@ -1087,9 +1234,15 @@ var
   Command: TNTizginShortcutCommand;
   TerminalSafe: Boolean;
 begin
-  if (FShortcutSettingsPane <> nil) and
-     FShortcutSettingsPane.CaptureActive and
-     FShortcutSettingsPane.HandleCapturedKey(Key, KeyChar, Shift) then
+  if (Key = vkEscape) and (FServerDragList <> nil) then
+  begin
+    CancelServerDrag;
+    Key := 0;
+    Exit;
+  end;
+  if (FSettingsView.ShortcutSettingsPane <> nil) and
+     FSettingsView.ShortcutSettingsPane.CaptureActive and
+     FSettingsView.ShortcutSettingsPane.HandleCapturedKey(Key, KeyChar, Shift) then
   begin
     Key := 0;
     KeyChar := #0;
@@ -1113,11 +1266,11 @@ begin
 
   if ServicePages.Visible and (ServicePages.ActiveTab = ScriptsTab) and
      (FScriptsFrame <> nil) and FocusedWithin(FScriptsFrame.EditorPanel) and
-     FScriptsFrame.TryHandleFindShortcut(Key, KeyChar, Shift) then
+     FScriptsFrame.TryHandleScriptEditorKey(Key, KeyChar, Shift) then
     Exit;
 
   if (not ServicePages.Visible) and (DockHost.ActiveLeafContent is TNTizginTerminalPane) and
-     TNTizginTerminalPane(DockHost.ActiveLeafContent).TryHandleFindShortcut(Key,
+     TNTizginTerminalPane(DockHost.ActiveLeafContent).TryHandleScriptEditorKey(Key,
        KeyChar, Shift, FocusedObject) then
     Exit;
 
@@ -1168,56 +1321,72 @@ begin
   UpdateAboutPane;
 end;
 
-procedure TNTizginMainForm.CheckUpdatesExecute(Sender: TObject);
-begin
-  TNTizginUpdateMonitor.CheckAsync('about_manual');
-  AboutRefreshTimer.Enabled := True;
-  UpdateAboutPane;
-end;
-
-procedure TNTizginMainForm.InstallUpdateExecute(Sender: TObject);
-begin
-  if TDialogServiceSync.MessageDialog(
-    'Скачать обновление, закрыть nTizgin и установить новую версию?',
-    TMsgDlgType.mtConfirmation, [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo],
-    TMsgDlgBtn.mbNo, 0) <> mrYes then
-    Exit;
-  TNTizginUpdateMonitor.InstallAsync;
-  UpdateAboutPane;
-  AboutRefreshTimer.Enabled := True;
-end;
 
 procedure TNTizginMainForm.AboutRefreshTimerTimer(Sender: TObject);
 begin
+  if FStoppingDeferredActions or (csDestroying in ComponentState) then Exit;
+{$IF Defined(MACOS) and Defined(CPUARM64) and not Defined(IOS)}
+  TNTizginUpdateMonitor.TraceUpdateTimer;
+  if TNTizginUpdateMonitor.Snapshot.Status = nusInstalling then
+    TNTizginUpdateMonitor.ProcessPendingRestart;
+  // The queued close can also fail between timer ticks.
+  if TNTizginUpdateMonitor.Snapshot.Status = nusFailed then
+    FWorkspaceShutdownSaved := False;
+{$ENDIF}
   UpdateAboutPane;
 end;
 
 procedure TNTizginMainForm.DockHostActiveTabChanged(Sender: TObject;
   AOldIndex, ANewIndex: Integer);
+begin
+  if FStoppingDeferredActions or (csDestroying in ComponentState) then Exit;
+  if not (DockHost.TabActiveContent(ANewIndex) is TNTizginTerminalPane) then Exit;
+  if FDeferredTerminalFocus = nil then
+    FDeferredTerminalFocus := TNTizginDeferredAction.Create(Self,
+      DeliverTerminalTabFocus);
+  FDeferredTerminalFocus.Post;
+end;
+
+procedure TNTizginMainForm.DeliverTerminalTabFocus;
 var
   Pane: TNTizginTerminalPane;
 begin
-  if not (DockHost.TabActiveContent(ANewIndex) is TNTizginTerminalPane) then Exit;
-  Pane := TNTizginTerminalPane(DockHost.TabActiveContent(ANewIndex));
-  TThread.ForceQueue(nil,
-    procedure
-    begin
-      if (not (csDestroying in Pane.ComponentState)) and
-        (DockHost.ActiveLeafContent = Pane) and (not ServicePages.Visible) then
-        Pane.FocusTerminal;
-    end);
+  if FStoppingDeferredActions or ServicePages.Visible then Exit;
+  if not (DockHost.ActiveLeafContent is TNTizginTerminalPane) then Exit;
+  Pane := TNTizginTerminalPane(DockHost.ActiveLeafContent);
+  if not (csDestroying in Pane.ComponentState) then Pane.FocusTerminal;
 end;
 
 procedure TNTizginMainForm.DockHostTabContext(Sender: TObject; AIndex: Integer;
   const AScreenPoint: TPointF);
 begin
+  if Sender <> DockHost then
+  begin
+    var Host := Sender as TnbDockingPaneHost;
+    if (FWindowGroupMenu <> nil) and (TabTerminalCount(AIndex, Host) > 0) then
+    begin
+      for var I := 0 to FWindowGroupMenu.ItemsCount - 1 do
+        FWindowGroupMenu.Items[I].TagObject := Host.TabTree(AIndex);
+      ShowNTizginContextMenu(FWindowGroupMenu, Host, AScreenPoint);
+    end;
+    Exit;
+  end;
   ActTerminalTabDuplicate.Update;
   ActTerminalTabDuplicateNewWindow.Update;
   ActTerminalTabNewWindow.Update;
-  if ActTerminalTabDuplicate.Enabled or
+  if FAddBrowserToGroup <> nil then
+  begin
+    FAddBrowserToGroup.TagObject := DockHost.TabTree(AIndex);
+    FAddBrowserToGroup.Visible := TabTerminalCount(AIndex) > 0;
+  end;
+  if
+    ((FAddBrowserToGroup <> nil) and FAddBrowserToGroup.Visible) or
+    ActTerminalTabDuplicate.Enabled or
     ActTerminalTabDuplicateNewWindow.Enabled or
     ActTerminalTabNewWindow.Enabled then
-    TerminalTabContextMenu.Popup(AScreenPoint.X, AScreenPoint.Y);
+  begin
+    ShowNTizginContextMenu(TerminalTabContextMenu, DockHost, AScreenPoint);
+  end;
 end;
 
 procedure TNTizginMainForm.DockHostAddRequested(Sender: TObject);
@@ -1229,13 +1398,18 @@ var
 begin
   if not (Sender is TnbDockingPaneHost) then Exit;
   TargetHost := TnbDockingPaneHost(Sender);
+  if FStoppingDeferredActions then Exit;
+  TerminalServerLookup.CloseDropDown;
+  if FTerminalLookupTargetHost <> nil then
+    FTerminalLookupTargetHost.RemoveFreeNotification(Self);
   FTerminalLookupTargetHost := TargetHost;
+  TargetHost.FreeNotification(Self);
 
   TerminalServerLookup.Columns.Clear;
   with TerminalServerLookup.Columns.Add do
   begin
     FieldName := 'title';
-    Caption := 'Сервер';
+    Caption := UiText('Сервер');
     Width := 240;
   end;
   with TerminalServerLookup.Columns.Add do
@@ -1274,9 +1448,9 @@ begin
     Item.SetField('choice_kind', 0);
     Item.SetField('choice_index', -1);
 
-    for I := 0 to High(FServers) do
+    for I := 0 to High(FServersView.Servers) do
     begin
-      Server := FServers[I];
+      Server := FServersView.Servers[I];
       Item := TerminalServerLookup.Items.Add;
       Item.Title := Server.DisplayName;
       Item.Text := Server.Host;
@@ -1300,14 +1474,8 @@ begin
     TerminalServerLookup.ListView.LoadThemeFromFile(
       FThemeManager.SelectedUniThemeFile);
   TerminalServerLookup.ThemeName := TerminalServerLookup.ListView.ThemeName;
-  TerminalServerLookup.Parent := TargetHost.TabBarControl;
-  TerminalServerLookup.SetBounds(TargetHost.AddButtonControl.Position.X,
-    TargetHost.AddButtonControl.Position.Y,
-    TargetHost.AddButtonControl.Width, TargetHost.AddButtonControl.Height);
-  TerminalServerLookup.Visible := True;
-  TerminalServerLookup.BringToFront;
   TerminalServerLookup.ClearSelection;
-  TerminalServerLookup.OpenDropDown;
+  TerminalServerLookup.OpenDropDown(TargetHost.AddButtonControl);
 end;
 
 procedure TNTizginMainForm.TerminalServerLookupItemSelected(Sender: TObject;
@@ -1330,9 +1498,9 @@ begin
     0:
       Pane := FWorkspaceContentFactory.CreateLocalTerminal;
     1:
-      if (ChoiceIndex >= 0) and (ChoiceIndex <= High(FServers)) then
+      if (ChoiceIndex >= 0) and (ChoiceIndex <= High(FServersView.Servers)) then
       begin
-        Server := FServers[ChoiceIndex];
+        Server := FServersView.Servers[ChoiceIndex];
         if SourcePane <> nil then
         begin
           Server.ThemeFile := SourcePane.Server.ThemeFile;
@@ -1394,152 +1562,19 @@ end;
 
 procedure TNTizginMainForm.DockHostTabDragMove(Sender: TObject;
   AIndex: Integer; const AScreenPoint: TPointF);
-var
-  SourceHost, TargetHost: TnbDockingPaneHost;
-  TerminalWindow: TNTizginTerminalWindow;
-  LocalPoint: TPointF;
-
-  function ContainsPoint(AControl: TControl): Boolean;
-  begin
-    Result := False;
-    if (AControl = nil) or not AControl.Visible then Exit;
-    LocalPoint := AControl.ScreenToLocal(AScreenPoint);
-    Result := (LocalPoint.X >= 0) and (LocalPoint.Y >= 0) and
-      (LocalPoint.X <= AControl.Width) and
-      (LocalPoint.Y <= AControl.Height);
-  end;
-
 begin
-  if not (Sender is TnbDockingPaneHost) then Exit;
-  SourceHost := TnbDockingPaneHost(Sender);
-  TargetHost := nil;
-
-  if DockHost <> SourceHost then
-    DockHost.CancelExternalTabDrag;
-  if FTerminalWindows <> nil then
-    for TerminalWindow in FTerminalWindows do
-      if TerminalWindow.DockHost <> SourceHost then
-        TerminalWindow.DockHost.CancelExternalTabDrag;
-
-  if (DockHost <> SourceHost) and
-    (ContainsPoint(DockHost) or ContainsPoint(TabsHostLayout)) then
-    TargetHost := DockHost
-  else if FTerminalWindows <> nil then
-    for TerminalWindow in FTerminalWindows do
-      if (TerminalWindow.DockHost <> SourceHost) and
-        (ContainsPoint(TerminalWindow.DockHost) or
-         ContainsPoint(TerminalWindow.TabsHostLayout)) then
-      begin
-        TargetHost := TerminalWindow.DockHost;
-        Break;
-      end;
-
-  if TargetHost <> nil then
-    TargetHost.UpdateExternalTabDrag(AScreenPoint);
+  if Sender is TnbDockingPaneHost then
+    PreviewTabMove(TnbDockingPaneHost(Sender), DockHost, TabsHostLayout,
+      FTerminalWindows, AScreenPoint);
 end;
 
 procedure TNTizginMainForm.DockHostTabDragEnd(Sender: TObject;
   AIndex: Integer; const AScreenPoint: TPointF; var AHandled: Boolean);
-var
-  SourceHost, TargetHost: TnbDockingPaneHost;
-  TerminalWindow, SourceWindow: TNTizginTerminalWindow;
-  LocalPoint: TPointF;
-  Node: TPaneNode;
-  ActiveLeaf: TPaneLeaf;
-  Caption: string;
-  DropOnTabBar, Docked: Boolean;
-
-  function ContainsPoint(AHost: TnbDockingPaneHost): Boolean;
-  begin
-    Result := False;
-    if (AHost = nil) or not AHost.Visible then Exit;
-    LocalPoint := AHost.ScreenToLocal(AScreenPoint);
-    Result := (LocalPoint.X >= 0) and (LocalPoint.Y >= 0) and
-      (LocalPoint.X <= AHost.Width) and (LocalPoint.Y <= AHost.Height);
-  end;
-
-  function ContainsControlPoint(AControl: TControl): Boolean;
-  begin
-    Result := False;
-    if (AControl = nil) or not AControl.Visible then Exit;
-    LocalPoint := AControl.ScreenToLocal(AScreenPoint);
-    Result := (LocalPoint.X >= 0) and (LocalPoint.Y >= 0) and
-      (LocalPoint.X <= AControl.Width) and (LocalPoint.Y <= AControl.Height);
-  end;
-
 begin
   AHandled := False;
-  if not (Sender is TnbDockingPaneHost) then Exit;
-  SourceHost := TnbDockingPaneHost(Sender);
-  TargetHost := nil;
-
-  if (DockHost <> SourceHost) and
-    (ContainsPoint(DockHost) or ContainsControlPoint(TabsHostLayout)) then
-    TargetHost := DockHost
-  else if FTerminalWindows <> nil then
-    for TerminalWindow in FTerminalWindows do
-      if (TerminalWindow.DockHost <> SourceHost) and
-        (ContainsPoint(TerminalWindow.DockHost) or
-         ContainsControlPoint(TerminalWindow.TabsHostLayout)) then
-      begin
-        TargetHost := TerminalWindow.DockHost;
-        Break;
-      end;
-  if DockHost <> SourceHost then
-    DockHost.CancelExternalTabDrag;
-  if FTerminalWindows <> nil then
-    for TerminalWindow in FTerminalWindows do
-      if TerminalWindow.DockHost <> SourceHost then
-        TerminalWindow.DockHost.CancelExternalTabDrag;
-  if TargetHost = nil then Exit;
-
-  DropOnTabBar := TargetHost.IsScreenPointOverTabBar(AScreenPoint);
-
-  Node := SourceHost.TakeTabTree(AIndex, Caption, ActiveLeaf);
-  if Node = nil then Exit;
-  AHandled := True;
-  Docked := False;
-  try
-    if DropOnTabBar then
-    begin
-      TargetHost.AddTabWithTree(Caption, Node, ActiveLeaf);
-      Docked := True;
-    end
-    else
-      Docked := TargetHost.DockTreeAtScreenPoint(AScreenPoint, Node,
-        ActiveLeaf);
-    if not Docked then
-    begin
-      SourceHost.AddTabWithTree(Caption, Node, ActiveLeaf);
-      Exit;
-    end;
-  except
-    if not Docked then
-      SourceHost.AddTabWithTree(Caption, Node, ActiveLeaf);
-    raise;
-  end;
-  if TargetHost = DockHost then
-    ShowDocumentWorkspace;
-  if TargetHost.ActiveLeafContent is TNTizginTerminalPane then
-    TNTizginTerminalPane(TargetHost.ActiveLeafContent).FocusTerminal;
-
-  SourceWindow := nil;
-  if FTerminalWindows <> nil then
-    for TerminalWindow in FTerminalWindows do
-      if TerminalWindow.DockHost = SourceHost then
-      begin
-        SourceWindow := TerminalWindow;
-        Break;
-      end;
-  if (SourceWindow <> nil) and (SourceHost.TabCount = 0) then
-    TThread.ForceQueue(nil,
-      procedure
-      begin
-        if not (csDestroying in SourceWindow.ComponentState) then
-          SourceWindow.Close;
-      end)
-  else if (SourceHost = DockHost) and (SourceHost.TabCount = 0) then
-    ShowDefaultServicePane;
+  if Sender is TnbDockingPaneHost then
+    AHandled := FinishTabMove(TnbDockingPaneHost(Sender), DockHost, TabsHostLayout,
+      FTerminalWindows, AIndex, AScreenPoint, ShowDocumentWorkspace, ShowDefaultServicePane);
 end;
 
 function TNTizginMainForm.CreateTerminalWindow: TNTizginTerminalWindow;
@@ -1548,6 +1583,8 @@ begin
   try
     Result.Initialize(DockHost, AppStyleBook, DockHostTabDragMove,
       DockHostTabDragEnd, DockHostAddRequested, TerminalWindowKeyDown);
+    Result.DockHost.OnFocusModeChanged := HandleDockFocusModeChanged;
+    Result.DockHost.OnTabContext := DockHostTabContext;
     Result.FreeNotification(Self);
     FTerminalWindows.Add(Result);
     Result.ApplyColors(FAppThemeColors.Background, FAppThemeColors.Surface,
@@ -1604,26 +1641,27 @@ end;
 procedure TNTizginMainForm.TerminalTabNewWindowExecute(Sender: TObject);
 var
   TerminalWindow: TNTizginTerminalWindow;
-  Node: TPaneNode;
-  ActiveLeaf: TPaneLeaf;
-  Caption: string;
-  AddedToWindow: Boolean;
+  Index: Integer;
 begin
-  if DockHost.ActiveTabIndex < 0 then Exit;
-  Node := DockHost.TakeTabTree(DockHost.ActiveTabIndex, Caption, ActiveLeaf);
-  if Node = nil then Exit;
-
-  TerminalWindow := nil;
-  AddedToWindow := False;
+  Index := DockHost.ActiveTabIndex;
+  if Index < 0 then Exit;
+  TerminalWindow := CreateTerminalWindow;
   try
-    TerminalWindow := CreateTerminalWindow;
-    TerminalWindow.DockHost.AddTabWithTree(Caption, Node, ActiveLeaf);
-    AddedToWindow := True;
+    if not DockHost.MoveTabTo(Index, TerminalWindow.DockHost, PointF(0, 0), True) then
+    begin
+      FreeAndNil(TerminalWindow);
+      Exit;
+    end;
     TerminalWindow.Show;
   except
-    if not AddedToWindow then
-      DockHost.AddTabWithTree(Caption, Node, ActiveLeaf);
-    TerminalWindow.Free;
+    if TerminalWindow <> nil then
+    begin
+      try
+        TerminalWindow.ReturnTabs;
+      finally
+        if TerminalWindow.DockHost.TabCount = 0 then TerminalWindow.Free;
+      end;
+    end;
     raise;
   end;
   if DockHost.TabCount = 0 then
@@ -1740,18 +1778,20 @@ end;
 
 procedure TNTizginMainForm.ShowDocumentWorkspace;
 begin
-  ServicePages.Visible := False;
-  ServicePaneHost.Visible := False;
-  ServicePaneHost.SendToBack;
-  DocumentWorkspace.Visible := True;
-  DockHost.SetWorkspaceContentVisible(True);
-  DocumentWorkspace.BringToFront;
+  TraceUI(duDocuments);
+  ShowDocumentsLayer(DockHost, DocumentWorkspace, ServicePaneHost, ServicePages);
+  if FGlass <> nil then NavItemsLayout.Repaint;
 end;
 
 procedure TNTizginMainForm.ShowServicePane(const ATab: TTabItem);
 begin
   if ATab = nil then Exit;
 
+  if ATab = ServersTab then TraceUI(duServers)
+  else if ATab = ScriptsTab then TraceUI(duScripts)
+  else if ATab = SftpTab then TraceUI(duFiles)
+  else if ATab = SettingsTab then TraceUI(duSettings)
+  else TraceUI(duOtherPane);
   ServicePages.ActiveTab := ATab;
 
   if FTerminalThemeCoordinator <> nil then
@@ -1764,13 +1804,11 @@ begin
   ActOpenSettings.Checked := ATab = SettingsTab;
   ActOpenAbout.Checked := ATab = AboutTab;
 
-  DocumentWorkspace.Visible := True;
-  DockHost.SetWorkspaceContentVisible(False);
-  DocumentWorkspace.BringToFront;
-  ServicePaneHost.Visible := True;
-  ServicePages.Visible := True;
-  ServicePaneHost.BringToFront;
+  ShowServicesLayer(DockHost, DocumentWorkspace, ServicePaneHost, ServicePages);
+  if FGlass <> nil then NavItemsLayout.Repaint;
+  TraceUI(duTabFocusBegin);
   ATab.SetFocus;
+  TraceUI(duTabFocusEnd);
 end;
 
 procedure TNTizginMainForm.ShowDefaultServicePane;
@@ -1779,67 +1817,78 @@ begin
 end;
 
 procedure TNTizginMainForm.UpdateAboutPane;
-var
-  State: TNTizginUpdateSnapshot;
 begin
-  State := TNTizginUpdateMonitor.Snapshot;
-  AboutCurrentVersionValueLabel.Text := NTIZGIN_APP_VERSION;
-  if State.RemoteVersion <> '' then
-    AboutRemoteVersionValueLabel.Text := State.RemoteVersion
-  else
-    AboutRemoteVersionValueLabel.Text := '-';
-  AboutReleaseSummaryLabel.Text := State.Summary;
-  AboutReleaseSummaryLabel.Visible := State.Summary <> '';
-
-  case State.Status of
-    nusIdle:
-      AboutUpdateStatusLabel.Text := 'Проверка ещё не выполнялась.';
-    nusChecking:
-      AboutUpdateStatusLabel.Text := 'Проверяем обновления...';
-    nusUpToDate:
-      AboutUpdateStatusLabel.Text := 'Установлена актуальная версия.';
-    nusUpdateAvailable:
-      if State.ArtifactPresent then
-        AboutUpdateStatusLabel.Text := 'Доступно обновление.'
-      else
-        AboutUpdateStatusLabel.Text :=
-          'Доступна новая версия, пакет ещё не опубликован.';
-    nusDownloading:
-      AboutUpdateStatusLabel.Text := 'Скачиваем и проверяем обновление...';
-    nusInstalling:
-      AboutUpdateStatusLabel.Text :=
-        'Обновление подготовлено. nTizgin будет перезапущен.';
-    nusFailed:
-      if State.ErrorText <> '' then
-        AboutUpdateStatusLabel.Text := 'Ошибка обновления: ' + State.ErrorText
-      else
-        AboutUpdateStatusLabel.Text :=
-          'Не удалось проверить обновления. Работа приложения не затронута.';
-    nusDisabled:
-      AboutUpdateStatusLabel.Text := 'Проверка обновлений отключена.';
-  end;
-  AboutInstallButton.Visible := (State.Status = nusUpdateAvailable) and
-    State.ArtifactPresent;
-  ActInstallUpdate.Enabled := AboutInstallButton.Visible;
-  AboutRefreshTimer.Enabled := State.Status in
-    [nusChecking, nusDownloading, nusInstalling];
+  if FStoppingDeferredActions or (csDestroying in ComponentState) then Exit;
+  FAboutView.RenderUpdate;
 end;
-procedure TNTizginMainForm.OpenTerminalForServer(AServerId: Integer);
-var
-  Pane: TNTizginTerminalPane;
-  TabAdded: Boolean;
+procedure TNTizginMainForm.OpenTerminalForServer(AServerId: Integer; AIndex: Integer;
+  ABackground: Boolean);
 begin
-  Pane := FWorkspaceContentFactory.CreateTerminal(AServerId);
+  var Pane := FWorkspaceContentFactory.CreateTerminal(AServerId);
   if Pane = nil then
     raise Exception.CreateFmt('Сервер #%d не найден.', [AServerId]);
+  ConnectServerPane(Pane, AServerId, AIndex, ABackground);
+end;
+
+procedure TNTizginMainForm.OpenListedServer(AServerId, AIndex: Integer; ABackground: Boolean);
+begin
+  if (AServerId <= 0) or FStoppingDeferredActions then Exit;
+  OpenTerminalForServer(AServerId, AIndex, ABackground);
+end;
+
+function TNTizginMainForm.TabTerminalCount(AIndex: Integer; Host: TnbDockingPaneHost): Integer;
+var
+  Count: Integer;
+begin
+  Count := 0;
+  if Host = nil then Host := DockHost;
+  var Tree := Host.TabTree(AIndex);
+  if Tree <> nil then
+    Tree.EnumerateLeaves(
+      procedure(Leaf: TPaneLeaf)
+      begin
+        if Leaf.Content is TNTizginTerminalPane then Inc(Count);
+      end);
+  Result := Count;
+end;
+
+procedure TNTizginMainForm.AttachServerPane(Pane: TNTizginTerminalPane; AIndex: Integer; ABackground: Boolean);
+begin
+  if AIndex = -1 then
+    DockHost.AddTabWithContent(Pane.Caption, Pane)
+  else
+  begin
+    if TabTerminalCount(AIndex) = 0 then
+      raise Exception.Create('Вкладка терминала уже закрыта');
+    if ABackground then
+    begin
+      if DockHost.SplitTabInBackground(AIndex, sdRight, Pane) = nil then
+        raise Exception.Create('Не удалось добавить терминал во вкладку');
+    end
+    else
+    begin
+      DockHost.ActivateTab(AIndex);
+      DockHost.SplitRoot(sdRight, Pane);
+    end;
+  end;
+end;
+
+procedure TNTizginMainForm.ConnectServerPane(Pane: TNTizginTerminalPane;
+  AServerId, AIndex: Integer; ABackground: Boolean);
+var
+  TabAdded: Boolean;
+begin
   TabAdded := False;
   try
-    DockHost.AddTabWithContent(Pane.Caption, Pane);
+    AttachServerPane(Pane, AIndex, ABackground);
     TabAdded := True;
-    ShowDocumentWorkspace;
+    if not ABackground then ShowDocumentWorkspace;
     FWorkspaceContentFactory.Connect(Pane);
-    Pane.Activate;
-    Pane.FocusTerminal;
+    if not ABackground then
+    begin
+      Pane.Activate;
+      Pane.FocusTerminal;
+    end;
     FUserNavigation.RecordServerOpened('local', AServerId);
   except
     if not TabAdded then
@@ -1868,70 +1917,6 @@ begin
     raise;
   end;
 end;
-
-function TryNormalizePastedIPSearch(const AValue: string; out ASearch: string;
-  out APort: Integer): Boolean;
-var
-  Value, HostPart, PortPart: string;
-  Parts: TArray<string>;
-  I, N, ColonPos: Integer;
-  Ch: Char;
-begin
-  Result := False;
-  ASearch := '';
-  APort := 0;
-  Value := Trim(AValue);
-  if Value = '' then
-    Exit;
-
-  ColonPos := Pos(':', Value);
-  if ColonPos > 0 then
-  begin
-    HostPart := Copy(Value, 1, ColonPos - 1);
-    PortPart := Copy(Value, ColonPos + 1, MaxInt);
-    if (HostPart = '') or (PortPart = '') or (Pos(':', PortPart) > 0) or
-      not TryStrToInt(PortPart, APort) or (APort < 1) or (APort > 65535) then
-      Exit;
-  end
-  else
-    HostPart := Value;
-
-  if HostPart.StartsWith('.') or HostPart.EndsWith('.') then
-    Exit;
-  for Ch in HostPart do
-    if not CharInSet(Ch, ['0'..'9', '.']) then
-      Exit;
-
-  Parts := HostPart.Split(['.']);
-  if not (Length(Parts) in [3, 4]) then
-    Exit;
-  for I := 0 to High(Parts) do
-  begin
-    if (Parts[I] = '') or not TryStrToInt(Parts[I], N) or
-      (N < 0) or (N > 255) then
-      Exit;
-  end;
-
-  ASearch := HostPart;
-  if APort > 0 then
-    ASearch := ASearch + ':' + APort.ToString;
-  Result := True;
-end;
-
-function ServerHostMatchesExactIP(const AServer: TLocalServer;
-  const AExactIP: string): Boolean;
-var
-  Host: string;
-  Port: Integer;
-begin
-  if AExactIP = '' then
-    Exit(False);
-  if not TryNormalizePastedIPSearch(AExactIP, Host, Port) then
-    Exit(False);
-  Result := SameText(Trim(AServer.Host), Host) and
-    ((Port = 0) or (AServer.Port = Port));
-end;
-
 procedure TNTizginMainForm.UpdatePastedIPSearchMode(AEdit: TComboEdit;
   var AExactIP: string; var APastePending: Boolean);
 var
@@ -1952,53 +1937,62 @@ begin
 
   IsPaste := APastePending;
   APastePending := False;
-  if TTerminalClipboard.ReadText(ClipboardText) then
-  begin
-    ClipboardText := Trim(ClipboardText);
-    if ClipboardText <> '' then
-      IsPaste := IsPaste or SameText(Text, ClipboardText);
-  end;
-
-  if IsPaste and TryNormalizePastedIPSearch(Text, Normalized, Port) then
-    AExactIP := Normalized;
+  // Never ask the system clipboard while typing an ordinary search term.
+  if not TryNormalizePastedIPSearch(Text, Normalized, Port) then Exit;
+  if not IsPaste and TTerminalClipboard.ReadText(ClipboardText) then
+    IsPaste := SameText(Text, Trim(ClipboardText));
+  if IsPaste then AExactIP := Normalized;
 end;
 
-procedure TNTizginMainForm.UpdateSearchSuggestions(AEdit: TComboEdit;
-  const AHistory: TArray<string>);
+procedure TNTizginMainForm.UpdateSearchSuggestions(AEdit: TComboEdit; ExplicitOpen: Boolean);
 var
-  Value, Query, CurrentText: string;
-  CurrentSelStart, CurrentSelLength: Integer;
+  History: TArray<string>;
+  function CanUpdate: Boolean;
+  begin
+    Result := not FStoppingDeferredActions and not (csDestroying in ComponentState)
+      and (ExplicitOpen or Active) and ServicePages.Visible and AEdit.IsVisible
+      and FocusedWithin(AEdit);
+  end;
 begin
-  if FSearchHistoryUpdating then
-    Exit;
-  CurrentText := AEdit.Text;
-  CurrentSelStart := AEdit.SelStart;
-  CurrentSelLength := AEdit.SelLength;
-  Query := LowerCase(Trim(CurrentText));
+  // A pending filter can outlive focus. Never reopen a popup for an inactive edit.
+{$IFDEF LINUX}
+  // GTK popup focus transitions can re-enter the combo while it is rebuilding.
+  if not ExplicitOpen then Exit;
+{$ENDIF}
+  if FSearchHistoryUpdating or not CanUpdate then Exit;
+  if ExplicitOpen and AEdit.DroppedDown then Exit;
+  if AEdit = FServersView.SearchEdit then History := FLocalSearchHistory
+  else Exit;
+
+  var CurrentText := AEdit.Text;
+  var Query := LowerCase(Trim(CurrentText));
+  var Start := AEdit.SelStart;
+  var Count := AEdit.SelLength;
   FSearchHistoryUpdating := True;
   try
-    if AEdit.DroppedDown then
-      AEdit.CloseDropDown;
+    if AEdit.DroppedDown then AEdit.CloseDropDown;
+    if not CanUpdate then Exit;
+    if (Query = '') and not ExplicitOpen then Exit;
+    TraceUI(duSuggestions);
     AEdit.ItemIndex := -1;
     AEdit.Items.BeginUpdate;
     try
       AEdit.Items.Clear;
-      for Value in AHistory do
+      for var Value in History do
         if (Query = '') or LowerCase(Value).Contains(Query) then
           AEdit.Items.Add(Value);
     finally
       AEdit.Items.EndUpdate;
     end;
-    AEdit.Text := CurrentText;
-    AEdit.SelStart := CurrentSelStart;
-    AEdit.SelLength := CurrentSelLength;
-    if (Query <> '') and (AEdit.Items.Count > 0) then
+    if AEdit.Text <> CurrentText then AEdit.Text := CurrentText;
+    if not CanUpdate then Exit;
+    AEdit.SelStart := Start;
+    AEdit.SelLength := Count;
+    if (AEdit.Items.Count > 0) and not AEdit.DroppedDown and CanUpdate then
     begin
-      if not AEdit.DroppedDown then
-        AEdit.DropDown;
-    end
-    else if AEdit.DroppedDown then
-      AEdit.CloseDropDown;
+      TraceUI(duPopup);
+      AEdit.DropDown;
+    end;
   finally
     FSearchHistoryUpdating := False;
   end;
@@ -2039,7 +2033,6 @@ end;
 procedure TNTizginMainForm.RefreshSearchHistories;
 begin
   FLocalSearchHistory := FUserNavigation.LoadSearchHistory('local');
-  UpdateSearchSuggestions(SearchEdit, FLocalSearchHistory);
 end;
 procedure TNTizginMainForm.StoreSearch(AEdit: TComboEdit;
   const AContext: string);
@@ -2051,8 +2044,8 @@ end;
 
 procedure TNTizginMainForm.ServerSearchHistoryExecute(Sender: TObject);
 begin
-  SearchEdit.SetFocus;
-  SearchEdit.DropDown;
+  FServersView.SearchEdit.SetFocus;
+  UpdateSearchSuggestions(FServersView.SearchEdit, True);
 end;
 
 function TNTizginMainForm.NavigateSearchHistory(AEdit: TComboEdit;
@@ -2062,8 +2055,8 @@ var
 begin
   Result := Key in [vkUp, vkDown];
   if not Result then Exit;
-  if AEdit.Items.Count = 0 then Exit(True);
-  if not AEdit.DroppedDown then AEdit.DropDown;
+  if not AEdit.DroppedDown then UpdateSearchSuggestions(AEdit, True);
+  if not AEdit.DroppedDown or (AEdit.Items.Count = 0) then Exit;
   NewIndex := AEdit.ItemIndex;
   if Key = vkDown then
   begin
@@ -2086,14 +2079,14 @@ end;
 procedure TNTizginMainForm.SearchEditKeyDown(Sender: TObject; var Key: Word;
   var KeyChar: WideChar; Shift: TShiftState);
 begin
-  if NavigateSearchHistory(SearchEdit, Key, KeyChar) then Exit;
+  if NavigateSearchHistory(FServersView.SearchEdit, Key, KeyChar) then Exit;
   if ((ssCtrl in Shift) and (Key = vkV)) or
     ((ssShift in Shift) and (Key = vkInsert)) then
     FLocalSearchPastePending := True;
   if Key = vkReturn then
   begin
-    SearchEditChangeTracking(SearchEdit);
-    StoreSearch(SearchEdit, 'local');
+    SearchEditChangeTracking(FServersView.SearchEdit);
+    StoreSearch(FServersView.SearchEdit, 'local');
     Key := 0;
     KeyChar := #0;
   end;
@@ -2102,51 +2095,30 @@ end;
 procedure TNTizginMainForm.SearchRefreshTimerTimer(Sender: TObject);
 begin
   FSearchRefreshTimer.Enabled := False;
+  if FStoppingDeferredActions or (csDestroying in ComponentState) then Exit;
+  if FSearchHistoryUpdating then
+  begin
+    FSearchRefreshTimer.Enabled := True;
+    Exit;
+  end;
   if FLocalSearchRefreshPending then
   begin
     FLocalSearchRefreshPending := False;
-    UpdateSearchSuggestions(SearchEdit, FLocalSearchHistory);
-    ApplyServerFilterAndSort;
-    RefreshServerList;
+    UpdateSearchSuggestions(FServersView.SearchEdit, False);
+    FServersView.ApplyServerFilterAndSort;
+    FServersView.RefreshServerList;
   end;
 end;
 
-procedure TNTizginMainForm.SetDockEditorVisible(AHost: TnbDockingPaneHost;
-  AAnchor, AEditor: TnbDockingPaneContent; AVisible: Boolean);
-begin
-  if (AHost = nil) or (AAnchor = nil) or (AEditor = nil) then
-    Exit;
 
-  if AVisible then
-  begin
-    AEditor.Visible := True;
-    if AEditor.Parent = nil then
-    begin
-      AHost.ActivateContent(AAnchor);
-      if AHost.ActiveLeafContent = AAnchor then
-        AHost.SplitActive(sdRight, AEditor);
-    end;
-  end
-  else
-  begin
-    if AEditor.Parent <> nil then
-    begin
-      AHost.ActivateContent(AEditor);
-      if AHost.ActiveLeafContent = AEditor then
-        AHost.TakeActiveContent;
-    end;
-    AEditor.Visible := False;
-  end;
-end;
-
-procedure TNTizginMainForm.RefreshScriptServers;
+procedure TNTizginMainForm.RefreshServerConsumers;
 var
   LocalServers, AllServers: TLocalServerArray;
   I: Integer;
 begin
-  if (FScriptsFrame = nil) or (FRepository = nil) then
+  if (FScriptsFrame = nil) or (FServersView.Repository = nil) then
     Exit;
-  LocalServers := FRepository.LoadServers(-1);
+  LocalServers := FServersView.Repository.LoadServers(-1);
   SetLength(AllServers, Length(LocalServers));
   for I := 0 to High(LocalServers) do
     AllServers[I] := LocalServers[I];
@@ -2158,7 +2130,7 @@ function TNTizginMainForm.ResolveScriptServer(Sender: TObject;
 begin
   AServer := Default(TLocalServer);
   try
-    AServer := FRepository.LoadServer(AServerId);
+    AServer := FServersView.Repository.LoadServer(AServerId);
     Result := AServer.Id <> 0;
   except
     Result := False;
@@ -2168,570 +2140,25 @@ end;
 function TNTizginMainForm.ResolveWorkspaceServer(Sender: TObject;
   AServerId: Integer; out AServer: TLocalServer): Boolean;
 begin
-  Result := False;
-  AServer := Default(TLocalServer);
+  // Resolve across the full catalogue; navigation filters must not limit
+  // restored tabs or server actions.
+  Result := ResolveScriptServer(Sender, AServerId, AServer);
 end;
 
 procedure TNTizginMainForm.ApplyServersThemeFromFile(const AFileName: string);
 begin
   if (AFileName = '') or not FileExists(AFileName) then
     Exit;
-  GroupsList.LoadThemeFromFile(AFileName);
-  ServerList.LoadThemeFromFile(AFileName);
-  KeyList.LoadThemeFromFile(AFileName);
+  FServersView.GroupsList.LoadThemeFromFile(AFileName);
+  FServersView.ServerList.LoadThemeFromFile(AFileName);
+  FKeysView.KeyList.LoadThemeFromFile(AFileName);
   if FScriptsFrame <> nil then
     FScriptsFrame.LoadThemeFromFile(AFileName);
-  if FShortcutSettingsPane <> nil then
-    FShortcutSettingsPane.LoadThemeFromFile(AFileName);
-  GroupsList.Repaint;
-  ServerList.Repaint;
-  KeyList.Repaint;
-end;
-procedure TNTizginMainForm.AddChildGroupButtonClick(Sender: TObject);
-var
-  Group: TLocalServerGroup;
-  Name: string;
-begin
-  EnsureRepository;
-  if FSelectedGroupId <= 0 then
-  begin
-    ShowMessage('Сначала выберите родительскую группу.');
-    Exit;
-  end;
-  Name := '';
-  if not PromptGroupName('Новая дочерняя группа', Name) then
-    Exit;
-  Group := Default(TLocalServerGroup);
-  Group.ParentId := FSelectedGroupId;
-  Group.Name := Name;
-  FRepository.SaveGroup(Group);
-  LoadGroups;
-end;
-
-procedure TNTizginMainForm.ToggleGroupsActionExecute(Sender: TObject);
-begin
-  ServerGroupsDockPanel.Visible := TAction(Sender).Checked;
-end;
-
-procedure TNTizginMainForm.AddGroupButtonClick(Sender: TObject);
-var
-  Group: TLocalServerGroup;
-  Name: string;
-begin
-  EnsureRepository;
-  Name := '';
-  if not PromptGroupName('Новая группа', Name) then
-    Exit;
-  Group := Default(TLocalServerGroup);
-  Group.Name := Name;
-  FRepository.SaveGroup(Group);
-  LoadGroups;
-end;
-
-procedure TNTizginMainForm.AddServerButtonClick(Sender: TObject);
-begin
-  FPendingCreateServer := Default(TLocalServer);
-  FPendingCreateServer.GroupId := FSelectedGroupId;
-  FPendingCreateServer.Port := 22;
-  FPendingCreateServer.AuthType := satPassword;
-  FPendingCreateServer.FontFamily := 'Source Code Pro';
-  FPendingCreateServer.FontSize := 13;
-  FPendingCreateServer.FontStyle := tfsRegular;
-  LoadServerToEditor(FPendingCreateServer);
-  SetEditorMode(semCreate);
-end;
-
-procedure TNTizginMainForm.ApplyServerFilterAndSort;
-var
-  Filter: string;
-  Items: TList<TLocalServer>;
-  Server: TLocalServer;
-  Ids: TArray<Integer>;
-  IdSet, Rank: TDictionary<Integer, Integer>;
-  I: Integer;
-
-  function MatchServer(const AServer: TLocalServer): Boolean;
-  begin
-    Result := ((IdSet = nil) or IdSet.ContainsKey(AServer.Id)) and
-      ((Filter = '') or
-       ((FLocalSearchExactIP <> '') and
-        ServerHostMatchesExactIP(AServer, FLocalSearchExactIP)) or
-       ((FLocalSearchExactIP = '') and
-        (ContainsText(AServer.DisplayName, Filter) or
-         ContainsText(AServer.Host, Filter) or
-         ContainsText(AServer.Username, Filter) or
-         ContainsText(AServer.Notes, Filter))));
-  end;
-begin
-  Filter := Trim(SearchEdit.Text);
-  IdSet := nil;
-  Rank := nil;
-  if FSelectedGroupId = NAV_GROUP_FAVORITES then
-    Ids := FUserNavigation.LoadFavoriteIds('local')
-  else if FSelectedGroupId = NAV_GROUP_RECENT then
-    Ids := FUserNavigation.LoadRecentIds('local', 20)
-  else
-    Ids := nil;
-  if ((FSelectedGroupId = NAV_GROUP_FAVORITES) or
-    (FSelectedGroupId = NAV_GROUP_RECENT)) then
-  begin
-    IdSet := TDictionary<Integer, Integer>.Create;
-    Rank := TDictionary<Integer, Integer>.Create;
-    for I := 0 to High(Ids) do
-    begin
-      IdSet.AddOrSetValue(Ids[I], I);
-      Rank.AddOrSetValue(Ids[I], I);
-    end;
-  end;
-  Items := TList<TLocalServer>.Create;
-  try
-    for Server in FServers do
-      if MatchServer(Server) then
-        Items.Add(Server);
-    Items.Sort(TComparer<TLocalServer>.Construct(
-      function(const Left, Right: TLocalServer): Integer
-      var
-        LeftRank, RightRank: Integer;
-      begin
-        if FSelectedGroupId = NAV_GROUP_RECENT then
-        begin
-          Rank.TryGetValue(Left.Id, LeftRank);
-          Rank.TryGetValue(Right.Id, RightRank);
-          Exit(LeftRank - RightRank);
-        end;
-        Result := CompareText(Left.DisplayName, Right.DisplayName);
-        if FServerSortDescending then Result := -Result;
-      end));
-    FFilteredServers := Items.ToArray;
-  finally
-    Items.Free;
-    Rank.Free;
-    IdSet.Free;
-  end;
-end;
-
-procedure TNTizginMainForm.AuthTypeComboChange(Sender: TObject);
-begin
-  UpdateAuthControls;
-end;
-
-procedure TNTizginMainForm.CancelButtonClick(Sender: TObject);
-begin
-  FPendingCreateServer := Default(TLocalServer);
-  if FSelectedServerId <> 0 then
-    LoadServerToEditor(FRepository.LoadServer(FSelectedServerId))
-  else
-    ClearEditor;
-  SetEditorMode(semNone);
-end;
-
-procedure TNTizginMainForm.ClearEditor;
-begin
-  NameEdit.Text := '';
-  HostEdit.Text := '';
-  PortEdit.Text := '22';
-  UsernameEdit.Text := '';
-  GroupCombo.ItemIndex := 0;
-  AuthTypeCombo.ItemIndex := 0;
-  PasswordEdit.Text := '';
-  NotesMemo.Text := '';
-  ServerKeyCombo.ItemIndex := -1;
-  UpdateAuthControls;
-  UpdateCommandState;
-end;
-
-procedure TNTizginMainForm.DeleteGroupButtonClick(Sender: TObject);
-begin
-  EnsureRepository;
-  if FSelectedGroupId <= 0 then
-  begin
-    ShowMessage('Выберите группу для удаления.');
-    Exit;
-  end;
-  if TDialogServiceSync.MessageDialog('Удалить группу? Серверы и дочерние группы будут перенесены к родителю.',
-    TMsgDlgType.mtConfirmation, [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes then
-    Exit;
-  FRepository.DeleteGroup(FSelectedGroupId);
-  FSelectedGroupId := 0;
-  LoadGroups;
-  LoadServers;
-end;
-
-procedure TNTizginMainForm.DeleteServerButtonClick(Sender: TObject);
-begin
-  EnsureRepository;
-  if FSelectedServerId = 0 then
-  begin
-    ShowMessage('Выберите сервер для удаления.');
-    Exit;
-  end;
-  if TDialogServiceSync.MessageDialog('Удалить выбранный сервер?', TMsgDlgType.mtConfirmation,
-    [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes then
-    Exit;
-  FRepository.DeleteServer(FSelectedServerId);
-  FSelectedServerId := 0;
-  ClearEditor;
-  LoadServers;
-end;
-
-function TNTizginMainForm.DuplicateServerName(
-  const ASourceName: string): string;
-var
-  Candidate: string;
-  Existing: TLocalServer;
-  Number: Integer;
-  Used: Boolean;
-begin
-  Number := 1;
-  repeat
-    if Number = 1 then
-      Candidate := ASourceName + ' (копия)'
-    else
-      Candidate := Format('%s (копия %d)', [ASourceName, Number]);
-    Used := False;
-    for Existing in FRepository.LoadServers(-1) do
-      if SameText(Trim(Existing.Name), Trim(Candidate)) then
-      begin
-        Used := True;
-        Break;
-      end;
-    Inc(Number);
-  until not Used;
-  Result := Candidate;
-end;
-
-procedure TNTizginMainForm.DuplicateServerExecute(Sender: TObject);
-begin
-  EnsureRepository;
-  if FSelectedServerId = 0 then
-    Exit;
-  FPendingCreateServer := FRepository.LoadServer(FSelectedServerId);
-  FPendingCreateServer.Id := 0;
-  FPendingCreateServer.LastConnected := 0;
-  FPendingCreateServer.Name := DuplicateServerName(
-    FPendingCreateServer.DisplayName);
-  LoadServerToEditor(FPendingCreateServer);
-  SetEditorMode(semCreate);
-end;
-
-procedure TNTizginMainForm.EditServerButtonClick(Sender: TObject);
-begin
-  EnsureRepository;
-  if FSelectedServerId = 0 then
-  begin
-    ShowMessage('Выберите сервер для редактирования.');
-    Exit;
-  end;
-  LoadServerToEditor(FRepository.LoadServer(FSelectedServerId));
-  SetEditorMode(semEdit);
-end;
-
-procedure TNTizginMainForm.EnsureRepository;
-begin
-  if FRepository = nil then
-    raise ENTizginServersError.Create('Раздел серверов не инициализирован.');
-end;
-
-function TNTizginMainForm.CurrentGroupId: Integer;
-begin
-  Result := 0;
-  if (GroupCombo.ItemIndex > 0) and (GroupCombo.ItemIndex - 1 <= High(FGroups)) then
-    Result := FGroups[GroupCombo.ItemIndex - 1].Id;
-end;
-
-
-procedure TNTizginMainForm.GroupsListItemClick(Sender: TObject; const AItemIndex: Integer);
-var
-  GroupId: Integer;
-begin
-  if (AItemIndex < 0) or (AItemIndex >= GroupsList.Items.Count) then
-    Exit;
-  if SameText(GroupsList.Items[AItemIndex].ID, 'favorites') then
-    FSelectedGroupId := NAV_GROUP_FAVORITES
-  else if SameText(GroupsList.Items[AItemIndex].ID, 'recent') then
-    FSelectedGroupId := NAV_GROUP_RECENT
-  else if SameText(GroupsList.Items[AItemIndex].ID, 'all') then
-    FSelectedGroupId := 0
-  else if TryStrToInt(GroupsList.Items[AItemIndex].ID, GroupId) then
-    FSelectedGroupId := GroupId
-  else
-    Exit;
-  FSelectedServerId := 0;
-  ClearEditor;
-  LoadServers;
-  UpdateCommandState;
-end;
-
-procedure TNTizginMainForm.InitializeServersPane;
-begin
-  GroupsList.Actions.Clear;
-  GroupsList.Columns.Clear;
-  with GroupsList.Columns.Add do
-  begin
-    FieldName := 'title';
-    Caption := 'Название';
-    WidthMode := ucwmFill;
-    MinWidth := 100;
-  end;
-
-  ServerList.Actions.Clear;
-  with ServerList.Actions.Add do
-  begin
-    Name := 'favorite-add';
-    Caption := 'Добавить в избранное';
-    Icon := uviStar;
-    Width := 30;
-    VisibleField := 'not_favorite';
-    Action := ActServerFavorite;
-  end;
-  with ServerList.Actions.Add do
-  begin
-    Name := 'favorite-remove';
-    Caption := 'Убрать из избранного';
-    Icon := uviStarFilled;
-    Width := 30;
-    VisibleField := 'is_favorite';
-    Visibility := ucavAlways;
-    Action := ActServerFavorite;
-  end;
-  with ServerList.Actions.Add do
-  begin
-    Name := 'edit';
-    Caption := 'Изменить';
-    Icon := uviEdit;
-    Width := 30;
-    Action := ActServerEdit;
-  end;
-  with ServerList.Actions.Add do
-  begin
-    Name := 'delete';
-    Caption := 'Удалить';
-    Icon := uviDelete;
-    Width := 30;
-    Action := ActServerDelete;
-  end;
-
-  FRepository.Free;
-  FRepository := TLocalServersRepository.Create(FDatabase);
-  FSelectedGroupId := 0;
-  FSelectedServerId := 0;
-  SetEditorMode(semNone);
-  LoadGroups;
-  LoadServers;
-end;
-
-procedure TNTizginMainForm.LoadGroups;
-var
-  Group: TLocalServerGroup;
-  SelectionExists: Boolean;
-begin
-  EnsureRepository;
-  FGroups := FRepository.LoadGroups;
-  SelectionExists := FSelectedGroupId <= 0;
-  for Group in FGroups do
-    if Group.Id = FSelectedGroupId then
-    begin
-      SelectionExists := True;
-      Break;
-    end;
-  if not SelectionExists then
-    FSelectedGroupId := 0;
-  RefreshGroupsList;
-  RefreshGroupCombo;
-  UpdateCommandState;
-end;
-
-procedure TNTizginMainForm.LoadServers;
-var
-  OldSelected: Integer;
-begin
-  EnsureRepository;
-  OldSelected := FSelectedServerId;
-  if FSelectedGroupId <= 0 then
-    FServers := FRepository.LoadServers(-1)
-  else
-    FServers := FRepository.LoadServers(FSelectedGroupId);
-  ApplyServerFilterAndSort;
-  RefreshServerList;
-  SelectServerById(OldSelected);
-  if FSFTPControl <> nil then
-    FSFTPControl.SetServers(FServers);
-  RefreshScriptServers;
-end;
-
-procedure TNTizginMainForm.LoadServerToEditor(const AServer: TLocalServer);
-var
-  I: Integer;
-begin
-  NameEdit.Text := AServer.Name;
-  HostEdit.Text := AServer.Host;
-  PortEdit.Text := AServer.Port.ToString;
-  UsernameEdit.Text := AServer.Username;
-  GroupCombo.ItemIndex := 0;
-  for I := 0 to High(FGroups) do
-    if FGroups[I].Id = AServer.GroupId then
-    begin
-      GroupCombo.ItemIndex := I + 1;
-      Break;
-    end;
-  AuthTypeCombo.ItemIndex := Ord(AServer.AuthType);
-  PasswordEdit.Text := AServer.Password;
-  NotesMemo.Text := AServer.Notes;
-  RefreshServerKeyCombo(AServer.KeyId);
-  UpdateAuthControls;
-end;
-
-function TNTizginMainForm.PromptGroupName(const ACaption: string;
-  var AName: string): Boolean;
-var
-  Values: array[0..0] of string;
-begin
-  Values[0] := AName;
-  Result := TDialogServiceSync.InputQuery(ACaption, ['Имя группы'], Values);
-  if Result then
-    AName := Trim(Values[0]);
-  Result := Result and (AName <> '');
-end;
-
-function TNTizginMainForm.ReadEditorServer: TLocalServer;
-begin
-  if FEditorMode = semEdit then
-    Result := FRepository.LoadServer(FSelectedServerId)
-  else
-    Result := FPendingCreateServer;
-  Result.GroupId := CurrentGroupId;
-  Result.Name := Trim(NameEdit.Text);
-  Result.Host := Trim(HostEdit.Text);
-  Result.Port := StrToIntDef(Trim(PortEdit.Text), 0);
-  Result.Username := Trim(UsernameEdit.Text);
-  if AuthTypeCombo.ItemIndex = Ord(satPublicKey) then
-    Result.AuthType := satPublicKey
-  else
-    Result.AuthType := satPassword;
-  Result.Password := PasswordEdit.Text;
-  Result.KeyId := 0;
-  if (Result.AuthType = satPublicKey) and (ServerKeyCombo.ItemIndex >= 0)
-    and (ServerKeyCombo.ItemIndex <= High(FKeyInfos)) then
-    Result.KeyId := FKeyInfos[ServerKeyCombo.ItemIndex].Id;
-  Result.Notes := NotesMemo.Text;
-end;
-procedure TNTizginMainForm.RefreshGroupCombo;
-var
-  Group: TLocalServerGroup;
-begin
-  GroupCombo.Items.Clear;
-  GroupCombo.Items.Add('(без группы)');
-  for Group in FGroups do
-    GroupCombo.Items.Add(Group.Name);
-  GroupCombo.ItemIndex := 0;
-end;
-
-procedure TNTizginMainForm.RefreshGroupsList;
-var
-  Item: TUniListItem;
-  Group: TLocalServerGroup;
-  SelectedIndex: Integer;
-begin
-  GroupsList.Items.BeginUpdate;
-  try
-    GroupsList.Items.Clear;
-    SelectedIndex := 0;
-    Item := GroupsList.Items.Add;
-    Item.ID := 'favorites';
-    Item.Title := '★ Избранные';
-    Item.IconText := 'Fav';
-    if FSelectedGroupId = NAV_GROUP_FAVORITES then
-      SelectedIndex := GroupsList.Items.Count - 1;
-    Item := GroupsList.Items.Add;
-    Item.ID := 'recent';
-    Item.Title := 'Недавние';
-    Item.IconText := 'Recent';
-    if FSelectedGroupId = NAV_GROUP_RECENT then
-      SelectedIndex := GroupsList.Items.Count - 1;
-    Item := GroupsList.Items.Add;
-    Item.ID := 'all';
-    Item.Title := 'Все серверы';
-    Item.IconText := 'All';
-    if FSelectedGroupId = 0 then
-      SelectedIndex := GroupsList.Items.Count - 1;
-    for Group in FGroups do
-    begin
-      Item := GroupsList.Items.Add;
-      Item.ID := Group.Id.ToString;
-      if Group.ParentId <> 0 then
-        Item.ParentID := Group.ParentId.ToString;
-      Item.Title := Group.Name;
-      Item.IconText := 'Grp';
-      if Group.Id = FSelectedGroupId then
-        SelectedIndex := GroupsList.Items.Count - 1;
-    end;
-  finally
-    GroupsList.Items.EndUpdate;
-  end;
-  GroupsList.SelectedIndex := SelectedIndex;
-end;
-
-procedure TNTizginMainForm.RefreshServerList;
-var
-  Item: TUniListItem;
-  Server: TLocalServer;
-  Detail: string;
-  FavoriteIds: TArray<Integer>;
-  I: Integer;
-  IsFavorite: Boolean;
-begin
-  FavoriteIds := FUserNavigation.LoadFavoriteIds('local');
-  ServerList.Items.BeginUpdate;
-  try
-    ServerList.Items.Clear;
-    for Server in FFilteredServers do
-    begin
-      Item := ServerList.Items.Add;
-      Item.ID := Server.Id.ToString;
-      Item.Title := Server.DisplayName;
-      IsFavorite := False;
-      for I := 0 to High(FavoriteIds) do
-        if FavoriteIds[I] = Server.Id then
-        begin
-          IsFavorite := True;
-          Break;
-        end;
-      Item.SetField('is_favorite', IsFavorite);
-      Item.SetField('not_favorite', not IsFavorite);
-      Item.Text := Server.Host;
-      Detail := Server.Username + '@' + Server.Host;
-      if Server.Port <> 22 then
-        Detail := Detail + ':' + Server.Port.ToString;
-      Item.Detail := Detail;
-      Item.IconText := 'Srv';
-      Item.SetField('server_id', Server.Id);
-      Item.SetField('host', Server.Host);
-      Item.SetField('username', Server.Username);
-
-    end;
-  finally
-    ServerList.Items.EndUpdate;
-  end;
-end;
-
-procedure TNTizginMainForm.RenameGroupButtonClick(Sender: TObject);
-var
-  Group: TLocalServerGroup;
-  Name: string;
-begin
-  EnsureRepository;
-  if FSelectedGroupId <= 0 then
-  begin
-    ShowMessage('Выберите группу для переименования.');
-    Exit;
-  end;
-  Group := FRepository.LoadGroup(FSelectedGroupId);
-  Name := Group.Name;
-  if not PromptGroupName('Переименовать группу', Name) then
-    Exit;
-  Group.Name := Name;
-  FRepository.SaveGroup(Group);
-  LoadGroups;
+  if FSettingsView.ShortcutSettingsPane <> nil then
+    FSettingsView.ShortcutSettingsPane.LoadThemeFromFile(AFileName);
+  FServersView.GroupsList.Repaint;
+  FServersView.ServerList.Repaint;
+  FKeysView.KeyList.Repaint;
 end;
 
 procedure TNTizginMainForm.OpenServerExecute(Sender: TObject);
@@ -2741,44 +2168,26 @@ end;
 
 procedure TNTizginMainForm.RequestOpenSelectedServer;
 begin
-  if (FSelectedServerId <> 0) and True then
-    HandleOpenTerminal(Self, FSelectedServerId);
-end;
-
-procedure TNTizginMainForm.SaveButtonClick(Sender: TObject);
-var
-  Server: TLocalServer;
-begin
-  EnsureRepository;
-  try
-    Server := ReadEditorServer;
-    FRepository.SaveServer(Server);
-    FPendingCreateServer := Default(TLocalServer);
-    FSelectedServerId := Server.Id;
-    SetEditorMode(semNone);
-    LoadServers;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  if (FServersView.SelectedServerId <> 0) and True then
+    HandleOpenTerminal(Self, FServersView.SelectedServerId);
 end;
 
 procedure TNTizginMainForm.SearchEditEnter(Sender: TObject);
 begin
-  if Sender = SearchEdit then
-    Rectangle1.Stroke.Thickness := 2
+  if Sender = FServersView.SearchEdit then
+    FServersView.Rectangle1.Stroke.Thickness := 2
 end;
 
 procedure TNTizginMainForm.SearchEditExit(Sender: TObject);
 begin
-  if Sender = SearchEdit then
-    Rectangle1.Stroke.Thickness := 1
+  if Sender = FServersView.SearchEdit then
+    FServersView.Rectangle1.Stroke.Thickness := 1
 end;
 
 procedure TNTizginMainForm.SearchEditChangeTracking(Sender: TObject);
 begin
   if FSearchHistoryUpdating then Exit;
-  UpdatePastedIPSearchMode(SearchEdit, FLocalSearchExactIP,
+  UpdatePastedIPSearchMode(FServersView.SearchEdit, FServersView.SearchExactIP,
     FLocalSearchPastePending);
   FLocalSearchRefreshPending := True;
   if FSearchRefreshTimer <> nil then
@@ -2788,546 +2197,180 @@ begin
   end;
 end;
 
-procedure TNTizginMainForm.SelectServerById(AServerId: Integer);
-var
-  I: Integer;
-begin
-  ServerList.SelectedIndex := -1;
-  if AServerId = 0 then
-    Exit;
-  for I := 0 to High(FFilteredServers) do
-    if FFilteredServers[I].Id = AServerId then
-    begin
-      ServerList.SelectedIndex := I;
-      UpdateCommandState;
-      Exit;
-    end;
-  FSelectedServerId := 0;
-  ClearEditor;
-  UpdateCommandState;
-end;
-
 procedure TNTizginMainForm.ServerListDblClick(Sender: TObject);
 begin
   RequestOpenSelectedServer;
 end;
 
+type
+  TServerTargetItem = class(TMenuItem)
+  public
+    Background: Boolean;
+  end;
+
+procedure TNTizginMainForm.BindServerCommands(AList: TUniListView; AMenu: TPopupMenu);
+var
+  Entry: TMenuItem;
+begin
+  if AMenu = FServersView.ServerContextMenu then
+  begin
+    Entry := FServersView.ServerMenuOpen;
+    Entry.Action := nil;
+  end
+  else
+  begin
+    Entry := TMenuItem.Create(AMenu);
+    AMenu.AddObject(Entry);
+  end;
+  Entry.Text := UiText('Открыть');
+  Entry.OnClick := ServerMenuClick;
+  Entry := TMenuItem.Create(AMenu);
+  Entry.Text := 'Открыть в группе';
+  AMenu.InsertObject(1, Entry);
+  Entry := TMenuItem.Create(AMenu);
+  Entry.Text := 'Создать группу с…';
+  AMenu.InsertObject(2, Entry);
+  Entry := TMenuItem.Create(AMenu);
+  Entry.Text := 'Добавить в группу';
+  AMenu.InsertObject(3, Entry);
+  Entry := TMenuItem.Create(AMenu);
+  Entry.Text := 'Добавить к…';
+  AMenu.InsertObject(4, Entry);
+  AList.PanMode := upmTouch;
+  AList.OnMouseDown := ServerListMouseDown;
+  AList.OnMouseMove := ServerListMouseMove;
+  AList.OnMouseUp := ServerListMouseUp;
+end;
+
+procedure TNTizginMainForm.PrepareServerMenu(AMenu: TPopupMenu; AServerId: Integer);
+var
+  ParentIndex: Integer;
+
+  procedure AddTarget(ParentItem: TMenuItem; Index: Integer; Background: Boolean);
+  begin
+    var Entry := TServerTargetItem.Create(ParentItem);
+    Entry.Text := DockHost.TabCaption(Index);
+    Entry.Tag := AServerId;
+    Entry.TagObject := DockHost.TabTree(Index);
+    Entry.Background := Background;
+    Entry.OnClick := ServerMenuClick;
+    ParentItem.AddObject(Entry);
+  end;
+
+begin
+  AMenu.Items[0].Tag := AServerId;
+  AMenu.Items[0].Enabled := AServerId > 0;
+  for var I := 1 to 4 do AMenu.Items[I].Clear;
+  if AServerId > 0 then
+    for var I := 0 to DockHost.TabCount - 1 do
+    begin
+      case TabTerminalCount(I) of
+        0: Continue;
+        1: ParentIndex := 2;
+      else
+        ParentIndex := 1;
+      end;
+      AddTarget(AMenu.Items[ParentIndex], I, False);
+      AddTarget(AMenu.Items[ParentIndex + 2], I, True);
+    end;
+  for var I := 1 to 4 do
+    AMenu.Items[I].Enabled := AMenu.Items[I].ItemsCount > 0;
+end;
+
+procedure TNTizginMainForm.ServerMenuClick(Sender: TObject);
+var
+  Entry: TMenuItem;
+begin
+  Entry := Sender as TMenuItem;
+  if Entry.TagObject = nil then
+    OpenListedServer(Entry.Tag, -1)
+  else
+    // Resolve the live tab again because FMX can queue menu clicks.
+    for var I := 0 to DockHost.TabCount - 1 do
+      if DockHost.TabTree(I) = Entry.TagObject then
+      begin
+        OpenListedServer(Entry.Tag, I, (Entry as TServerTargetItem).Background);
+        Exit;
+      end;
+end;
+
 procedure TNTizginMainForm.ServerListMouseDown(Sender: TObject;
   Button: TMouseButton; Shift: TShiftState; X, Y: Single);
 var
-  ItemIndex: Integer;
-  ScreenPoint: TPointF;
+  List: TUniListView;
+  ItemIndex, ServerId: Integer;
+  Menu: TPopupMenu;
 begin
-  if Button <> TMouseButton.mbRight then
-    Exit;
-  ItemIndex := ServerList.ItemIndexAt(PointF(X, Y));
-  if (ItemIndex < 0) or (ItemIndex > High(FFilteredServers)) then
-    Exit;
-  ServerList.SelectedIndex := ItemIndex;
-  ServerListItemClick(ServerList, ItemIndex);
-  ScreenPoint := ServerList.LocalToScreen(PointF(X, Y));
-  ServerContextMenu.Popup(ScreenPoint.X, ScreenPoint.Y);
+  CancelServerDrag;
+  List := Sender as TUniListView;
+  ItemIndex := List.ItemIndexAt(PointF(X, Y));
+  ServerId := 0;
+  if (ItemIndex >= 0) and (ItemIndex < List.Items.Count) then
+    ServerId := StrToIntDef(List.Items[ItemIndex].ID, 0);
+  if (Button = TMouseButton.mbLeft) and (ServerId > 0) and not (ssDouble in Shift) then
+  begin
+    FServerDragList := List;
+    FServerDragId := ServerId;
+    FServerDragOrigin := PointF(X, Y);
+  end;
+  if Button <> TMouseButton.mbRight then Exit;
+  if List = FServersView.ServerList then
+  begin
+    if (ServerId <= 0) or (ItemIndex > High(FServersView.FilteredServers)) then Exit;
+    List.SelectedIndex := ItemIndex;
+    FServersView.ServerListItemClick(List, ItemIndex);
+    Menu := FServersView.ServerContextMenu;
+  end
+  else Exit;
+  PrepareServerMenu(Menu, ServerId);
+  ShowNTizginContextMenu(Menu, List, List.LocalToScreen(PointF(X, Y)));
 end;
 
-procedure TNTizginMainForm.ServerFavoriteExecute(Sender: TObject);
+procedure TNTizginMainForm.CancelServerDrag;
+begin
+  if FServerDragList <> nil then FServerDragList.Cursor := crDefault;
+  FServerDragList := nil;
+  FServerDragId := 0;
+end;
+
+function TNTizginMainForm.ServerDropTarget(AList: TUniListView; X, Y: Single;
+  out AIndex: Integer): Boolean;
+begin
+  Result := (AList = FServerDragList) and
+    (PointF(X, Y).Distance(FServerDragOrigin) >= 5) and
+    DockHost.TryTabDropAt(AList.LocalToScreen(PointF(X, Y)), AIndex) and
+    ((AIndex = -1) or (TabTerminalCount(AIndex) > 0));
+end;
+
+procedure TNTizginMainForm.ServerListMouseMove(Sender: TObject;
+  Shift: TShiftState; X, Y: Single);
+var
+  Index: Integer;
+begin
+  if Sender <> FServerDragList then Exit;
+  if not (ssLeft in Shift) then CancelServerDrag
+  else if ServerDropTarget(FServerDragList, X, Y, Index) then
+    FServerDragList.Cursor := crDrag
+  else if PointF(X, Y).Distance(FServerDragOrigin) >= 5 then
+    FServerDragList.Cursor := crNoDrop;
+end;
+
+procedure TNTizginMainForm.ServerListMouseUp(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Single);
 var
   Index, ServerId: Integer;
 begin
-  Index := ServerList.ActionItemIndex;
-  if (Index < 0) or (Index >= ServerList.Items.Count) then Exit;
-  if not TryStrToInt(ServerList.Items[Index].ID, ServerId) then Exit;
-  FUserNavigation.ToggleFavorite('local', ServerId);
-  RefreshGroupsList;
-  ApplyServerFilterAndSort;
-  RefreshServerList;
-  SelectServerById(FSelectedServerId);
-end;
-procedure TNTizginMainForm.ServerListItemClick(Sender: TObject; const AItemIndex: Integer);
-begin
-  if (AItemIndex < 0) or (AItemIndex > High(FFilteredServers)) then
-    Exit;
-  FSelectedServerId := FFilteredServers[AItemIndex].Id;
-  LoadServerToEditor(FFilteredServers[AItemIndex]);
-  SetEditorMode(semNone);
-  UpdateCommandState;
-end;
-
-procedure TNTizginMainForm.SetEditorMode(AMode: TServerEditorMode);
-begin
-  FEditorMode := AMode;
-  SetDockEditorVisible(ServersDockPane, ServerBodyDockPanel,
-    ServerEditDockPanel, AMode in [semCreate, semEdit]);
-  NameEdit.Enabled := AMode in [semCreate, semEdit];
-  HostEdit.Enabled := AMode in [semCreate, semEdit];
-  PortEdit.Enabled := AMode in [semCreate, semEdit];
-  UsernameEdit.Enabled := AMode in [semCreate, semEdit];
-  GroupCombo.Enabled := AMode in [semCreate, semEdit];
-  AuthTypeCombo.Enabled := AMode in [semCreate, semEdit];
-  ServerKeyCombo.Enabled := AMode in [semCreate, semEdit];
-  NotesMemo.Enabled := AMode in [semCreate, semEdit];
-  EditorTitleLabel.Text := 'Редактор сервера';
-  if AMode = semCreate then
-    EditorTitleLabel.Text := 'Новый сервер'
-  else if AMode = semEdit then
-    EditorTitleLabel.Text := 'Редактирование сервера';
-  UpdateAuthControls;
-  UpdateCommandState;
-end;
-
-procedure TNTizginMainForm.RefreshServerSort;
-begin
-  ApplyServerFilterAndSort;
-  RefreshServerList;
-  SelectServerById(FSelectedServerId);
-end;
-
-procedure TNTizginMainForm.SortAscendingExecute(Sender: TObject);
-begin
-  if not FServerSortDescending then Exit;
-  FServerSortDescending := False;
-  RefreshServerSort;
-end;
-
-procedure TNTizginMainForm.SortDescendingExecute(Sender: TObject);
-begin
-  if FServerSortDescending then Exit;
-  FServerSortDescending := True;
-  RefreshServerSort;
-end;
-
-procedure TNTizginMainForm.UpdateAuthControls;
-begin
-  PasswordEdit.Enabled := (FEditorMode in [semCreate, semEdit]) and
-    (AuthTypeCombo.ItemIndex <> Ord(satPublicKey));
-  PublicKeyHintLabel.Visible := AuthTypeCombo.ItemIndex = Ord(satPublicKey);
-  ServerKeyCombo.Visible := PublicKeyHintLabel.Visible;
-  ServerKeyCombo.Enabled := PublicKeyHintLabel.Visible and
-    (FEditorMode in [semCreate, semEdit]);
-  if AuthTypeCombo.ItemIndex = Ord(satPublicKey) then
-    PasswordEdit.Text := ''
-  else
-    ServerKeyCombo.ItemIndex := -1;
-end;
-
-procedure TNTizginMainForm.UpdateCommandState;
-begin
-  ActServerOpen.Update;
-  ActServerEdit.Update;
-  ActServerDuplicate.Update;
-  ActServerDelete.Update;
-  ActGroupAddChild.Update;
-  ActGroupRename.Update;
-  ActGroupDelete.Update;
-  ActSave.Update;
-  ActCancel.Update;
-end;
-
-procedure TNTizginMainForm.ServerSelectionActionUpdate(Sender: TObject);
-begin
-  TAction(Sender).Enabled := FSelectedServerId <> 0;
-end;
-
-procedure TNTizginMainForm.GroupSelectionActionUpdate(Sender: TObject);
-begin
-  TAction(Sender).Enabled := FSelectedGroupId > 0;
-end;
-
-procedure TNTizginMainForm.EditorActionUpdate(Sender: TObject);
-begin
-  TAction(Sender).Enabled := FEditorMode in [semCreate, semEdit];
-end;
-
-
-procedure TNTizginMainForm.InitializeKeysPane;
-begin
-  FKeyRepository.Free;
-  FKeyRepository := TLocalSSHKeysRepository.Create(FDatabase);
-  FSelectedKeyId := 0;
-  FEditingKeyId := 0;
-  KeyTypeCombo.ItemIndex := 0;
-  KeyTypeComboChange(KeyTypeCombo);
-  SetKeyEditorMode(False);
-  LoadKeys;
-end;
-
-procedure TNTizginMainForm.LoadKeys;
-var
-  SelectedServerKeyId: Integer;
-begin
-  if FKeyRepository = nil then Exit;
-  SelectedServerKeyId := 0;
-  if (ServerKeyCombo.ItemIndex >= 0)
-    and (ServerKeyCombo.ItemIndex <= High(FKeyInfos)) then
-    SelectedServerKeyId := FKeyInfos[ServerKeyCombo.ItemIndex].Id;
-  FKeyInfos := FKeyRepository.LoadInfos;
-  RefreshKeyList;
-  RefreshServerKeyCombo(SelectedServerKeyId);
-end;
-
-procedure TNTizginMainForm.RefreshKeyList;
-var
-  Item: TUniListItem;
-  Info: TLocalSSHKeyInfo;
-  SelectedIndex, I: Integer;
-begin
-  KeyList.Items.BeginUpdate;
+  if Sender <> FServerDragList then Exit;
   try
-    KeyList.Items.Clear;
-    SelectedIndex := -1;
-    I := 0;
-    for Info in FKeyInfos do
-    begin
-      Item := KeyList.Items.Add;
-      Item.ID := Info.Id.ToString;
-      Item.Title := Info.Name;
-      Item.Text := Info.KeyType;
-      Item.Detail := Format('%d сервер(ов)', [Info.ServerCount]);
-      Item.IconText := 'Key';
-      Item.SetField('key_id', Info.Id);
-      if Info.Id = FSelectedKeyId then
-        SelectedIndex := I;
-      Inc(I);
-    end;
-    KeyList.SelectedIndex := SelectedIndex;
+    if (Button <> TMouseButton.mbLeft) or
+      not ServerDropTarget(FServerDragList, X, Y, Index) then Exit;
+    ServerId := FServerDragId;
   finally
-    KeyList.Items.EndUpdate;
+    CancelServerDrag;
   end;
-  if KeyList.SelectedIndex < 0 then
-    FSelectedKeyId := 0;
-  KeyStatusLabel.Text := Format('Ключей: %d', [Length(FKeyInfos)]);
+  OpenListedServer(ServerId, Index);
 end;
 
-procedure TNTizginMainForm.RefreshServerKeyCombo(ASelectedKeyId: Integer);
-var
-  Info: TLocalSSHKeyInfo;
-  I: Integer;
-begin
-  if (ASelectedKeyId = 0) and (ServerKeyCombo.ItemIndex >= 0)
-    and (ServerKeyCombo.ItemIndex <= High(FKeyInfos)) then
-    ASelectedKeyId := FKeyInfos[ServerKeyCombo.ItemIndex].Id;
-  ServerKeyCombo.Items.BeginUpdate;
-  try
-    ServerKeyCombo.Items.Clear;
-    ServerKeyCombo.ItemIndex := -1;
-    I := 0;
-    for Info in FKeyInfos do
-    begin
-      ServerKeyCombo.Items.Add(Info.Name);
-      if Info.Id = ASelectedKeyId then
-        ServerKeyCombo.ItemIndex := I;
-      Inc(I);
-    end;
-  finally
-    ServerKeyCombo.Items.EndUpdate;
-  end;
-end;
-
-procedure TNTizginMainForm.SetKeyEditorMode(AEditing: Boolean);
-begin
-  if AEditing then
-  begin
-    KeyEditorDockPanel.Visible := True;
-    if KeyEditorDockPanel.Parent = nil then
-    begin
-      KeysDockPane.ActivateContent(KeyListDockPanel);
-      if KeysDockPane.ActiveLeafContent = KeyListDockPanel then
-        KeysDockPane.SplitActive(sdRight, KeyEditorDockPanel);
-    end;
-  end
-  else if KeyEditorDockPanel.Parent <> nil then
-  begin
-    KeysDockPane.ActivateContent(KeyEditorDockPanel);
-    if KeysDockPane.ActiveLeafContent = KeyEditorDockPanel then
-      KeysDockPane.TakeActiveContent;
-    KeyEditorDockPanel.Visible := False;
-  end;
-
-  FKeyEditing := AEditing;
-  KeyNameEdit.Enabled := AEditing;
-  KeyPrivateMemo.Enabled := AEditing;
-  KeyGenerationLayout.Enabled := AEditing;
-  if not AEditing then
-    KeyPrivateMemo.Text := '';
-  ActKeySave.Update;
-  ActKeyCancel.Update;
-end;
-
-procedure TNTizginMainForm.LoadSelectedKeyForEdit;
-var
-  Key: TLocalSSHKey;
-begin
-  if FSelectedKeyId = 0 then Exit;
-  Key := FKeyRepository.LoadKey(FSelectedKeyId);
-  try
-    FEditingKeyId := Key.Id;
-    KeyNameEdit.Text := Key.Name;
-    KeyPrivateMemo.Text := Key.KeyData;
-    KeyTypeLabel.Text := Key.KeyType;
-    KeyPublicMemo.Text := Key.KeyPub;
-    SetKeyEditorMode(True);
-  finally
-    Key.KeyData := '';
-    Key.KeyPub := '';
-  end;
-end;
-
-procedure TNTizginMainForm.KeyListItemClick(Sender: TObject;
-  const AItemIndex: Integer);
-var
-  Info: TLocalSSHKeyInfo;
-begin
-  if (AItemIndex < 0) or (AItemIndex > High(FKeyInfos)) then
-  begin
-    FSelectedKeyId := 0;
-    KeyNameEdit.Text := '';
-    KeyTypeLabel.Text := '';
-    KeyPublicMemo.Text := '';
-    Exit;
-  end;
-  Info := FKeyInfos[AItemIndex];
-  FSelectedKeyId := Info.Id;
-  if FEditingKeyId = 0 then
-  begin
-    KeyNameEdit.Text := Info.Name;
-    KeyTypeLabel.Text := Info.KeyType;
-    KeyPublicMemo.Text := Info.KeyPub;
-  end;
-end;
-
-procedure TNTizginMainForm.KeyListItemAction(Sender: TObject;
-  const AItemIndex: Integer; const AActionName: string);
-begin
-  if (AItemIndex < 0) or (AItemIndex > High(FKeyInfos)) then Exit;
-  KeyList.SelectedIndex := AItemIndex;
-  KeyListItemClick(KeyList, AItemIndex);
-  if SameText(AActionName, 'edit') then
-    ActKeyEdit.Execute
-  else if SameText(AActionName, 'delete') then
-    ActKeyDelete.Execute;
-end;
-procedure TNTizginMainForm.KeyTypeComboChange(Sender: TObject);
-begin
-  KeyBitsCombo.Items.BeginUpdate;
-  try
-    KeyBitsCombo.Items.Clear;
-    case KeyTypeCombo.ItemIndex of
-      1:
-        begin
-          KeyBitsCombo.Items.Add('256');
-          KeyBitsCombo.Items.Add('384');
-          KeyBitsCombo.Items.Add('521');
-          KeyBitsCombo.ItemIndex := 0;
-          KeyBitsCombo.Enabled := True;
-        end;
-      2:
-        begin
-          KeyBitsCombo.Items.Add('2048');
-          KeyBitsCombo.Items.Add('3072');
-          KeyBitsCombo.Items.Add('4096');
-          KeyBitsCombo.ItemIndex := 2;
-          KeyBitsCombo.Enabled := True;
-        end;
-    else
-      KeyBitsCombo.Items.Add('');
-      KeyBitsCombo.ItemIndex := 0;
-      KeyBitsCombo.Enabled := False;
-    end;
-  finally
-    KeyBitsCombo.Items.EndUpdate;
-  end;
-end;
-
-procedure TNTizginMainForm.KeyGenerateExecute(Sender: TObject);
-var
-  Options: TSSHKeyGenerationOptions;
-  Pair: TSSHKeyPair;
-begin
-  if not FKeyEditing then Exit;
-  if Trim(KeyNameEdit.Text) = '' then
-    KeyNameEdit.Text := FormatDateTime('"key-"yyyymmdd"-"hhnnss', Now);
-  Options := DefaultSSHKeyGenerationOptions;
-  case KeyTypeCombo.ItemIndex of
-    1: Options.KeyType := sktECDSA;
-    2: Options.KeyType := sktRSA;
-  else
-    Options.KeyType := sktED25519;
-  end;
-  if Options.KeyType = sktECDSA then
-    case KeyBitsCombo.ItemIndex of
-      1: Options.ECDSABits := ecb384;
-      2: Options.ECDSABits := ecb521;
-    else
-      Options.ECDSABits := ecb256;
-    end
-  else if Options.KeyType = sktRSA then
-    case KeyBitsCombo.ItemIndex of
-      0: Options.RSABits := rb2048;
-      1: Options.RSABits := rb3072;
-    else
-      Options.RSABits := rb4096;
-    end;
-  Options.Comment := Trim(KeyNameEdit.Text);
-  Pair := Default(TSSHKeyPair);
-  try
-    Pair := GenerateSSHKey(Options);
-    KeyPrivateMemo.Text := Trim(Pair.PrivateKey);
-    KeyPublicMemo.Text := Trim(Pair.PublicKey);
-    KeyTypeLabel.Text := KeyTypeCombo.Items[KeyTypeCombo.ItemIndex];
-  except
-    on E: Exception do
-      ShowMessage('Генерация ключа не выполнена: ' + E.Message);
-  end;
-  Pair.PrivateKey := '';
-  Pair.PublicKey := '';
-end;
-procedure TNTizginMainForm.KeyAddExecute(Sender: TObject);
-begin
-  FEditingKeyId := 0;
-  KeyNameEdit.Text := '';
-  KeyPrivateMemo.Text := '';
-  KeyTypeLabel.Text := '';
-  KeyPublicMemo.Text := '';
-  SetKeyEditorMode(True);
-  KeyNameEdit.SetFocus;
-end;
-
-procedure TNTizginMainForm.KeyEditExecute(Sender: TObject);
-begin
-  LoadSelectedKeyForEdit;
-end;
-
-procedure TNTizginMainForm.KeyDeleteExecute(Sender: TObject);
-var
-  Used: Integer;
-  MessageText: string;
-begin
-  if FSelectedKeyId = 0 then Exit;
-  Used := FKeyRepository.CountServersUsingKey(FSelectedKeyId);
-  if Used > 0 then
-    MessageText := Format('Ключ используется %d сервер(ами). Удалить ключ и очистить связи?', [Used])
-  else
-    MessageText := 'Удалить выбранный SSH-ключ?';
-  if TDialogServiceSync.MessageDialog(MessageText, TMsgDlgType.mtConfirmation,
-    [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes then Exit;
-  FKeyRepository.DeleteKey(FSelectedKeyId);
-  FSelectedKeyId := 0;
-  FEditingKeyId := 0;
-  KeyTypeCombo.ItemIndex := 0;
-  KeyTypeComboChange(KeyTypeCombo);
-  SetKeyEditorMode(False);
-  LoadKeys;
-  LoadServers;
-end;
-
-procedure TNTizginMainForm.KeyImportExecute(Sender: TObject);
-var
-  Dialog: TOpenDialog;
-  Pair: TSSHKeyPair;
-  PublicKey, KeyType: string;
-begin
-  Dialog := TOpenDialog.Create(nil);
-  try
-
-    Dialog.Title := 'Выберите SSH-ключ или пару ключей';
-    Dialog.Filter := 'Все файлы (*)|*|SSH public keys (*.pub)|*.pub|PEM keys (*.pem)|*.pem';
-    if not Dialog.Execute then Exit;
-
-    Pair := Default(TSSHKeyPair);
-    try
-      Pair := ReadSSHKeyPairFile(Dialog.FileName);
-      ValidateAndDescribeSSHKey(Pair.PrivateKey, Pair.PublicKey, PublicKey,
-        KeyType);
-      Pair.PublicKey := PublicKey;
-      FEditingKeyId := 0;
-      KeyNameEdit.Text := ExtractFileName(Dialog.FileName);
-      if SameText(ExtractFileExt(KeyNameEdit.Text), '.pub') then
-        KeyNameEdit.Text := ChangeFileExt(KeyNameEdit.Text, '');
-      KeyPrivateMemo.Text := Trim(Pair.PrivateKey);
-      KeyPublicMemo.Text := Trim(Pair.PublicKey);
-      KeyTypeLabel.Text := KeyType;
-      SetKeyEditorMode(True);
-    finally
-      Pair.PrivateKey := '';
-      Pair.PublicKey := '';
-    end;
-  finally
-    Dialog.Free;
-  end;
-end;
-
-procedure TNTizginMainForm.FleetImportExecute(Sender: TObject);
-var
-  Dialog: TOpenDialog;
-  Summary: TFleetImportSummary;
-begin
-  Dialog := TOpenDialog.Create(nil);
-  try
-    Dialog.Title := 'Выберите fleet.db';
-    Dialog.Filter := 'SQLite database (*.db)|*.db|Все файлы (*.*)|*.*';
-    if not Dialog.Execute then Exit;
-    try
-      Summary := FKeyRepository.ImportFromFleet(Dialog.FileName);
-      LoadKeys;
-      LoadGroups;
-      LoadServers;
-      ShowMessage(Format('Импорт завершён.' + sLineBreak
-        + 'Ключи: добавлено %d, использовано существующих %d.' + sLineBreak
-        + 'Серверы: добавлено %d, пропущено %d.',
-        [Summary.KeysAdded, Summary.KeysReused,
-         Summary.ServersAdded, Summary.ServersSkipped]));
-    except
-      on E: Exception do
-        ShowMessage('Импорт не выполнен: ' + E.Message);
-    end;
-  finally
-    Dialog.Free;
-  end;
-end;
-
-procedure TNTizginMainForm.KeySaveExecute(Sender: TObject);
-var
-  Key: TLocalSSHKey;
-begin
-  Key := Default(TLocalSSHKey);
-  try
-    Key.Id := FEditingKeyId;
-    Key.Name := Trim(KeyNameEdit.Text);
-    Key.KeyData := KeyPrivateMemo.Text;
-    try
-      FKeyRepository.SaveKey(Key);
-      FSelectedKeyId := Key.Id;
-      FEditingKeyId := 0;
-      SetKeyEditorMode(False);
-      LoadKeys;
-      LoadServers;
-    except
-      on E: Exception do
-        ShowMessage(E.Message);
-    end;
-  finally
-    Key.KeyData := '';
-    Key.KeyPub := '';
-  end;
-end;
-
-procedure TNTizginMainForm.KeyCancelExecute(Sender: TObject);
-begin
-  FEditingKeyId := 0;
-  KeyTypeCombo.ItemIndex := 0;
-  KeyTypeComboChange(KeyTypeCombo);
-  SetKeyEditorMode(False);
-  KeyListItemClick(KeyList, KeyList.SelectedIndex);
-end;
-
-procedure TNTizginMainForm.KeySelectionActionUpdate(Sender: TObject);
-begin
-  TAction(Sender).Enabled := (FSelectedKeyId <> 0) and not FKeyEditing;
-end;
-
-procedure TNTizginMainForm.KeyEditorActionUpdate(Sender: TObject);
-begin
-  TAction(Sender).Enabled := FKeyEditing;
-end;
 procedure TNTizginMainForm.ApplyUIScale(AScale: Single);
 begin
   if AScale <= 0 then
@@ -3335,6 +2378,11 @@ begin
   RootLayout.Scale.X := AScale;
   RootLayout.Scale.Y := AScale;
   UpdateRootLayoutGeometry;
+{$IF Defined(MACOS) and not Defined(IOS)}
+  WindowTitleBar.Apply;
+  if WindowTitleBar.MacUnifiedTitleBar then
+    TabsHostLayout.Padding.Left := WindowTitleBar.MacSystemButtonsInset / AScale;
+{$ENDIF}
 end;
 
 procedure TNTizginMainForm.UpdateRootLayoutGeometry;
@@ -3352,80 +2400,60 @@ begin
 
 end;
 
+{$IF Defined(MACOS) and not Defined(IOS)}
+procedure TNTizginMainForm.DoActivate;
+begin
+  inherited;
+  // After another app covered the window, partial terminal updates can
+  // leave the rest of the FMX surface blank. Request a full AppKit redraw.
+  Invalidate;
+end;
+{$ENDIF}
+
 procedure TNTizginMainForm.Resize;
 begin
   inherited;
   UpdateRootLayoutGeometry;
 end;
-procedure TNTizginMainForm.InitializeAppearancePane;
+
+
+procedure TNTizginMainForm.ApplyAppearance;
 begin
-  if FShortcutSettingsPane = nil then
-  begin
-    FShortcutSettingsPane := TNTizginShortcutSettingsPane.Create(Self);
-    FShortcutSettingsPane.Parent := SettingsPane;
-    FShortcutSettingsPane.Align := TAlignLayout.Client;
-    FShortcutSettingsPane.Initialize(FShortcutRegistry);
-    FShortcutSettingsPane.LoadThemeFromFile(
-      FThemeManager.SelectedUniThemeFile);
-  end;
-  PopulateAppearanceThemes;
-  FAppearanceUpdating := True;
+  FreeAndNil(FGlass);
+  FNavLogo.IconColor := FAppThemeColors.Accent;
+  if FUserSettings.AppearanceMode = amClassic then Exit;
+  FGlass := TNTizginAppearance.CreateGlass(RootLayout, FAppThemeColors,
+    FUserSettings.AppearanceMode, FThemeManager.SelectedUniThemeFile);
   try
-    UIScaleTrackBar.Value := FUserSettings.UIScale * 100;
-    ApplyUIScale(FUserSettings.UIScale);
-    UIScaleValueLabel.Text := Format('%.0f%%', [UIScaleTrackBar.Value]);
-  finally
-    FAppearanceUpdating := False;
+    FGlass.Surface(NavigationPanel, NavHeaderLayout);
+    FGlass.Navigation(NavHeaderLayout, NavItemsLayout, ServicePaneHost, AppStyleBook.Style);
+    FGlass.WindowBar(DockHost, TitleBarBackground, CentralHost);
+    FGlass.Servers(FServersView.ServersDockPane, FServersView.ServerGroupsDockPanel, FServersView.ServerBodyDockPanel,
+      FServersView.ServerEditDockPanel, FServersView.GroupsList, FServersView.ServerList);
+    FGlass.Docked(FKeysView.KeysDockPane,[FKeysView.KeyListDockPanel,FKeysView.KeyEditorDockPanel]);
+    FGlass.ListView(FKeysView.KeyList);
+    if FSettingsView.ShortcutSettingsPane<>nil then FGlass.ListView(FSettingsView.ShortcutSettingsPane.ShortcutList);
+    FGlass.Surface(FSettingsView.SettingsPane);
+    FGlass.Surface(FAboutView.AboutPane);
+    if FScriptsFrame<>nil then
+    begin
+      FGlass.Surface(FScriptsFrame.Workspace);
+      FGlass.Lists(FScriptsFrame);
+      var Editor := FScriptsFrame.CodeEditor;
+      var OldAlpha := Editor.BackgroundAlpha;
+      FGlass.Remember(Editor,procedure begin Editor.BackgroundAlpha := OldAlpha end);
+      Editor.BackgroundAlpha := GlassContentAlpha;
+    end;
+    if FSFTPControl<>nil then FSFTPControl.SetGlass(FGlass);
+    if FTerminalPanes<>nil then
+      for var TerminalPane in FTerminalPanes do TerminalPane.SetGlass(FGlass);
+    for var I := 0 to ComponentCount-1 do
+      if Components[I] is TNTizginBrowserPane then
+        FGlass.Document(TNTizginBrowserPane(Components[I]));
+  except
+    FreeAndNil(FGlass);
+    raise;
   end;
 end;
-
-procedure TNTizginMainForm.PopulateAppearanceThemes;
-var
-  Theme: TNTizginAppThemeInfo;
-begin
-  FAppearanceUpdating := True;
-  ThemeCombo.Items.BeginUpdate;
-  try
-    ThemeCombo.Items.Clear;
-    for Theme in FThemeManager.Themes do
-      ThemeCombo.Items.Add(Theme.DisplayName);
-    ThemeCombo.ItemIndex := FThemeManager.IndexOf(
-      FThemeManager.SelectedFileName);
-  finally
-    ThemeCombo.Items.EndUpdate;
-    FAppearanceUpdating := False;
-  end;
-  StatusLabel.Text := 'Изменения применяются сразу';
-end;
-
-procedure TNTizginMainForm.ThemeComboChange(Sender: TObject);
-var
-  Index: Integer;
-begin
-  if FAppearanceUpdating or (FThemeManager = nil) then
-    Exit;
-  Index := ThemeCombo.ItemIndex;
-  if (Index < 0) or (Index > High(FThemeManager.Themes)) then
-    Exit;
-  if FThemeManager.Apply(FThemeManager.Themes[Index].FileName) then
-    StatusLabel.Text := 'Тема применена'
-  else
-    StatusLabel.Text := 'Использована тема nTizgin Default';
-  ThemeCombo.ItemIndex := FThemeManager.IndexOf(
-    FThemeManager.SelectedFileName);
-end;
-
-procedure TNTizginMainForm.UIScaleTrackBarChange(Sender: TObject);
-var
-  ScaleValue: Single;
-begin
-  if FAppearanceUpdating or (FUserSettings = nil) then Exit;
-  ScaleValue := UIScaleTrackBar.Value / 100;
-  ApplyUIScale(ScaleValue);
-  UIScaleValueLabel.Text := Format('%.0f%%', [UIScaleTrackBar.Value]);
-  FUserSettings.UIScale := ScaleValue;
-  FUserSettings.Save;
-end;
-
 
 end.

@@ -3,8 +3,8 @@
 interface
 
 uses
-  System.Classes, System.Generics.Collections,
-  nbFilePane, nbSFTPClient, nbSFTPTransfer;
+  System.Classes, System.Generics.Collections, FMX.Types,
+  nbFilePane, nbSFTPClient, nbSFTPTransfer, nbSFTPTransfer.Queue;
 
 type
   INTizginSFTPTransferEndpoint = interface
@@ -22,23 +22,16 @@ type
 
   TNTizginSFTPTransferManager = class(TComponent)
   private
-    FTransfer: TnbSFTPTransfer;
+    FQueue: TnbTransferQueue;
     FEndpoints: TList<INTizginSFTPTransferEndpoint>;
     FListeners: TList<TMethod>;
     FOnStateChanged: TNTizginSFTPTransferStateEvent;
-    FBatchTotal: Integer;
-    FBatchCompleted: Integer;
     FLastStatus: string;
-    FLastDone: Int64;
-    FLastTotal: Int64;
+    FLastDone, FLastTotal, FRevision: Int64;
     FLastBusy: Boolean;
-    procedure QueueEntry(const ASource, ATarget: INTizginSFTPTransferEndpoint;
-      const AEntry: TnbFileEntry);
-    procedure HandleProgress(Sender: TObject; APhase: TnbTransferPhase;
-      ADone, ATotal: Int64);
-    procedure HandleDone(Sender: TObject);
-    procedure HandleError(Sender: TObject; const AMsg: string);
-    function BatchPercent(ADone, ATotal: Int64): Integer;
+    FQueueTimer: TTimer;
+    procedure QueueTick(Sender: TObject);
+    procedure Publish;
     procedure NotifyState(const AStatus: string; ADone, ATotal: Int64;
       ABusy: Boolean);
   public
@@ -52,6 +45,12 @@ type
     procedure Transfer(const ASource, ATarget: INTizginSFTPTransferEndpoint);
     procedure CancelCurrent;
     function Busy: Boolean;
+    procedure SetParallelism(Value: Integer);
+    procedure CancelItem(Index: Integer);
+    procedure CancelBranch(Root: Integer; const Prefix: string);
+    procedure Retry(Index: Integer);
+    procedure Dismiss;
+    property Queue: TnbTransferQueue read FQueue;
     property OnStateChanged: TNTizginSFTPTransferStateEvent
       read FOnStateChanged write FOnStateChanged;
   end;
@@ -66,14 +65,18 @@ begin
   inherited;
   FEndpoints := TList<INTizginSFTPTransferEndpoint>.Create;
   FListeners := TList<TMethod>.Create;
-  FTransfer := TnbSFTPTransfer.Create(Self);
-  FTransfer.OnProgress := HandleProgress;
-  FTransfer.OnDone := HandleDone;
-  FTransfer.OnError := HandleError;
+  FQueueTimer := TTimer.Create(Self);
+  FQueueTimer.Enabled := False;
+  FQueueTimer.Interval := 120;
+  FQueueTimer.OnTimer := QueueTick;
+  FQueue := TnbTransferQueue.Create;
+  FQueue.OnExpanded := QueueTick;
 end;
 
 destructor TNTizginSFTPTransferManager.Destroy;
 begin
+  if FQueueTimer <> nil then FQueueTimer.Enabled := False;
+  FQueue.Free;
   FEndpoints.Clear;
   FEndpoints.Free;
   FListeners.Free;
@@ -125,138 +128,142 @@ begin
       Exit(Endpoint);
 end;
 
-procedure TNTizginSFTPTransferManager.QueueEntry(const ASource,
-  ATarget: INTizginSFTPTransferEndpoint; const AEntry: TnbFileEntry);
-var
-  SourcePath, TargetPath: string;
-begin
-  SourcePath := ASource.GetSource.Combine(
-    ASource.GetFilePane.CurrentPath, AEntry.Name);
-  TargetPath := ATarget.GetSource.Combine(
-    ATarget.GetFilePane.CurrentPath, AEntry.Name);
-
-  if ASource.GetIsLocal and ATarget.GetIsLocal then
-    FTransfer.StartLocalCopy(SourcePath, TargetPath, AEntry.IsDir)
-  else if ASource.GetIsLocal then
-    FTransfer.StartUpload(SourcePath, ATarget.GetClient, TargetPath,
-      AEntry.IsDir)
-  else if ATarget.GetIsLocal then
-    FTransfer.StartDownload(ASource.GetClient, SourcePath, TargetPath,
-      AEntry.IsDir)
-  else
-    FTransfer.Start(ASource.GetClient, SourcePath, ATarget.GetClient,
-      TargetPath, AEntry.IsDir);
-end;
-
 procedure TNTizginSFTPTransferManager.Transfer(const ASource,
   ATarget: INTizginSFTPTransferEndpoint);
-var
-  Entries: TnbFileEntryArray;
-  Entry: TnbFileEntry;
-  WasBusy: Boolean;
 begin
   if (ASource = nil) or (ATarget = nil) or (ASource = ATarget) then Exit;
   if not ASource.GetReady then
     raise Exception.Create('Источник SFTP не подключён.');
   if not ATarget.GetReady then
     raise Exception.Create('Назначение SFTP не подключено.');
-  Entries := ASource.GetFilePane.SelectedEntries;
+  var Entries := ASource.GetFilePane.SelectedEntries;
   if Length(Entries) = 0 then
     raise Exception.Create('Выберите файл или каталог для передачи.');
 
-  WasBusy := FTransfer.Busy;
-  if not WasBusy then
-  begin
-    FBatchTotal := 0;
-    FBatchCompleted := 0;
+  var Job := Default(TnbSFTPTransferJob);
+  Job.SourceIsLocal := ASource.GetIsLocal;
+  Job.TargetIsLocal := ATarget.GetIsLocal;
+  if not Job.SourceIsLocal then ASource.GetClient.ExportConnectionInfo(Job.SourceInfo);
+  if not Job.TargetIsLocal then ATarget.GetClient.ExportConnectionInfo(Job.TargetInfo);
+  if not Busy then FQueue.Clear;
+  try
+    for var Entry in Entries do
+    begin
+      Job.SourcePath := ASource.GetSource.Combine(ASource.GetFilePane.CurrentPath, Entry.Name);
+      Job.TargetPath := ATarget.GetSource.Combine(ATarget.GetFilePane.CurrentPath, Entry.Name);
+      Job.IsDir := Entry.IsDir;
+      FQueue.Add(Job, Entry.Name);
+    end;
+  finally
+    FQueue.StartPending;
+    Publish;
   end;
-  Inc(FBatchTotal, Length(Entries));
-  for Entry in Entries do
-    QueueEntry(ASource, ATarget, Entry);
-  NotifyState(Format('%d/%d | файл 0%% | всего %d%%',
-    [FBatchCompleted + 1, FBatchTotal, BatchPercent(0, 0)]),
-    BatchPercent(0, 0), 100, True);
+end;
+
+procedure TNTizginSFTPTransferManager.SetParallelism(Value: Integer);
+begin
+  FQueue.Limit := Value;
+  Publish;
+end;
+
+procedure TNTizginSFTPTransferManager.CancelItem(Index: Integer);
+begin
+  FQueue.Cancel(Index);
+  Publish;
+end;
+
+procedure TNTizginSFTPTransferManager.CancelBranch(Root: Integer; const Prefix: string);
+begin
+  if (Root < 0) or (Root >= FQueue.Count) or not Prefix.EndsWith('/') then Exit;
+  for var I := Root + 1 to FQueue.Count - 1 do
+    if (FQueue[I].Parent = FQueue[Root]) and FQueue[I].Name.StartsWith(Prefix) then
+      FQueue.Cancel(I);
+  Publish;
 end;
 
 procedure TNTizginSFTPTransferManager.CancelCurrent;
 begin
-  if FTransfer.Busy then
+  FQueue.CancelAll;
+  Publish;
+end;
+
+procedure TNTizginSFTPTransferManager.Retry(Index: Integer);
+begin
+  if Index = -1 then
   begin
-    FTransfer.ClearQueue;
-    FTransfer.Cancel;
-  end;
+    for var I := 0 to FQueue.Count-1 do
+      if FQueue[I].State = jsFailed then FQueue.Retry(I);
+  end
+  else FQueue.Retry(Index);
+  FQueue.StartPending;
+  Publish;
+end;
+
+procedure TNTizginSFTPTransferManager.Dismiss;
+begin
+  if Busy then Exit;
+  FQueue.Clear;
+  NotifyState(FLastStatus,FLastDone,FLastTotal,False);
 end;
 
 function TNTizginSFTPTransferManager.Busy: Boolean;
 begin
-  Result := FTransfer.Busy;
+  Result := FLastBusy or FQueue.Busy;
 end;
 
-procedure TNTizginSFTPTransferManager.HandleProgress(Sender: TObject;
-  APhase: TnbTransferPhase; ADone, ATotal: Int64);
+procedure TNTizginSFTPTransferManager.QueueTick(Sender: TObject);
+begin
+  if (FRevision <> FQueue.Revision) or not FQueue.Busy then Publish;
+end;
+
+procedure TNTizginSFTPTransferManager.Publish;
 var
-  FilePercent, OverallPercent: Integer;
+  Complete, Errors, Cancelled, Total: Integer;
+  Percent: Int64;
+  Status, FirstError: string;
 begin
-  if ATotal > 0 then
-    FilePercent := Round(Min(1.0, ADone / ATotal) * 100)
-  else
-    FilePercent := 0;
-  OverallPercent := BatchPercent(ADone, ATotal);
-  NotifyState(Format('%d/%d | файл %d%% | всего %d%%',
-    [FBatchCompleted + 1, FBatchTotal, FilePercent, OverallPercent]),
-    OverallPercent, 100, True);
-end;
-
-procedure TNTizginSFTPTransferManager.HandleDone(Sender: TObject);
-var
-  Endpoint: INTizginSFTPTransferEndpoint;
-begin
-  Inc(FBatchCompleted);
-  for Endpoint in FEndpoints do
-    if Endpoint.GetFilePane <> nil then
-      Endpoint.GetFilePane.Refresh;
-  if FTransfer.PendingCount > 0 then
-    NotifyState(Format('%d/%d | всего %d%%',
-      [FBatchCompleted + 1, FBatchTotal, BatchPercent(0, 0)]),
-      BatchPercent(0, 0), 100, True)
-  else
-    NotifyState(Format('Передано объектов: %d', [FBatchCompleted]),
-      100, 100, False);
-end;
-
-procedure TNTizginSFTPTransferManager.HandleError(Sender: TObject;
-  const AMsg: string);
-begin
-  if SameText(AMsg, 'Transfer cancelled') then
+  FRevision := FQueue.Revision;
+  Complete := 0;
+  Errors := 0;
+  Cancelled := 0;
+  Total := 0;
+  Percent := 0;
+  for var I := 0 to FQueue.Count-1 do
   begin
-    FBatchTotal := 0;
-    FBatchCompleted := 0;
-    NotifyState('Передача отменена', 0, 100, False);
-    Exit;
+    var Item := FQueue[I];
+    // A prepared folder is a summary, not another copy of its children.
+    if Item.HasChildren then Continue;
+    Inc(Total);
+    case Item.State of
+      jsDone: Inc(Complete);
+      jsCancelled: Inc(Cancelled);
+      jsFailed:
+        begin
+          Inc(Errors);
+          if FirstError = '' then FirstError := Item.Name + ': ' + Item.Error;
+        end;
+    end;
+    if Item.State in [jsFailed,jsCancelled] then Inc(Percent,100)
+    else Inc(Percent,Item.Percent);
   end;
-  Inc(FBatchCompleted);
-  if FTransfer.PendingCount > 0 then
-    NotifyState(Format('Ошибка объекта %d из %d: %s',
-      [FBatchCompleted, FBatchTotal, AMsg]), BatchPercent(0, 0), 100, True)
+  var Running := FQueue.Busy;
+  FQueueTimer.Enabled := Running;
+  if Running then
+    Status := Format('Готово %d из %d · в работе %d · %d%%',
+      [Complete,Total,FQueue.ActiveCount,Percent div Max(1,Total)])
   else
-    NotifyState('Ошибка передачи: ' + AMsg, 0, 100, False);
-end;
-
-function TNTizginSFTPTransferManager.BatchPercent(ADone,
-  ATotal: Int64): Integer;
-var
-  CompletedPart: Double;
-begin
-  if FBatchTotal <= 0 then
-    Exit(0);
-  CompletedPart := FBatchCompleted;
-  if (ATotal > 0) and (ADone > 0) then
-    CompletedPart := CompletedPart + Min(1.0, ADone / ATotal);
-  Result := Round(CompletedPart * 100 / FBatchTotal);
-  if Result < 0 then
-    Result := 0
-  else if Result > 100 then
-    Result := 100;
+  begin
+    Status := Format('Передано объектов: %d', [Complete]);
+    if Errors > 0 then Status := Status + Format(', ошибок: %d. %s',[Errors,FirstError]);
+    if Cancelled > 0 then Status := Status + Format(' · отменено: %d',[Cancelled]);
+    if FQueue.Skipped > 0 then Status := Status +
+      Format(' · пропущено служебных объектов: %d',[FQueue.Skipped]);
+  end;
+  var Refresh := FLastBusy and not Running;
+  NotifyState(Status, Percent div Max(1,Total), 100, Running);
+  if Refresh then
+    for var Endpoint in FEndpoints.ToArray do
+      if Endpoint.GetFilePane <> nil then Endpoint.GetFilePane.Refresh;
 end;
 
 procedure TNTizginSFTPTransferManager.NotifyState(const AStatus: string;

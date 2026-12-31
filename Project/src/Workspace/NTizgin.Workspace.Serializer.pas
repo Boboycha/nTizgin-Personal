@@ -6,6 +6,7 @@ uses
   System.Classes, System.Generics.Collections, System.JSON, System.Types,
   nbDocking.PaneHost, nbDocking.PaneTree, nbDocking.Types,
   NTizgin.Terminal.Pane,
+  NTizgin.UI.BrowserPane,
   NTizgin.Workspace.ContentFactory;
 
 type
@@ -18,6 +19,7 @@ type
     FFactory: TNTizginWorkspaceContentFactory;
     FFileName: string;
     FRestoring: Boolean;
+    FBrowserPages: TJSONArray;
     FOnCreateWindowHost: TWorkspaceCreateWindowHostEvent;
     procedure Log(const AMessage: string);
     function SerializeNode(ANode: TPaneNode; AActiveLeaf: TPaneLeaf;
@@ -30,6 +32,8 @@ type
     function RestoreHost(AHost: TnbDockingPaneHost; AObject: TJSONObject;
       const ALogPrefix: string): Boolean;
     procedure AtomicWrite(const AText: string);
+  protected
+    procedure ReplaceFile(const ATempFile: string); virtual;
   public
     constructor Create(ADockHost: TnbDockingPaneHost;
       AFactory: TNTizginWorkspaceContentFactory; const AFileName: string);
@@ -46,11 +50,31 @@ implementation
 
 uses
   System.SysUtils, System.IOUtils, System.Math, System.UITypes, FMX.Forms,
-  NTizgin.App.Paths
+  NTizgin.Platform.WindowPlacement, NTizgin.App.Paths
   {$IFDEF MSWINDOWS}, Winapi.Windows{$ENDIF};
 
 const
   WORKSPACE_VERSION = 2;
+
+function JsonObject(AObject: TJSONObject; const AName: string): TJSONObject;
+var
+  Value: TJSONValue;
+begin
+  Result := nil;
+  if AObject = nil then Exit;
+  Value := AObject.GetValue(AName);
+  if Value is TJSONObject then Result := TJSONObject(Value);
+end;
+
+function JsonArray(AObject: TJSONObject; const AName: string): TJSONArray;
+var
+  Value: TJSONValue;
+begin
+  Result := nil;
+  if AObject = nil then Exit;
+  Value := AObject.GetValue(AName);
+  if Value is TJSONArray then Result := TJSONArray(Value);
+end;
 
 function JsonText(AObject: TJSONObject; const AName,
   ADefault: string): string;
@@ -74,21 +98,6 @@ begin
   Value := AObject.GetValue(AName);
   if Value <> nil then
     Result := StrToIntDef(Value.Value, ADefault);
-end;
-
-function JsonSingle(AObject: TJSONObject; const AName: string;
-  ADefault: Single): Single;
-var
-  Value: TJSONValue;
-  Number: Double;
-begin
-  Result := ADefault;
-  if AObject = nil then Exit;
-  Value := AObject.GetValue(AName);
-  if (Value <> nil) and TryStrToFloat(Value.Value, Number,
-    TFormatSettings.Invariant) and not IsNan(Number) and
-    not IsInfinite(Number) then
-    Result := Number;
 end;
 
 function JsonBoolean(AObject: TJSONObject; const AName: string;
@@ -159,6 +168,20 @@ begin
   if ANode is TPaneLeaf then
   begin
     Leaf := TPaneLeaf(ANode);
+    if Leaf.Content is TNTizginBrowserPane then
+    begin
+      Result := TJSONObject.Create;
+      Result.AddPair('kind', 'leaf');
+      Result.AddPair('contentKind', 'browser');
+      var URL := TNTizginBrowserPane(Leaf.Content).LastPage;
+      if URL <> '' then
+      begin
+        Result.AddPair('pageIndex', TJSONNumber.Create(FBrowserPages.Count));
+        FBrowserPages.Add(URL);
+      end;
+      if Leaf = AActiveLeaf then AActivePath := APath;
+      Exit;
+    end;
 
     if not (Leaf.Content is TNTizginTerminalPane) then Exit;
     Pane := TNTizginTerminalPane(Leaf.Content);
@@ -252,6 +275,13 @@ begin
     Pane := FFactory.CreateContent(ContentKind, AObject);
     if Pane = nil then Exit;
     ACreated.Add(Pane);
+    if (Pane is TNTizginBrowserPane) and (FBrowserPages <> nil) then
+    begin
+      var PageIndex := JsonInteger(AObject, 'pageIndex', -1);
+      if (PageIndex >= 0) and (PageIndex < FBrowserPages.Count) and
+        (FBrowserPages.Items[PageIndex] is TJSONString) then
+        TNTizginBrowserPane(Pane).RestorePage(FBrowserPages.Items[PageIndex].Value);
+    end;
     Leaf := TPaneLeaf.Create(ATree, Pane);
     if SameText(APath, AActivePath) then
       AActiveLeaf := Leaf;
@@ -264,13 +294,13 @@ begin
     Exit;
   end;
 
-  Children := AObject.GetValue<TJSONArray>('children');
+  Children := JsonArray(AObject, 'children');
   if Children = nil then
   begin
     Log('split without children skipped');
     Exit;
   end;
-  Sizes := AObject.GetValue<TJSONArray>('sizes');
+  Sizes := JsonArray(AObject, 'sizes');
   SizesValid := (Sizes <> nil) and (Sizes.Count = Children.Count);
   Orientation := JsonText(AObject, 'orientation', 'horizontal');
   if SameText(Orientation, 'vertical') then
@@ -339,6 +369,20 @@ begin
   ACreated.Clear;
 end;
 
+procedure TNTizginWorkspaceSerializer.ReplaceFile(const ATempFile: string);
+begin
+{$IFDEF MSWINDOWS}
+    if not MoveFileEx(PChar(ATempFile), PChar(FFileName),
+      MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+      RaiseLastOSError;
+{$ELSE}
+    { SysUtils calls POSIX rename: replacement within this directory is atomic.
+      Do not delete the previous workspace before a successful replacement. }
+    if not System.SysUtils.RenameFile(ATempFile, FFileName) then
+      RaiseLastOSError;
+{$ENDIF}
+end;
+
 procedure TNTizginWorkspaceSerializer.AtomicWrite(const AText: string);
 var
   TempFile: string;
@@ -347,15 +391,7 @@ begin
   TempFile := FFileName + '.tmp';
   try
     TFile.WriteAllText(TempFile, AText, TEncoding.UTF8);
-{$IFDEF MSWINDOWS}
-    if not MoveFileEx(PChar(TempFile), PChar(FFileName),
-      MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
-      RaiseLastOSError;
-{$ELSE}
-    if TFile.Exists(FFileName) then
-      TFile.Delete(FFileName);
-    TFile.Move(TempFile, FFileName);
-{$ENDIF}
+    ReplaceFile(TempFile);
   finally
     if TFile.Exists(TempFile) then
       TFile.Delete(TempFile);
@@ -394,6 +430,7 @@ begin
     Inc(SavedIndex);
   end;
   AObject.AddPair('activeTab', TJSONNumber.Create(ActiveSavedIndex));
+  AObject.AddPair('focusMode', TJSONBool.Create(AHost.FocusMode and (ActiveSavedIndex >= 0)));
 end;
 
 procedure TNTizginWorkspaceSerializer.Save;
@@ -407,13 +444,19 @@ var
   Root, WindowObject: TJSONObject;
   Windows: TJSONArray;
   Host: TnbDockingPaneHost;
-  Form: TCommonCustomForm;
   I: Integer;
 begin
   if FRestoring or (FDockHost = nil) then Exit;
   Root := TJSONObject.Create;
   try
+    FBrowserPages := TJSONArray.Create;
     Root.AddPair('version', TJSONNumber.Create(WORKSPACE_VERSION));
+    if FDockHost.Root is TCommonCustomForm then
+    begin
+      WindowObject := TJSONObject.Create;
+      Root.AddPair('mainWindow', WindowObject);
+      SaveWindowBounds(TCommonCustomForm(FDockHost.Root), WindowObject);
+    end;
     SerializeHost(FDockHost, Root);
     Windows := TJSONArray.Create;
     Root.AddPair('windows', Windows);
@@ -423,28 +466,36 @@ begin
       if (Host = nil) or (Host.TabCount = 0) then Continue;
       WindowObject := TJSONObject.Create;
       if Host.Root is TCommonCustomForm then
-      begin
-        Form := TCommonCustomForm(Host.Root);
-        WindowObject.AddPair('left', TJSONNumber.Create(Form.Left));
-        WindowObject.AddPair('top', TJSONNumber.Create(Form.Top));
-        WindowObject.AddPair('width', TJSONNumber.Create(Form.Width));
-        WindowObject.AddPair('height', TJSONNumber.Create(Form.Height));
-        WindowObject.AddPair('maximized',
-          TJSONBool.Create(Form.WindowState = TWindowState.wsMaximized));
-      end;
+        SaveWindowBounds(TCommonCustomForm(Host.Root), WindowObject);
       SerializeHost(Host, WindowObject);
       if WindowObject.GetValue<TJSONArray>('tabs').Count > 0 then
         Windows.AddElement(WindowObject)
       else
         WindowObject.Free;
     end;
+    // Publish the encrypted snapshot before the layout, retire its predecessor
+    // only after atomic replacement. Never put a URL into the workspace file.
+    var Snapshot := TGUID.NewGuid.ToString;
+    if FBrowserPages.Count > 0 then
+      try
+        FFactory.SaveBrowserPages(FFileName, Snapshot, FBrowserPages.ToJSON);
+        Root.AddPair('browserSnapshot', Snapshot);
+      except
+        on E: Exception do Log('browser snapshot unavailable: ' + E.ClassName);
+      end;
     AtomicWrite(Root.Format(2));
+    try
+      FFactory.PruneBrowserPages(FFileName, Snapshot);
+    except
+      on E: Exception do Log('browser cleanup skipped: ' + E.ClassName);
+    end;
     Log(Format('save success: path=%s tabs=%d windows=%d',
       [FFileName, Root.GetValue<TJSONArray>('tabs').Count, Windows.Count]));
   except
     on E: Exception do
       Log('save failed: ' + E.ClassName + ': ' + E.Message);
   end;
+  FreeAndNil(FBrowserPages);
   Root.Free;
 end;
 
@@ -462,7 +513,7 @@ var
 begin
   Result := False;
   if (AHost = nil) or (AObject = nil) then Exit;
-  Tabs := AObject.GetValue<TJSONArray>('tabs');
+  Tabs := JsonArray(AObject, 'tabs');
   if Tabs = nil then
     raise EConvertError.Create(ALogPrefix + ' tabs array is missing');
 
@@ -478,7 +529,7 @@ begin
       Continue;
     end;
     TabObject := TJSONObject(Tabs.Items[I]);
-    TreeObject := TabObject.GetValue<TJSONObject>('tree');
+    TreeObject := JsonObject(TabObject, 'tree');
     if TreeObject = nil then
     begin
       Log(Format('%s tab %d skipped: tree is missing', [ALogPrefix, I]));
@@ -513,6 +564,15 @@ begin
       except
         on E: Exception do
         begin
+          { ReplaceTabTree adopts the root before activation callbacks run.
+            On failure, clear the host's root/active references first. Closing
+            a populated tab would queue another free of the created contents. }
+          if (Node <> nil) and (AHost.TabTree(TabIndex) <> nil) and
+            (AHost.TabTree(TabIndex).Root = Node) then
+          begin
+            Node := nil;
+            AHost.ReplaceTabTree(TabIndex, nil, nil);
+          end;
           Node.Free;
           ReleaseCreated(Created);
           AHost.CloseTab(TabIndex);
@@ -526,7 +586,11 @@ begin
   end;
 
   if ActiveRestoredTab >= 0 then
-    AHost.ActivateTab(ActiveRestoredTab)
+  begin
+    AHost.ActivateTab(ActiveRestoredTab);
+    // Only project the original group, never a fallback tab after recovery.
+    AHost.FocusMode := JsonBoolean(AObject, 'focusMode', False);
+  end
   else if FirstRestoredTab >= 0 then
     AHost.ActivateTab(FirstRestoredTab);
   Log(Format('%s restore: tabs=%d leaves=%d',
@@ -541,7 +605,7 @@ var
   Windows: TJSONArray;
   Host: TnbDockingPaneHost;
   Bounds: TRectF;
-  LeftValue, TopValue: Single;
+  Form: TCommonCustomForm;
   Version, I, RestoredWindowCount: Integer;
 begin
   Result := False;
@@ -561,35 +625,78 @@ begin
         raise EConvertError.CreateFmt('unsupported workspace version %d',
           [Version]);
 
+      WindowObject := JsonObject(Root, 'mainWindow');
+      if (WindowObject <> nil) and (FDockHost.Root is TCommonCustomForm) and
+        ReadWindowBounds(WindowObject, Bounds) then
+      try
+        Form := TCommonCustomForm(FDockHost.Root);
+        Form.Position := TFormPosition.Designed;
+        Form.SetBoundsF(Bounds);
+        if JsonBoolean(WindowObject, 'maximized', False) then
+          Form.WindowState := TWindowState.wsMaximized;
+      except
+        on E: Exception do Log('main window bounds skipped: ' + E.ClassName);
+      end;
+      try
+        var Pages := FFactory.LoadBrowserPages(FFileName, JsonText(Root, 'browserSnapshot', ''));
+        if Pages <> '' then
+        begin
+          var Parsed := TJSONObject.ParseJSONValue(Pages);
+          if Parsed is TJSONArray then FBrowserPages := TJSONArray(Parsed)
+          else Parsed.Free;
+        end;
+      except
+        on E: Exception do Log('browser restore skipped: ' + E.ClassName);
+      end;
       Result := RestoreHost(FDockHost, Root, 'main');
       RestoredWindowCount := 0;
       if (Version >= 2) and Assigned(FOnCreateWindowHost) then
       begin
-        Windows := Root.GetValue<TJSONArray>('windows');
+        Windows := JsonArray(Root, 'windows');
         if Windows <> nil then
           for I := 0 to Windows.Count - 1 do
           begin
             if not (Windows.Items[I] is TJSONObject) then Continue;
             WindowObject := TJSONObject(Windows.Items[I]);
-            LeftValue := JsonSingle(WindowObject, 'left', 100);
-            TopValue := JsonSingle(WindowObject, 'top', 100);
-            Bounds := RectF(LeftValue, TopValue,
-              LeftValue + Max(400, JsonSingle(WindowObject, 'width', 1024)),
-              TopValue + Max(300, JsonSingle(WindowObject, 'height', 640)));
-            Host := FOnCreateWindowHost(Self, Bounds,
-              JsonBoolean(WindowObject, 'maximized', False));
-            if Host = nil then
-            begin
-              Log(Format('window %d skipped: host was not created', [I]));
-              Continue;
+            Host := nil;
+            try
+              { Validate before creating a visible window. A broken window must
+                not prevent later independent windows from being recovered. }
+              if not (WindowObject.GetValue('tabs') is TJSONArray) then
+                raise EConvertError.Create('window tabs array is missing or invalid');
+              if WindowObject.GetValue<TJSONArray>('tabs').Count = 0 then Continue;
+              if not ReadWindowBounds(WindowObject, Bounds) then
+                Bounds := RectF(100, 100, 1124, 740);
+              Host := FOnCreateWindowHost(Self, Bounds,
+                JsonBoolean(WindowObject, 'maximized', False));
+              if Host = nil then
+              begin
+                Log(Format('window %d skipped: host was not created', [I]));
+                Continue;
+              end;
+              if RestoreHost(Host, WindowObject, Format('window %d', [I])) then
+              begin
+                Inc(RestoredWindowCount);
+                Result := True;
+              end
+              else if Host.Root is TCommonCustomForm then
+                TCommonCustomForm(Host.Root).Close;
+            except
+              on E: Exception do
+              begin
+                if Host <> nil then
+                  if Host.TabCount > 0 then
+                  begin
+                    { Keep any documents already restored in this window. }
+                    Inc(RestoredWindowCount);
+                    Result := True;
+                  end
+                  else if Host.Root is TCommonCustomForm then
+                    TCommonCustomForm(Host.Root).Close;
+                Log(Format('window %d restore failed: %s: %s',
+                  [I, E.ClassName, E.Message]));
+              end;
             end;
-            if RestoreHost(Host, WindowObject, Format('window %d', [I])) then
-            begin
-              Inc(RestoredWindowCount);
-              Result := True;
-            end
-            else if Host.Root is TCommonCustomForm then
-              TCommonCustomForm(Host.Root).Close;
           end;
       end;
       Log(Format('restore success: version=%d windows=%d',
@@ -602,6 +709,7 @@ begin
       end;
     end;
   finally
+    FreeAndNil(FBrowserPages);
     Value.Free;
     FRestoring := False;
   end;

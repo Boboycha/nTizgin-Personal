@@ -16,7 +16,8 @@ type
     SchemaVersion: Integer;
     Status: TScriptBatchRunStatus;
     ScriptId: Integer;
-    ScriptName, ScriptBody: string;
+    ScriptName, ScriptBody, ResultFormat: string;
+    CurrentResultFormat: string; // View only. Never use for replay or persist as the run snapshot.
     StartedAt, FinishedAt: TDateTime;
     ParallelLimit: Integer;
     GlobalVariablesJson: string;

@@ -3,9 +3,9 @@
 interface
 
 uses
-  System.Classes, System.SysUtils, System.UITypes, FMX.Types,
+  System.Classes, System.SysUtils, System.Types, System.UITypes, FMX.Types,
   nbDocking.Types, nbSFTPClient, nbTextDocument,
-  NTizgin.FileEditor.Frame, NTizgin.UI.Shortcuts;
+  NTizgin.FileEditor.Frame, NTizgin.UI.Shortcuts, NTizgin.UI.Appearance;
 
 type
   TNTizginFileEditorLayoutEvent = procedure(Sender: TObject;
@@ -16,10 +16,13 @@ type
   private type
     TTransferState = (tsIdle, tsDownloading, tsUploading);
   private
+    FGlassEnabled: Boolean;
     FFrame: TNTizginFileEditorFrame;
     FDocument: TnbTextDocument;
     FClient: TnbSFTPClient;
     FRemotePath: string;
+    FLoaded: Boolean;
+    FUploadingText: string;
     FTempFile: string;
     FTransferState: TTransferState;
     FExpanded: Boolean;
@@ -48,11 +51,15 @@ type
     procedure SetExpanded(AValue: Boolean);
     function GetModified: Boolean;
     class function LanguageForPath(const APath: string): string; static;
+  protected
+    procedure StartDownload(const ALocalPath: string); virtual;
+    procedure StartUpload(const ALocalPath: string); virtual;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure OpenRemoteFile(const AInfo: TnbSFTPConnectionInfo;
       const ARemotePath: string);
+    procedure SetGlass(EnabledGlass: Boolean);
     procedure ApplyColors(ABackground, ASurface, AText,
       AAccent: TAlphaColor);
     procedure SetFontSize(AFontSize: Single);
@@ -203,6 +210,8 @@ begin
     Exit;
   end;
 
+  FLoaded := False;
+  FFrame.SaveButton.Visible := False;
   FRemotePath := ARemotePath;
   CreateGUID(Id);
   if (FTempFile <> '') and TFile.Exists(FTempFile) then
@@ -218,9 +227,23 @@ begin
   FFrame.CodeEditor.ReadOnly := True;
   FTransferState := tsDownloading;
   SetStatus('Подключение...');
-  ConfigureClient(AInfo);
-  FClient.Connect;
   UpdateCommands;
+  try
+    ConfigureClient(AInfo);
+    StartDownload(FTempFile);
+  except
+    on E: Exception do HandleError(Self, E.Message);
+  end;
+end;
+
+procedure TNTizginFileEditorPane.StartDownload(const ALocalPath: string);
+begin
+  FClient.Connect;
+end;
+
+procedure TNTizginFileEditorPane.StartUpload(const ALocalPath: string);
+begin
+  FClient.Upload(ALocalPath, FRemotePath);
 end;
 
 procedure TNTizginFileEditorPane.HandleConnected(Sender: TObject);
@@ -237,6 +260,7 @@ end;
 procedure TNTizginFileEditorPane.HandleError(Sender: TObject;
   const AMsg: string);
 begin
+  FUploadingText := '';
   FTransferState := tsIdle;
   SetStatus('Ошибка: ' + AMsg);
   UpdateCommands;
@@ -247,6 +271,7 @@ procedure TNTizginFileEditorPane.HandleTransferDone(Sender: TObject;
 var
   Bytes: TBytes;
 begin
+  if APath <> FRemotePath then Exit;
   try
     case FTransferState of
       tsDownloading:
@@ -258,6 +283,7 @@ begin
           FDocument.ReadOnly := True;
           FFrame.CodeEditor.ReadOnly := True;
           FFrame.CodeEditor.RefreshDocument;
+          FLoaded := True;
           if FDocument.LineEnding = leCRLF then
             SetStatus('Только чтение (CRLF)')
           else
@@ -265,14 +291,18 @@ begin
         end;
       tsUploading:
         begin
-          FDocument.MarkClean;
-          SetStatus('Сохранено');
+          FDocument.MarkClean(FUploadingText);
+          if FDocument.Modified then
+            SetStatus('Есть новые несохранённые изменения')
+          else
+            SetStatus('Сохранено');
         end;
     end;
   except
     on E: Exception do
       SetStatus('Ошибка файла: ' + E.Message);
   end;
+  FUploadingText := '';
   FTransferState := tsIdle;
   UpdateCommands;
 end;
@@ -294,6 +324,7 @@ begin
 end;
 procedure TNTizginFileEditorPane.HandleEdit(Sender: TObject);
 begin
+  if not FLoaded or (FTransferState <> tsIdle) then Exit;
   FDocument.ReadOnly := False;
   FFrame.CodeEditor.ReadOnly := False;
   FFrame.SaveButton.Visible := True;
@@ -305,16 +336,18 @@ end;
 
 procedure TNTizginFileEditorPane.HandleSave(Sender: TObject);
 begin
-  if (FTransferState <> tsIdle) or not FDocument.Modified then
+  if not FLoaded or (FTransferState <> tsIdle) or not FDocument.Modified then
     Exit;
   try
+    FUploadingText := FDocument.Text;
     TFile.WriteAllBytes(FTempFile, FDocument.Encode);
     FTransferState := tsUploading;
     SetStatus('Сохранение...');
-    FClient.Upload(FTempFile, FRemotePath);
+    StartUpload(FTempFile);
   except
     on E: Exception do
     begin
+      FUploadingText := '';
       FTransferState := tsIdle;
       SetStatus('Ошибка сохранения: ' + E.Message);
     end;
@@ -346,6 +379,7 @@ end;
 
 procedure TNTizginFileEditorPane.HandleClose(Sender: TObject);
 begin
+  if FTransferState <> tsIdle then Exit;
   if FDocument.Modified then
   begin
     SetStatus('Сохраните изменения перед закрытием');
@@ -387,8 +421,8 @@ end;
 procedure TNTizginFileEditorPane.UpdateCommands;
 begin
   FFrame.EditButton.Enabled := (FTransferState = tsIdle) and
-    FDocument.ReadOnly and (FRemotePath <> '');
-  FFrame.SaveButton.Enabled := (FTransferState = tsIdle) and
+    FDocument.ReadOnly and FLoaded;
+  FFrame.SaveButton.Enabled := FLoaded and (FTransferState = tsIdle) and
     FDocument.Modified;
   FFrame.ExpandButton.Enabled := FTransferState = tsIdle;
   FFrame.CloseButton.Enabled := FTransferState = tsIdle;
@@ -411,6 +445,13 @@ begin
   Result := '';
 end;
 
+procedure TNTizginFileEditorPane.SetGlass(EnabledGlass: Boolean);
+begin
+  FGlassEnabled := EnabledGlass;
+  if EnabledGlass then FFrame.CodeEditor.BackgroundAlpha := GlassContentAlpha
+  else FFrame.CodeEditor.BackgroundAlpha := 255;
+end;
+
 procedure TNTizginFileEditorPane.ApplyColors(ABackground, ASurface, AText,
   AAccent: TAlphaColor);
 var
@@ -421,6 +462,12 @@ begin
   FText := AText;
   FAccent := AAccent;
   ApplyNTizginDockPaneChrome(Self, ABackground, ASurface, AText);
+  if FGlassEnabled then
+  begin
+    Fill.Color := 0;
+    HeaderBgColor := AText and $FFFFFF;
+    Padding.Rect := RectF(5,5,5,5);
+  end;
   FFrame.FileNameLabel.TextSettings.FontColor := AText;
   FFrame.StatusLabel.TextSettings.FontColor := AText;
   Palette := TnbCodeEditorPalette.Default;

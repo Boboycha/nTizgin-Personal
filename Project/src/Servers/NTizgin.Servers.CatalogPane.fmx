@@ -1,0 +1,680 @@
+﻿object NTizginServerCatalogPane: TNTizginServerCatalogPane
+  Width = 900
+  Height = 560
+  object ServersDockPane: TnbDockingPaneHost
+    Align = Client
+    Size.Width = 1105.000000000000000000
+    Size.Height = 767.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    BackgroundColor = claNull
+    TabBarColor = xFFE5E5E5
+    TabBarSize = 44.000000000000000000
+    TabActiveColor = claWhite
+    TabInactiveColor = xFFD0D0D0
+    TabHoverColor = xFFEEEEEE
+    TabTextColor = xFF202020
+    AccentColor = xFF3D6FB5
+    SplitterSize = 4.000000000000000000
+    SplitterColor = claNull
+    AutoMatchBg = False
+    object ServerGroupsDockPanel: TnbDockingPaneContent
+      Align = Left
+      Fill.Color = xFF2A2A2A
+      Margins.Left = 3.000000000000000000
+      Margins.Top = 3.000000000000000000
+      Margins.Right = 3.000000000000000000
+      Margins.Bottom = 3.000000000000000000
+      Position.X = 3.000000000000000000
+      Position.Y = 3.000000000000000000
+      Size.Width = 289.824188232421900000
+      Size.Height = 761.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF818181
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      Caption = #1043#1088#1091#1087#1087#1099
+      HeaderDragEnabled = False
+      AllowResize = [rsHorizontal]
+      MinPaneWidth = 50.000000000000000000
+      MinPaneHeight = 50.000000000000000000
+      CanClosePane = False
+      ShowCloseButton = False
+      HeaderActions = <
+        item
+          Id = 'group-add'
+          Glyph = 'plus'
+          Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1075#1088#1091#1087#1087#1091
+          Action = ActGroupAdd
+        end
+        item
+          Id = 'group-add-child'
+          Glyph = 'folder'
+          Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1076#1086#1095#1077#1088#1085#1102#1102' '#1075#1088#1091#1087#1087#1091
+          Action = ActGroupAddChild
+        end
+        item
+          Id = 'group-rename'
+          Glyph = 'edit'
+          Hint = #1055#1077#1088#1077#1080#1084#1077#1085#1086#1074#1072#1090#1100' '#1075#1088#1091#1087#1087#1091
+          Action = ActGroupRename
+        end
+        item
+          Id = 'group-delete'
+          Glyph = 'delete'
+          Hint = #1059#1076#1072#1083#1080#1090#1100' '#1075#1088#1091#1087#1087#1091
+          Action = ActGroupDelete
+        end>
+      object GroupsPanel: TLayout
+        Align = Client
+        Size.Width = 289.824188232421900000
+        Size.Height = 729.000000000000000000
+        Size.PlatformDefault = False
+        object GroupsList: TUniListView
+          Align = Client
+          ClipChildren = True
+          Size.Width = 289.824188232421900000
+          Size.Height = 729.000000000000000000
+          Size.PlatformDefault = False
+          ViewMode = uvmList
+          Columns = <
+            item
+              LayoutID = '{2520E849-F054-440A-B018-7B527FE46BD0}'
+              FieldName = 'name'
+              Caption = 'Name'
+              Width = 140.000000000000000000
+              MinWidth = 180.000000000000000000
+              MaxWidth = 600.000000000000000000
+              WidthMode = ucwmFill
+            end>
+          ColorRules = <>
+          Actions = <
+            item
+              Name = 'edit'
+              Caption = 'Edit'
+              Icon = uviEdit
+              Width = 30.000000000000000000
+            end
+            item
+              Name = 'delete'
+              Caption = 'Delete'
+              Icon = uviDelete
+              Width = 30.000000000000000000
+            end>
+          CardTemplate.IconSize = 20.000000000000000000
+          CardTemplate.IconBoxSize = 40.000000000000000000
+          CardTemplate.InnerPadding = 12.000000000000000000
+          CardTemplate.TextGap = 3.000000000000000000
+          CardTemplate.MaxCardHeight = 240.000000000000000000
+          CardTemplate.TitleField = 'title'
+          CardTemplate.TextField = 'text'
+          CardTemplate.DetailField = 'detail'
+          CardTemplate.IconField = 'icon'
+          CardTemplate.StatusField = 'status'
+          ListHeaderHeight = 36.000000000000000000
+          ListRowHeight = 34.000000000000000000
+          ListFilterHeight = 28.000000000000000000
+          ListFooterHeight = 32.000000000000000000
+          TreeMode = True
+          CardTreeRootCaption = 'Root'
+          CardTreeExplorerParentEmphasis = 0.079999998211860660
+          CardTreeParentBackgroundColor = xFFC4CCD0
+          CardTreeNavigationIconColor = xFF32364A
+          CardTreeNavigationIconSize = 18.000000000000000000
+          CardTreeHierarchyIndent = 24.000000000000000000
+          CardTreeHierarchySpacing = 8.000000000000000000
+          CardTreeBreadcrumbHeight = 36.000000000000000000
+          CardTreeBreadcrumbSpacing = 8.000000000000000000
+          CardTreeBreadcrumbTextColor = xFF707583
+          CardTreeBreadcrumbHotColor = xFF32364A
+          CardTreeBreadcrumbSeparator = #8250
+          TreeKeyField = 'id'
+          TreeParentField = 'parentid'
+          TreeColumn = 'name'
+          TreeIndent = 18.000000000000000000
+          TreeHasChildrenField = 'has_children'
+          CardMinWidth = 260.000000000000000000
+          CardMaxWidth = 420.000000000000000000
+          CardWidth = 300.000000000000000000
+          CardHeight = 72.000000000000000000
+          HorizontalGap = 10.000000000000000000
+          VerticalGap = 10.000000000000000000
+          ContentPadding = 10.000000000000000000
+          CornerRadius = 8.000000000000000000
+          PanThreshold = 5.000000000000000000
+          SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+          ThemeName = 'Termius Light'
+          FontSize = 12.000000000000000000
+          TitleFontSize = 15.000000000000000000
+          DetailFontSize = 12.000000000000000000
+          BackgroundColor = xFFD5DDE0
+          CardColor = xFFD1D9DC
+          CardHotColor = xFFC8D0D4
+          CardSelectedColor = xA4606574
+          TextColor = xFF32364A
+          SecondaryTextColor = xFF707583
+          AccentColor = xFF32364A
+          HeaderColor = xFFCAD3D6
+          AlternateRowColor = xFFCED7DA
+          FooterColor = xFFCCD5D8
+          GridColor = xFFA3ADB1
+          OnItemClick = GroupsListItemClick
+        end
+      end
+    end
+    object ServerBodyDockPanel: TnbDockingPaneContent
+      Align = Left
+      Fill.Color = xFF2A2A2A
+      Margins.Left = 3.000000000000000000
+      Margins.Top = 3.000000000000000000
+      Margins.Right = 3.000000000000000000
+      Margins.Bottom = 3.000000000000000000
+      Position.X = 298.824188232421900000
+      Position.Y = 3.000000000000000000
+      Size.Width = 680.507080078125000000
+      Size.Height = 761.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF424242
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      Caption = #1057#1077#1088#1074#1077#1088#1099
+      HeaderDragEnabled = False
+      AllowResize = []
+      MinPaneWidth = 180.000000000000000000
+      MinPaneHeight = 50.000000000000000000
+      CanClosePane = False
+      ShowCloseButton = False
+      HeaderContent = ServerHeaderContent
+      HeaderActions = <
+        item
+          Id = 'server-sort-desc'
+          Glyph = 'down'
+          Hint = #1057#1086#1088#1090#1080#1088#1086#1074#1072#1090#1100' '#1087#1086' '#1091#1073#1099#1074#1072#1085#1080#1102
+          Action = ActSortDescending
+        end
+        item
+          Id = 'server-sort-asc'
+          Glyph = 'up'
+          Hint = #1057#1086#1088#1090#1080#1088#1086#1074#1072#1090#1100' '#1087#1086' '#1074#1086#1079#1088#1072#1089#1090#1072#1085#1080#1102
+          Action = ActSortAscending
+        end
+        item
+          Id = 'server-add'
+          Glyph = 'plus'
+          Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1089#1077#1088#1074#1077#1088
+          Action = ActServerAdd
+        end
+        item
+          Id = 'server-edit'
+          Glyph = 'edit'
+          Hint = #1048#1079#1084#1077#1085#1080#1090#1100' '#1089#1077#1088#1074#1077#1088
+          Action = ActServerEdit
+        end
+        item
+          Id = 'server-delete'
+          Glyph = 'delete'
+          Hint = #1059#1076#1072#1083#1080#1090#1100' '#1089#1077#1088#1074#1077#1088
+          Action = ActServerDelete
+        end
+        item
+          Id = 'toggle-groups'
+          Glyph = 'back'
+          Side = hasLeft
+          Action = ActToggleGroups
+        end>
+      object ServerList: TUniListView
+        Align = Client
+        ClipChildren = True
+        Size.Width = 680.507080078125000000
+        Size.Height = 728.000000000000000000
+        Size.PlatformDefault = False
+        Columns = <
+          item
+            LayoutID = '{7C45CE31-7DEE-446A-8332-F7CE63F2F345}'
+            FieldName = 'name'
+            Caption = 'Name'
+            Width = 140.000000000000000000
+            MinWidth = 180.000000000000000000
+            MaxWidth = 600.000000000000000000
+            WidthMode = ucwmFill
+          end
+          item
+            LayoutID = '{9ABB8506-DBD8-44E4-87DA-8325039DC893}'
+            FieldName = 'status'
+            Caption = 'Status'
+            Width = 140.000000000000000000
+            MinWidth = 60.000000000000000000
+            MaxWidth = 600.000000000000000000
+          end
+          item
+            LayoutID = '{9C9F1E39-C7A5-44D1-A256-1E1A46128E79}'
+            FieldName = 'latency_ms'
+            Caption = 'Latency'
+            Width = 90.000000000000000000
+            MinWidth = 60.000000000000000000
+            MaxWidth = 600.000000000000000000
+            DataType = ucdtInteger
+            Alignment = Trailing
+          end>
+        ColorRules = <>
+        Actions = <
+          item
+            Name = 'edit'
+            Caption = 'Edit'
+            Icon = uviEdit
+            Width = 30.000000000000000000
+            Action = ActServerEdit
+          end
+          item
+            Name = 'delete'
+            Caption = 'Delete'
+            Icon = uviDelete
+            Width = 30.000000000000000000
+            Action = ActServerDelete
+          end>
+        ActionVisibility = uavOnHover
+        CardTemplate.IconSize = 20.000000000000000000
+        CardTemplate.IconBoxSize = 40.000000000000000000
+        CardTemplate.InnerPadding = 12.000000000000000000
+        CardTemplate.TextGap = 3.000000000000000000
+        CardTemplate.SelectableText = False
+        CardTemplate.MaxCardHeight = 240.000000000000000000
+        CardTemplate.TitleField = 'title'
+        CardTemplate.TextField = 'text'
+        CardTemplate.DetailField = 'detail'
+        CardTemplate.IconField = 'icon'
+        CardTemplate.StatusField = 'status'
+        ListHeaderHeight = 36.000000000000000000
+        ListRowHeight = 34.000000000000000000
+        ListFilterHeight = 28.000000000000000000
+        ListFooterHeight = 32.000000000000000000
+        CardTreeRootCaption = 'Root'
+        CardTreeExplorerParentEmphasis = 0.079999998211860660
+        CardTreeParentBackgroundColor = xFFC4CCD0
+        CardTreeNavigationIconColor = xFF32364A
+        CardTreeNavigationIconSize = 18.000000000000000000
+        CardTreeHierarchyIndent = 24.000000000000000000
+        CardTreeHierarchySpacing = 8.000000000000000000
+        CardTreeBreadcrumbHeight = 36.000000000000000000
+        CardTreeBreadcrumbSpacing = 8.000000000000000000
+        CardTreeBreadcrumbTextColor = xFF707583
+        CardTreeBreadcrumbHotColor = xFF32364A
+        CardTreeBreadcrumbSeparator = #8250
+        TreeKeyField = 'id'
+        TreeParentField = 'parent_id'
+        TreeColumn = 'name'
+        TreeIndent = 18.000000000000000000
+        TreeHasChildrenField = 'has_children'
+        CardMinWidth = 260.000000000000000000
+        CardMaxWidth = 420.000000000000000000
+        CardWidth = 300.000000000000000000
+        CardHeight = 72.000000000000000000
+        HorizontalGap = 10.000000000000000000
+        VerticalGap = 10.000000000000000000
+        ContentPadding = 10.000000000000000000
+        CornerRadius = 8.000000000000000000
+        PanThreshold = 5.000000000000000000
+        SearchOptions = [soIgnoreCase, soVisibleColumnsOnly, soWrapAround, soRespectFilters]
+        ThemeName = 'Termius Light'
+        FontSize = 12.000000000000000000
+        TitleFontSize = 15.000000000000000000
+        DetailFontSize = 12.000000000000000000
+        BackgroundColor = xFFD5DDE0
+        CardColor = xFFD1D9DC
+        CardHotColor = xFFC8D0D4
+        CardSelectedColor = xA4606574
+        TextColor = xFF32364A
+        SecondaryTextColor = xFF707583
+        AccentColor = xFF32364A
+        HeaderColor = xFFCAD3D6
+        AlternateRowColor = xFFCED7DA
+        FooterColor = xFFCCD5D8
+        GridColor = xFFA3ADB1
+        OnItemClick = ServerListItemClick
+      end
+      object ServerHeaderContent: TLayout
+        Align = MostTop
+        HitTest = True
+        Margins.Left = 4.000000000000000000
+        Margins.Right = 4.000000000000000000
+        Position.X = 4.000000000000000000
+        Size.Width = 672.507080078125000000
+        Size.Height = 33.000000000000000000
+        Size.PlatformDefault = False
+        TabOrder = 0
+        object Rectangle1: TRectangle
+          Align = Client
+          Fill.Kind = None
+          Margins.Left = 2.000000000000000000
+          Margins.Top = 2.000000000000000000
+          Margins.Right = 2.000000000000000000
+          Margins.Bottom = 2.000000000000000000
+          Size.Width = 0.000000000000000000
+          Size.Height = 28.000000000000000000
+          Size.PlatformDefault = False
+          Stroke.Color = xA1808080
+          object SearchEdit: TComboEdit
+            Touch.InteractiveGestures = [LongTap, DoubleTap]
+            Align = Client
+            StyleLookup = 'transparentedit'
+            TabOrder = 0
+            ItemHeight = 19.000000000000000000
+            ItemIndex = -1
+            Size.Width = 489.421936035156300000
+            Size.Height = 29.000000000000000000
+            Size.PlatformDefault = False
+          end
+          object ServerHistoryButton: TnbVectorButton
+            Action = ActServerSearchHistory
+            Align = Right
+            Margins.Right = 1.000000000000000000
+            ShowHint = True
+            Size.Width = 26.000000000000000000
+            Size.Height = 26.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 1
+            IconName = 'down'
+            IconSize = 18.000000000000000000
+          end
+        end
+      end
+    end
+    object ServerEditDockPanel: TnbDockingPaneContent
+      Align = Client
+      Fill.Color = xFF2A2A2A
+      Margins.Left = 3.000000000000000000
+      Margins.Top = 3.000000000000000000
+      Margins.Right = 3.000000000000000000
+      Margins.Bottom = 3.000000000000000000
+      Size.Width = 116.668701171875000000
+      Size.Height = 761.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFF424242
+      XRadius = 4.000000000000000000
+      YRadius = 4.000000000000000000
+      Caption = #1056#1077#1076#1072#1082#1090#1086#1088
+      HeaderDragEnabled = False
+      AllowResize = [rsHorizontal]
+      MinPaneWidth = 50.000000000000000000
+      MinPaneHeight = 50.000000000000000000
+      CanClosePane = False
+      ShowCloseButton = False
+      HeaderActions = <
+        item
+          Id = 'server-save'
+          Glyph = 'save'
+          Hint = #1057#1086#1093#1088#1072#1085#1080#1090#1100
+          Action = ActSave
+        end
+        item
+          Id = 'server-cancel'
+          Glyph = 'delete'
+          Hint = #1054#1090#1084#1077#1085#1072
+          Action = ActCancel
+        end
+        item
+          Id = 'close'
+          Glyph = 'x'
+          Hint = 'Close'
+          Action = ActCancel
+        end>
+      object EditorPanel: TLayout
+        Align = Client
+        Size.Width = 116.668701171875000000
+        Size.Height = 729.000000000000000000
+        Size.PlatformDefault = False
+        object EditorTitleLabel: TLabel
+          Align = Top
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          Text = #1056#1077#1076#1072#1082#1090#1086#1088' '#1089#1077#1088#1074#1077#1088#1072
+        end
+        object NameEdit: TEdit
+          Touch.InteractiveGestures = [LongTap, DoubleTap]
+          Align = Top
+          Position.Y = 40.000000000000000000
+          Margins.Top = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          TextPrompt = #1053#1072#1079#1074#1072#1085#1080#1077
+        end
+        object HostEdit: TEdit
+          Touch.InteractiveGestures = [LongTap, DoubleTap]
+          Align = Top
+          Position.Y = 80.000000000000000000
+          Margins.Top = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          TextPrompt = 'Host'
+        end
+        object PortEdit: TEdit
+          Touch.InteractiveGestures = [LongTap, DoubleTap]
+          Align = Top
+          Text = '22'
+          Position.Y = 120.000000000000000000
+          Margins.Top = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          TextPrompt = 'Port'
+        end
+        object UsernameEdit: TEdit
+          Touch.InteractiveGestures = [LongTap, DoubleTap]
+          Align = Top
+          Position.Y = 160.000000000000000000
+          Margins.Top = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          TextPrompt = 'Username'
+        end
+        object GroupCombo: TComboBox
+          Align = Top
+          Margins.Top = 8.000000000000000000
+          Position.Y = 200.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+        end
+        object AuthTypeCombo: TComboBox
+          Align = Top
+          Items.Strings = (
+            #1055#1072#1088#1086#1083#1100
+            'SSH-'#1082#1083#1102#1095)
+          Margins.Top = 8.000000000000000000
+          Position.Y = 240.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          OnChange = AuthTypeComboChange
+        end
+        object PasswordEdit: TEdit
+          Touch.InteractiveGestures = [LongTap, DoubleTap]
+          Align = Top
+          Password = True
+          Position.Y = 280.000000000000000000
+          Margins.Top = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          TextPrompt = 'Password'
+        end
+        object PublicKeyHintLabel: TLabel
+          Align = Top
+          Margins.Top = 8.000000000000000000
+          Position.Y = 320.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 20.000000000000000000
+          Size.PlatformDefault = False
+          Text = 'SSH-'#1082#1083#1102#1095
+        end
+        object ServerKeyCombo: TComboBox
+          Align = Top
+          Margins.Top = 4.000000000000000000
+          Position.Y = 344.000000000000000000
+          Size.Width = 324.000000000000000000
+          Size.Height = 32.000000000000000000
+          Size.PlatformDefault = False
+          Visible = False
+        end
+        object NotesMemo: TMemo
+          Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+          DataDetectorTypes = []
+          Align = Client
+          Margins.Top = 8.000000000000000000
+          Margins.Bottom = 8.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 293.000000000000000000
+          Size.PlatformDefault = False
+          Viewport.Width = 112.700000000000000000
+          Viewport.Height = 289.000000000000000000
+        end
+        object SaveButton: TnbVectorButton
+          Action = ActSave
+          Align = Bottom
+          ImageIndex = -1
+          Margins.Top = 4.000000000000000000
+          Position.Y = 653.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 36.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Trimming = None
+          IconName = 'save'
+          IconSize = 18.000000000000000000
+          IconMargin = 8.000000000000000000
+        end
+        object CancelButton: TnbVectorButton
+          Action = ActCancel
+          Align = Bottom
+          ImageIndex = -1
+          Margins.Top = 4.000000000000000000
+          Position.Y = 693.000000000000000000
+          Size.Width = 116.668701171875000000
+          Size.Height = 36.000000000000000000
+          Size.PlatformDefault = False
+          TextSettings.Trimming = None
+          IconName = 'close'
+          IconSize = 18.000000000000000000
+          IconMargin = 8.000000000000000000
+        end
+      end
+    end
+  end
+  object ServerContextMenu: TPopupMenu
+    Left = 600
+    Top = 528
+    object ServerMenuOpen: TMenuItem
+      Action = ActServerOpen
+      ImageIndex = -1
+    end
+    object ServerMenuEdit: TMenuItem
+      Action = ActServerEdit
+      ImageIndex = -1
+    end
+    object ServerMenuDuplicate: TMenuItem
+      Action = ActServerDuplicate
+      ImageIndex = -1
+    end
+    object ServerMenuDelete: TMenuItem
+      Action = ActServerDelete
+      ImageIndex = -1
+    end
+  end
+  object PaneActions: TActionList
+    object ActServerAdd: TAction
+      Category = 'Servers'
+      Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1083#1086#1082#1072#1083#1100#1085#1099#1081' '#1089#1077#1088#1074#1077#1088
+      OnExecute = AddServerButtonClick
+    end
+    object ActServerOpen: TAction
+      Category = 'Servers'
+      Text = #1054#1090#1082#1088#1099#1090#1100' '#1090#1077#1088#1084#1080#1085#1072#1083
+      OnUpdate = ServerSelectionActionUpdate
+    end
+    object ActServerEdit: TAction
+      Category = 'Servers'
+      Text = #1048#1079#1084#1077#1085#1080#1090#1100
+      Hint = #1048#1079#1084#1077#1085#1080#1090#1100' '#1074#1099#1073#1088#1072#1085#1085#1099#1081' '#1089#1077#1088#1074#1077#1088
+      OnExecute = EditServerButtonClick
+      OnUpdate = ServerSelectionActionUpdate
+    end
+    object ActServerSearchHistory: TAction
+      Category = 'Servers'
+      Hint = #1055#1086#1082#1072#1079#1072#1090#1100' '#1080#1089#1090#1086#1088#1080#1102' '#1087#1086#1080#1089#1082#1072
+    end
+    object ActServerFavorite: TAction
+      Category = 'Servers'
+      Text = #1048#1079#1073#1088#1072#1085#1085#1086#1077
+      Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1080#1083#1080' '#1091#1073#1088#1072#1090#1100' '#1080#1079' '#1080#1079#1073#1088#1072#1085#1085#1086#1075#1086
+      OnExecute = ServerFavoriteExecute
+    end
+    object ActServerDuplicate: TAction
+      Category = 'Servers'
+      Text = #1044#1091#1073#1083#1080#1088#1086#1074#1072#1090#1100
+      OnExecute = DuplicateServerExecute
+      OnUpdate = ServerSelectionActionUpdate
+    end
+    object ActServerDelete: TAction
+      Category = 'Servers'
+      Text = #1059#1076#1072#1083#1080#1090#1100
+      Hint = #1059#1076#1072#1083#1080#1090#1100' '#1074#1099#1073#1088#1072#1085#1085#1099#1081' '#1089#1077#1088#1074#1077#1088
+      OnExecute = DeleteServerButtonClick
+      OnUpdate = ServerSelectionActionUpdate
+    end
+    object ActSortAscending: TAction
+      Category = 'Servers'
+      Hint = #1057#1086#1088#1090#1080#1088#1086#1074#1072#1090#1100' '#1087#1086' '#1074#1086#1079#1088#1072#1089#1090#1072#1085#1080#1102
+      OnExecute = SortAscendingExecute
+    end
+    object ActSortDescending: TAction
+      Category = 'Servers'
+      Hint = #1057#1086#1088#1090#1080#1088#1086#1074#1072#1090#1100' '#1087#1086' '#1091#1073#1099#1074#1072#1085#1080#1102
+      OnExecute = SortDescendingExecute
+    end
+    object ActToggleGroups: TAction
+      Category = 'Groups'
+      Hint = #1055#1086#1082#1072#1079#1072#1090#1100' '#1080#1083#1080' '#1089#1082#1088#1099#1090#1100' '#1075#1088#1091#1087#1087#1099' '#1089#1077#1088#1074#1077#1088#1086#1074
+      OnExecute = ToggleGroupsActionExecute
+    end
+    object ActGroupAdd: TAction
+      Category = 'Groups'
+      Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1075#1088#1091#1087#1087#1091' '#1089#1077#1088#1074#1077#1088#1086#1074
+      OnExecute = AddGroupButtonClick
+    end
+    object ActGroupAddChild: TAction
+      Category = 'Groups'
+      Hint = #1044#1086#1073#1072#1074#1080#1090#1100' '#1076#1086#1095#1077#1088#1085#1102#1102' '#1075#1088#1091#1087#1087#1091
+      OnExecute = AddChildGroupButtonClick
+      OnUpdate = GroupSelectionActionUpdate
+    end
+    object ActGroupRename: TAction
+      Category = 'Groups'
+      Hint = #1055#1077#1088#1077#1080#1084#1077#1085#1086#1074#1072#1090#1100' '#1074#1099#1073#1088#1072#1085#1085#1091#1102' '#1075#1088#1091#1087#1087#1091
+      OnExecute = RenameGroupButtonClick
+      OnUpdate = GroupSelectionActionUpdate
+    end
+    object ActGroupDelete: TAction
+      Category = 'Groups'
+      Hint = #1059#1076#1072#1083#1080#1090#1100' '#1074#1099#1073#1088#1072#1085#1085#1091#1102' '#1075#1088#1091#1087#1087#1091
+      OnExecute = DeleteGroupButtonClick
+      OnUpdate = GroupSelectionActionUpdate
+    end
+    object ActSave: TAction
+      Category = 'Editor'
+      Text = #1057#1086#1093#1088#1072#1085#1080#1090#1100
+      Hint = #1057#1086#1093#1088#1072#1085#1080#1090#1100' '#1089#1077#1088#1074#1077#1088
+      OnExecute = SaveButtonClick
+      OnUpdate = EditorActionUpdate
+    end
+    object ActCancel: TAction
+      Category = 'Editor'
+      Text = #1054#1090#1084#1077#1085#1072
+      Hint = #1054#1090#1084#1077#1085#1080#1090#1100' '#1088#1077#1076#1072#1082#1090#1080#1088#1086#1074#1072#1085#1080#1077
+      OnExecute = CancelButtonClick
+      OnUpdate = EditorActionUpdate
+    end
+  end
+end

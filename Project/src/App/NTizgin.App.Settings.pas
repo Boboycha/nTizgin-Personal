@@ -3,9 +3,13 @@
 interface
 
 uses
+  NTizgin.App.Language,
   System.Generics.Collections;
 
 type
+  TNTizginAppearanceMode = (amClassic, amThemeGlass, amAmber, amAurora, amOrchid);
+
+
   TNTizginMachineConfig = class
   private
     FUpdateManifestUrl: string;
@@ -22,7 +26,9 @@ type
   private
     FLastSub: string;
     FLastUsername: string;
+    FAppearanceMode: TNTizginAppearanceMode;
     FAppThemeFile: string;
+    FUILanguage: TUILanguage;
     FUIScale: Single;
     FSFTPPathHistory: TDictionary<string, TArray<string>>;
     FFileName: string;
@@ -37,7 +43,9 @@ type
 
     property LastSub: string read FLastSub write FLastSub;
     property LastUsername: string read FLastUsername write FLastUsername;
+    property AppearanceMode: TNTizginAppearanceMode read FAppearanceMode write FAppearanceMode;
     property AppThemeFile: string read FAppThemeFile write FAppThemeFile;
+    property UILanguage: TUILanguage read FUILanguage write FUILanguage;
     property UIScale: Single read FUIScale write FUIScale;
     property FileName: string read FFileName;
   end;
@@ -57,6 +65,10 @@ const
   JSON_LAST_SUB = 'lastSub';
   JSON_LAST_USERNAME = 'lastUsername';
   JSON_APP_THEME_FILE = 'appThemeFile';
+  JSON_APPEARANCE = 'appearanceMode';
+  AppearanceNames: array[TNTizginAppearanceMode] of string =
+    ('classic', 'glass', 'glass-amber', 'glass-aurora', 'glass-orchid');
+  JSON_UI_LANGUAGE = 'uiLanguage';
   JSON_UI_SCALE = 'uiScale';
   JSON_SFTP_PATH_HISTORY = 'sftpPathHistory';
 
@@ -96,11 +108,13 @@ begin
   end;
 end;
 
+
 constructor TNTizginUserSettings.Create;
 begin
   inherited Create;
   FFileName := NTizginConfigFile(SETTINGS_FILE_NAME);
   FSFTPPathHistory := TDictionary<string, TArray<string>>.Create;
+  FUILanguage := ulRussian;
   FUIScale := 1.0;
 end;
 
@@ -123,6 +137,8 @@ begin
   FLastSub := '';
   FLastUsername := '';
   FAppThemeFile := '';
+  FAppearanceMode := amClassic;
+  FUILanguage := ulRussian;
   FUIScale := 1.0;
   FSFTPPathHistory.Clear;
   if not TFile.Exists(FFileName) then
@@ -139,6 +155,12 @@ begin
       FLastUsername := Obj.GetValue<string>(JSON_LAST_USERNAME);
     if Obj.GetValue(JSON_APP_THEME_FILE) <> nil then
       FAppThemeFile := Obj.GetValue<string>(JSON_APP_THEME_FILE);
+    if Obj.GetValue(JSON_APPEARANCE) is TJSONString then
+      for var Mode := Low(TNTizginAppearanceMode) to High(TNTizginAppearanceMode) do
+        if Obj.GetValue(JSON_APPEARANCE).Value = AppearanceNames[Mode] then
+          FAppearanceMode := Mode;
+    if Obj.GetValue(JSON_UI_LANGUAGE) is TJSONString then
+      FUILanguage := ParseLanguage(Obj.GetValue(JSON_UI_LANGUAGE).Value);
     if Obj.GetValue(JSON_UI_SCALE) <> nil then
       FUIScale := Obj.GetValue<Single>(JSON_UI_SCALE);
     if (FUIScale < 1.0) or (FUIScale > 2.0) then
@@ -175,6 +197,8 @@ begin
       Obj.AddPair(JSON_LAST_USERNAME, FLastUsername);
     if FAppThemeFile <> '' then
       Obj.AddPair(JSON_APP_THEME_FILE, FAppThemeFile);
+    Obj.AddPair(JSON_APPEARANCE, AppearanceNames[FAppearanceMode]);
+    Obj.AddPair(JSON_UI_LANGUAGE, LanguageCodes[FUILanguage]);
     Obj.AddPair(JSON_UI_SCALE, TJSONNumber.Create(FUIScale));
     HistoryObj := TJSONObject.Create;
     for Pair in FSFTPPathHistory do

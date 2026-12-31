@@ -3,13 +3,15 @@
 interface
 
 uses
+  NTizgin.App.Language,
   System.Classes, System.SysUtils, System.Actions, System.UITypes, System.Rtti,
   System.Generics.Collections, System.RegularExpressions, System.IOUtils, System.JSON, FMX.Types, FMX.Controls,
-  FMX.Forms, FMX.Layouts, FMX.StdCtrls, FMX.Edit, FMX.ListBox, FMX.ActnList, FMX.Objects,
+  FMX.Forms, FMX.Menus, FMX.Layouts, FMX.StdCtrls, FMX.Edit, FMX.ListBox, FMX.ActnList, FMX.Objects, FMX.SpinBox,
   UniList.Control, UniList.Items, UniList.Columns, UniList.Search, nbCodeEditor, nbTextDocument, nbCodeEditorFindBar,
   nbDocking.PaneHost, nbDocking.Types,
   NTizgin.Database.Local, NTizgin.Servers.Model, NTizgin.Servers.Repository,
-  NTizgin.Scripts.Model, NTizgin.Scripts.Repository, NTizgin.Scripts.Runner,
+  NTizgin.Scripts.CheckPanel, NTizgin.Scripts.Diagnostics,
+  NTizgin.Scripts.ResultsPanel, NTizgin.Scripts.Model, NTizgin.Scripts.Repository, NTizgin.Scripts.Runner,
   NTizgin.Scripts.RunModel, NTizgin.Scripts.RunRepository, FMX.Memo.Types, FMX.ScrollBox, FMX.Memo,
   FMX.Controls.Presentation;
 
@@ -17,6 +19,7 @@ type
   TNTizginResolveScriptServerEvent = function(Sender: TObject;
     AServerId: Integer; out AServer: TLocalServer): Boolean of object;
 
+  TScriptPage = (spEditor, spLaunch, spResults);
   TNTizginScriptsPane = class(TFrame)
     RootLayout: TLayout;
     SearchEdit: TEdit;
@@ -59,6 +62,12 @@ type
     OutcomeFilterCombo: TComboBox;
     ServerSearchEdit: TEdit;
     ShowSelectedCheck: TCheckBox;
+    ServerSelectionBar: TLayout;
+    SelectAllServersButton: TButton;
+    UnselectAllServersButton: TButton;
+    ParallelismPanel: TLayout;
+    ParallelismLabel: TLabel;
+    ParallelismSpinBox: TSpinBox;
     RetryButton: TButton;
     ServerList: TUniListView;
     RunStatusLabel: TLabel;
@@ -77,6 +86,8 @@ type
     ActReplace: TAction;
     ActWrap: TAction;
     ActRetry: TAction;
+    ActSelectAllServers: TAction;
+    ActUnselectAllServers: TAction;
     EditorFindHost: TLayout;
     FFindBar: TnbCodeEditorFindBar;
     procedure SearchEditChangeTracking(Sender: TObject);
@@ -109,6 +120,7 @@ type
       const AFieldName: string; const AOldValue, ANewValue: TValue);
     procedure VariableValuesFieldEdited(Sender: TObject; AItem: TUniListItem;
       const AFieldName: string; const AOldValue, ANewValue: TValue);
+    procedure ValueToolClick(Sender: TObject);
     procedure VarValueAddClick(Sender: TObject);
     procedure VarValueDeleteClick(Sender: TObject);
     procedure VarListCheckChange(Sender: TObject);
@@ -123,13 +135,57 @@ type
     procedure RunHistoryComboChange(Sender: TObject);
     procedure OutcomeFilterComboChange(Sender: TObject);
     procedure ServerSearchEditChangeTracking(Sender: TObject);
+    procedure SelectServersExecute(Sender: TObject);
+    procedure SelectServersActionUpdate(Sender: TObject);
     procedure RetryExecute(Sender: TObject);
     procedure RetryActionUpdate(Sender: TObject);
+  private
+    FCatalog, FHeader, FTabs, FControls, FBottom, FHistoryBar: TLayout;
+    FWorkspace: TRectangle;
+    FPage: TScriptPage;
+    FRevealList, FHasEditor, FCollapsed, FPinned, FVariablesOnly, FChangingHistory: Boolean;
+    FSourceName, FServerQuery, FHistoryQuery: string;
+    FOutcomeIndex: Integer;
+    FEditorTab, FLaunchTab, FHistoryTab, FCodeTab, FVarsTab, FPin,
+      FRunButton, FSaveButton, FNext, FMore, FToggle, FOutputClose: TButton;
+    FCount, FEmpty, FCaption: TLabel;
+    FOutput: TMemo;
+    FVariableScroll: TVertScrollBox;
+    FGroup: TComboBox;
+    FGroups: TLocalServerGroupArray;
+    FMenu: TPopupMenu;
+    FChoiceMenu: TPopupMenu;
+    FShellHistoryMenu: TMenuItem;
+    FShellHistoryItems: array[TScriptHistoryMode] of TMenuItem;
+    FShellHistory, FSavedShellHistory: TScriptHistoryMode;
+    FFavorite: TMenuItem;
+    FFavorites: TStringList;
+    FAccent, FText: TAlphaColor;
+    procedure BuildWorkspace;
+    procedure Navigate(Sender: TObject);
+    procedure SetPage(Page: TScriptPage);
+    procedure LayoutWorkspace(Sender: TObject);
+    procedure ToggleFavorite(Sender: TObject);
+    procedure RefreshWorkspace;
+    procedure RefreshCount;
+    procedure ShellHistoryClick(Sender: TObject);
+    procedure StartEditing;
+    function CanDiscard: Boolean;
+    procedure OpenHistory(Preferred: Int64);
+    procedure DisplayOutput(const Value: string);
+    procedure DuplicateScript(Sender: TObject);
+    procedure ChoiceClick(Sender: TObject);
+    procedure MenuClick(Sender: TObject);
+    procedure GroupChanged(Sender: TObject);
+    function HiddenSelectionCount: Integer;
+    function ConfirmTargets(Count, Hidden: Integer): Boolean;
   private
     FRepository: TNTizginScriptsRepository;
     FServerRepository: TLocalServersRepository;
     FRunner: TNTizginScriptRunService;
     FDocument: TnbTextDocument;
+    FChecks: TScriptCheckPanel;
+
     FScripts: TNTizginScriptArray;
     FFiltered: TNTizginScriptArray;
     FServers: TLocalServerArray;
@@ -143,13 +199,19 @@ type
     FVariables: TNTizginScriptVariableArray;
     FSelectedVariableId: Integer;
     FSelectedRunServerId: Integer;
-    FShowingRunResult: Boolean;
+    FResultFormat: string;
+    FResults: TScriptResultsPanel;
+    FFormatButton, FTableButton: TButton;
     FRunHistory: TScriptRunSnapshotArray;
     FHistoryTargets: TScriptTargetSnapshotArray;
     FSelectedHistoryRunId: Int64;
     FHistoryMode: Boolean;
     FTransientMode: Boolean;
     FOnResolveServer: TNTizginResolveScriptServerEvent;
+    procedure ConfigureResults(Sender: TObject);
+    procedure ApplyResultFormat(const Definition: string);
+    procedure OpenResults(Sender: TObject);
+    function ShowTable(RunId: Int64): Boolean;
     procedure CreateFindPanel;
     procedure ReloadScripts;
     procedure ApplyFilter;
@@ -158,7 +220,7 @@ type
     procedure LoadRunHistory;
     procedure LoadHistoryRun(ARunId: Int64);
     procedure ShowHistoricalTarget(const ATarget: TScriptTargetSnapshot);
-    function BuildRetryContexts(const ARun: TScriptRunSnapshot;
+    function BuildRetryContexts(
       const ATargets: TScriptTargetSnapshotArray): TNTizginScriptRunContextArray;
     function OutcomeVisible(AOutcome: TScriptRunOutcome;
       ATaskState: TScriptTargetTaskState): Boolean;
@@ -169,6 +231,8 @@ type
     procedure LoadVariableEditor(const AVariable: TNTizginScriptVariable);
     function CurrentVariable: TNTizginScriptVariable;
     procedure RefreshRunValueEditor;
+    function VariableEnabled(const V: TNTizginScriptVariable): Boolean;
+    function SyncTransient: Boolean;
     function ReadVariableEditor: TNTizginScriptVariable;
     function CurrentListValue: string;
     procedure SelectScript(AId: Integer);
@@ -176,13 +240,12 @@ type
       out AServer: TLocalServer): Boolean;
     procedure LoadEditor(const AScript: TNTizginScript);
     procedure CloseEditor;
-    procedure SetDockPanelVisible(APanel, AAnchor: TnbDockingPaneContent;
-      AVisible: Boolean);
     procedure ShowRunResult(const AFileName: string);
     function FormatRunResultForDisplay(const AJsonText, AFileName: string): string;
     function CurrentScript: TNTizginScript;
     function SelectedServers: TLocalServerArray;
     function BuildRunContexts(const AScript: TNTizginScript; const AServers: TLocalServerArray): TNTizginScriptRunContextArray;
+    function ReadChecks(out Values: TScriptBindings): Boolean;
     function SyntaxFor(const AScript: TNTizginScript): string;
     procedure HandleRunProgress(Sender: TObject; AServerId: Integer;
       AStage: TScriptRunStage; ATaskState: TScriptTargetTaskState;
@@ -191,12 +254,15 @@ type
       const AText: string);
     procedure UpdateActions;
   public
+    procedure ApplyLanguage;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
+    procedure FocusSearch;
+    property Workspace: TRectangle read FWorkspace;
     procedure Initialize(ADatabase: TNTizginLocalDatabase;
       AServerRepository: TLocalServersRepository);
     procedure SetServers(const AServers: TLocalServerArray);
-    function TryHandleFindShortcut(var Key: Word; var KeyChar: WideChar;
+    function TryHandleScriptEditorKey(var Key: Word; var KeyChar: WideChar;
       Shift: TShiftState): Boolean;
     procedure LoadThemeFromFile(const AFileName: string);
     procedure ApplyColors(const ABackground, ASurface, AText,
@@ -208,6 +274,8 @@ type
 implementation
 
 uses
+  NTizgin.Scripts.Declarations, NTizgin.Tools.ValueDialog, NTizgin.Scripts.VariableUI, NTizgin.Scripts.CheckTypes, NTizgin.Platform.Confirmation,
+  NTizgin.Scripts.Favorites, NTizgin.App.Paths, System.Types, FMX.Graphics, UniList.Types, NTizgin.Platform.ContextMenu, NTizgin.UI.ListRules,
   System.StrUtils, FMX.Dialogs, FMX.DialogService.Sync, Terminal.Theme, GoghThemeLoader,
   NTizgin.Formatter.Registry, NTizgin.UI.DockingChrome;
 
@@ -259,9 +327,96 @@ begin
   Result.ErrorColor := ATheme.AnsiColors[9];
 end;
 
+procedure TNTizginScriptsPane.ApplyLanguage;
+begin
+  if Assigned(ScriptListDockPanel) and IsUiText(ScriptListDockPanel.Caption, 'Скрипты') then
+    ScriptListDockPanel.Caption := UiText('Скрипты');
+  if Assigned(SearchEdit) then SearchEdit.TextPrompt := UiText('Поиск');
+  if Assigned(ScriptEditorDockPanel) and IsUiText(ScriptEditorDockPanel.Caption, 'Редактор') then
+    ScriptEditorDockPanel.Caption := UiText('Редактор');
+  if Assigned(NameEdit) then NameEdit.TextPrompt := UiText('Название скрипта');
+  if Assigned(ScriptCodeDockPanel) and IsUiText(ScriptCodeDockPanel.Caption, 'Код') then
+    ScriptCodeDockPanel.Caption := UiText('Код');
+  if Assigned(ScriptVariablesDockPanel) and IsUiText(ScriptVariablesDockPanel.Caption, 'Переменные') then
+    ScriptVariablesDockPanel.Caption := UiText('Переменные');
+  if Assigned(VarDefaultEdit) then VarDefaultEdit.TextPrompt := UiText('Значение по умолчанию');
+  if Assigned(VarValueAddButton) and IsUiText(VarValueAddButton.Text, 'Добавить элемент') then
+    VarValueAddButton.Text := UiText('Добавить элемент');
+  if Assigned(VarValueDeleteButton) and IsUiText(VarValueDeleteButton.Text, 'Удалить элемент') then
+    VarValueDeleteButton.Text := UiText('Удалить элемент');
+  if Assigned(VarRunValueSaveButton) and IsUiText(VarRunValueSaveButton.Text, 'Сохранить Value') then
+    VarRunValueSaveButton.Text := UiText('Сохранить Value');
+  if Assigned(VarRequiredCheck) and IsUiText(VarRequiredCheck.Text, 'Обязательная') then
+    VarRequiredCheck.Text := UiText('Обязательная');
+  if Assigned(VarListCheck) and IsUiText(VarListCheck.Text, 'Список') then
+    VarListCheck.Text := UiText('Список');
+  if Assigned(VarSecretCheck) and IsUiText(VarSecretCheck.Text, 'Секретная') then
+    VarSecretCheck.Text := UiText('Секретная');
+  if Assigned(VarAddButton) and IsUiText(VarAddButton.Text, 'Новая переменная') then
+    VarAddButton.Text := UiText('Новая переменная');
+  if Assigned(VarSaveButton) and IsUiText(VarSaveButton.Text, 'Сохранить переменную') then
+    VarSaveButton.Text := UiText('Сохранить переменную');
+  if Assigned(VarDeleteButton) and IsUiText(VarDeleteButton.Text, 'Удалить переменную') then
+    VarDeleteButton.Text := UiText('Удалить переменную');
+  if Assigned(ScriptServersDockPanel) and IsUiText(ScriptServersDockPanel.Caption, 'Серверы') then
+    ScriptServersDockPanel.Caption := UiText('Серверы');
+  if Assigned(RunTitleLabel) and IsUiText(RunTitleLabel.Text, 'Выберите серверы') then
+    RunTitleLabel.Text := UiText('Выберите серверы');
+  if Assigned(ServerSearchEdit) then ServerSearchEdit.TextPrompt := UiText('Поиск серверов');
+  if Assigned(ShowSelectedCheck) and IsUiText(ShowSelectedCheck.Text, 'Только выбранные') then
+    ShowSelectedCheck.Text := UiText('Только выбранные');
+  if Assigned(SelectAllServersButton) and IsUiText(SelectAllServersButton.Text, 'Выбрать все') then
+    SelectAllServersButton.Text := UiText('Выбрать все');
+  if Assigned(UnselectAllServersButton) and IsUiText(UnselectAllServersButton.Text, 'Снять выбор') then
+    UnselectAllServersButton.Text := UiText('Снять выбор');
+  if Assigned(ParallelismLabel) and IsUiText(ParallelismLabel.Text, 'Параллельно (0 — все):') then
+    ParallelismLabel.Text := UiText('Параллельно (0 — все):');
+  if Assigned(RetryButton) and IsUiText(RetryButton.Text, 'Повторить выбранные') then
+    RetryButton.Text := UiText('Повторить выбранные');
+  if Assigned(ActSelectAllServers) and IsUiText(ActSelectAllServers.Text, 'Выбрать все') then
+    ActSelectAllServers.Text := UiText('Выбрать все');
+  if Assigned(ActSelectAllServers) then ActSelectAllServers.Hint := UiText('Выбрать все серверы текущего списка с учётом поиска');
+  if Assigned(ActUnselectAllServers) and IsUiText(ActUnselectAllServers.Text, 'Снять выбор') then
+    ActUnselectAllServers.Text := UiText('Снять выбор');
+  if Assigned(ActUnselectAllServers) then ActUnselectAllServers.Hint := UiText('Снять выбор серверов текущего списка с учётом поиска');
+  if Assigned(ActAdd) and IsUiText(ActAdd.Text, 'Добавить') then
+    ActAdd.Text := UiText('Добавить');
+  if Assigned(ActAddTransient) and IsUiText(ActAddTransient.Text, 'Одноразовый скрипт') then
+    ActAddTransient.Text := UiText('Одноразовый скрипт');
+  if Assigned(ActEdit) and IsUiText(ActEdit.Text, 'Изменить') then
+    ActEdit.Text := UiText('Изменить');
+  if Assigned(ActDelete) and IsUiText(ActDelete.Text, 'Удалить') then
+    ActDelete.Text := UiText('Удалить');
+  if Assigned(ActRunMode) and IsUiText(ActRunMode.Text, 'Запустить') then
+    ActRunMode.Text := UiText('Запустить');
+  if Assigned(ActSave) and IsUiText(ActSave.Text, 'Сохранить') then
+    ActSave.Text := UiText('Сохранить');
+  if Assigned(ActCancel) and IsUiText(ActCancel.Text, 'Отмена') then
+    ActCancel.Text := UiText('Отмена');
+  if Assigned(ActFormat) and IsUiText(ActFormat.Text, 'Формат') then
+    ActFormat.Text := UiText('Формат');
+  if Assigned(ActFind) and IsUiText(ActFind.Text, 'Поиск') then
+    ActFind.Text := UiText('Поиск');
+  if Assigned(ActReplace) and IsUiText(ActReplace.Text, 'Замена') then
+    ActReplace.Text := UiText('Замена');
+  if Assigned(ActWrap) and IsUiText(ActWrap.Text, 'Перенос: вкл') then
+    ActWrap.Text := UiText('Перенос: вкл');
+  if Assigned(ActRetry) and IsUiText(ActRetry.Text, 'Повторить выбранные') then
+    ActRetry.Text := UiText('Повторить выбранные');
+  if Assigned(ActRetry) and IsUiText(ActRetry.Text, 'Назад') then
+    ActRetry.Text := UiText('Назад');
+  if Assigned(ActExecute) and IsUiText(ActExecute.Text, 'Выполнить') then
+    ActExecute.Text := UiText('Выполнить');
+end;
+
 constructor TNTizginScriptsPane.Create(AOwner: TComponent);
 begin
   inherited;
+  FFavorites := LoadScriptFavorites;
+  BindListRules(ScriptList, 'Scripts.Pane.ScriptList');
+  BindListRules(VariableList, 'Scripts.Pane.VariableList');
+  BindListRules(VariableValuesList, 'Scripts.Pane.VariableValuesList');
+  BindListRules(ServerList, 'Scripts.Pane.ServerList');
   FDocument := TnbTextDocument.Create(Self);
   FDocument.LineEnding := leLF;
   CodeEditor.Document := FDocument;
@@ -273,18 +428,41 @@ begin
   ServerList.OnItemCheckChanged := ServerListItemCheckChanged;
   CodeEditor.WordWrap := True;
   CreateFindPanel;
+  FResults := TScriptResultsPanel.Create(Self);
+  FResults.Parent := RootLayout;
+  FResults.OnSave := ApplyResultFormat;
+  FFormatButton := TButton.Create(Self);
+  FFormatButton.Parent := EditorStatusLabel;
+  FFormatButton.Align := TAlignLayout.Right;
+  FFormatButton.Width := 158;
+  FFormatButton.Text := 'Формат результата';
+  FFormatButton.OnClick := ConfigureResults;
+  FTableButton := TButton.Create(Self);
+  FTableButton.Parent := RunTitleLabel;
+  FTableButton.Align := TAlignLayout.Right;
+  FTableButton.Width := 90;
+  FTableButton.Text := UiText('Таблица');
+  FTableButton.OnClick := OpenResults;
+  FTableButton.Visible := False;
   ActWrap.Checked := True;
-  ActWrap.Text := 'Перенос: вкл';
+  ActWrap.Text := UiText('Перенос: вкл');
   ServerList.SearchOptions := [soIgnoreCase, soVisibleColumnsOnly,
     soWrapAround, soRespectFilters];
   ShowSelectedCheck.IsChecked := False;
   OutcomeFilterCombo.ItemIndex := 0;
-  SetDockPanelVisible(ScriptServersDockPanel, ScriptListDockPanel, False);
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, False);
+  BuildWorkspace;
 end;
 
 destructor TNTizginScriptsPane.Destroy;
 begin
+  FreeAndNil(FChecks);
+  if FWorkspace <> nil then FWorkspace.OnResize := nil;
+  if FRunner <> nil then
+  begin
+    FRunner.OnProgress := nil;
+    FRunner.OnBatchState := nil;
+  end;
+  FFavorites.Free;
   FSelectedServerIds.Free;
   FRunTexts.Free;
   FRunOutcomes.Free;
@@ -300,6 +478,14 @@ begin
   FRepository.Free;
   FRepository := TNTizginScriptsRepository.Create(ADatabase);
   FServerRepository := AServerRepository;
+  if FServerRepository <> nil then
+  begin
+    FGroups := FServerRepository.LoadGroups;
+    FGroup.Items.Clear;
+    FGroup.Items.Add('Все группы');
+    for var Group in FGroups do FGroup.Items.Add(Group.Name);
+    FGroup.ItemIndex := 0;
+  end;
   FRunner := TNTizginScriptRunService.Create(Self, ADatabase, AServerRepository);
   FRunner.OnProgress := HandleRunProgress;
   FRunner.OnBatchState := HandleBatchState;
@@ -310,12 +496,21 @@ end;
 procedure TNTizginScriptsPane.SetServers(const AServers: TLocalServerArray);
 begin
   FServers := Copy(AServers);
+  var Valid := TDictionary<Integer, Boolean>.Create;
+  try
+    for var Server in FServers do
+      if FSelectedServerIds.ContainsKey(Server.Id) then Valid.AddOrSetValue(Server.Id,True);
+    FSelectedServerIds.Free;
+    FSelectedServerIds := Valid;
+    Valid := nil;
+  finally Valid.Free; end;
   RefreshServerList;
 end;
 
-function TNTizginScriptsPane.TryHandleFindShortcut(var Key: Word;
+function TNTizginScriptsPane.TryHandleScriptEditorKey(var Key: Word;
   var KeyChar: WideChar; Shift: TShiftState): Boolean;
 begin
+  if HandleListKey(VariableValuesList, Key, KeyChar, Shift) then Exit(True);
   Result := (FFindBar <> nil) and FFindBar.TryHandleShortcut(Key, KeyChar,
     Shift);
 end;
@@ -357,6 +552,27 @@ begin
     AText);
   ApplyNTizginDockPaneChrome(ScriptServersDockPanel, ABackground, ASurface,
     AText);
+  FResults.Colors(ABackground, ASurface, AText, AAccent, ServerList.ThemeName);
+  FWorkspace.Fill.Color := ABackground;
+  FText := AText;
+  FAccent := AAccent;
+  for var I := 0 to ComponentCount-1 do
+    if Components[I] is TLabel then
+    begin
+      var L := TLabel(Components[I]);
+      L.StyledSettings := L.StyledSettings - [TStyledSetting.FontColor];
+      L.TextSettings.FontColor := AText;
+    end;
+  for var C in [ShowSelectedCheck,VarListCheck,VarSecretCheck,VarRequiredCheck] do
+  begin
+    C.StyledSettings := C.StyledSettings - [TStyledSetting.FontColor];
+    C.TextSettings.FontColor := AText;
+  end;
+  FOutput.StyledSettings := FOutput.StyledSettings - [TStyledSetting.FontColor];
+  FOutput.TextSettings.FontColor := AText;
+  RefreshWorkspace;
+  ParallelismLabel.TextSettings.FontColor := AText;
+  ParallelismSpinBox.TextSettings.FontColor := AText;
 end;
 
 procedure TNTizginScriptsPane.CreateFindPanel;
@@ -396,13 +612,15 @@ var
 begin
   Filter := LowerCase(Trim(SearchEdit.Text));
   SetLength(FFiltered, 0);
-  for Script in FScripts do
-    if (Filter = '') or ContainsText(Script.Name, Filter) or
-      ContainsText(Script.Body, Filter) then
-    begin
-      SetLength(FFiltered, Length(FFiltered) + 1);
-      FFiltered[High(FFiltered)] := Script;
-    end;
+  for var Pass := 0 to 1 do
+    for Script in FScripts do
+      if ((FFavorites.IndexOf(Script.Id.ToString) >= 0) = (Pass = 0)) and
+        ((Filter = '') or ContainsText(Script.Name, Filter) or
+         ContainsText(Script.Body, Filter)) then
+      begin
+        SetLength(FFiltered, Length(FFiltered) + 1);
+        FFiltered[High(FFiltered)] := Script;
+      end;
 end;
 
 procedure TNTizginScriptsPane.RefreshScriptList;
@@ -421,6 +639,7 @@ begin
       Item := ScriptList.Items.Add;
       Item.ID := Script.Id.ToString;
       Item.Title := Script.DisplayName;
+      if FFavorites.IndexOf(Item.ID) >= 0 then Item.Title := '★ ' + Item.Title;
       if Script.Created > 0 then
         Item.Text := FormatDateTime('dd.mm.yyyy', Script.Created);
       Item.Detail := UpperCase(SyntaxFor(Script));
@@ -491,9 +710,14 @@ begin
       Exit;
     end;
 
+    if (FPage = spResults) and ((FRunner = nil) or not FRunner.Active) then Exit;
     for Server in FServers do
     begin
-      if ShowSelectedCheck.IsChecked and
+      if (FPage = spResults) and not FRunTaskStates.ContainsKey(Server.Id) then Continue;
+      if (FPage = spLaunch) and (FGroup.ItemIndex > 0) and
+        (FGroup.ItemIndex <= Length(FGroups)) and
+        (Server.GroupId <> FGroups[FGroup.ItemIndex-1].Id) then Continue;
+      if (FPage = spLaunch) and ShowSelectedCheck.IsChecked and
         not FSelectedServerIds.ContainsKey(Server.Id) then
         Continue;
       Outcome := sroNone;
@@ -504,7 +728,7 @@ begin
       Item := ServerList.Items.Add;
       Item.ID := Server.Id.ToString;
       Item.Title := Server.DisplayName;
-      Item.Text := Server.Host;
+      Item.Text := Format('%s:%d',[Server.Host,Server.Port]);
       Item.Detail := Server.Username + '@' + Server.Host;
       Item.IconText := 'Srv';
       Item.SetField('outcome', ScriptRunOutcomeToDb(Outcome));
@@ -531,7 +755,69 @@ begin
     end;
   finally
     ServerList.Items.EndUpdate;
+    RefreshCount;
   end;
+end;
+
+procedure TNTizginScriptsPane.ConfigureResults(Sender: TObject);
+var
+  Sample: string;
+  Context: TNTizginScriptRunContext;
+begin
+  if (FRunner = nil) or FRunner.Active then Exit;
+  Sample := '';
+  if FEditingId <> 0 then
+    for var Run in FRunHistory do
+      if (Run.ScriptId = FEditingId) and (Run.SuccessCount > 0) then
+      begin
+        for var Target in FRunner.RunRepository.LoadTargets(Run.Id) do
+          if (Target.FinalOutcome = sroSuccess) and (Target.Output.Trim <> '') then
+          begin
+            Context.Values := ReadTargetVariables(Target.ResolvedVariablesJson);
+            Sample := MaskScriptSecrets(Target.Output,Context);
+            Break;
+          end;
+        Break;
+      end;
+  FResults.Configure(FResultFormat, Sample);
+end;
+
+procedure TNTizginScriptsPane.ApplyResultFormat(const Definition: string);
+begin
+  if FEditingId <> 0 then
+  begin
+    FRepository.SaveResultFormat(FEditingId,Definition);
+    for var I := 0 to High(FRunHistory) do
+      if FRunHistory[I].ScriptId = FEditingId then
+        FRunHistory[I].CurrentResultFormat := Definition;
+    UpdateActions;
+  end;
+  FResultFormat := Definition;
+  if Definition = '' then EditorStatusLabel.Text := 'Текст'
+  else EditorStatusLabel.Text := 'Таблица JSON';
+end;
+
+function TNTizginScriptsPane.ShowTable(RunId: Int64): Boolean;
+begin
+  Result := False;
+  if RunId = 0 then Exit;
+  for var Run in FRunHistory do
+    if Run.Id = RunId then
+    begin
+      if (Run.ResultFormat = '') and (Run.CurrentResultFormat = '') then Exit;
+      try
+        FResults.Display(Run,FRunner.RunRepository.LoadTargets(RunId));
+        Result := True;
+      except
+        on E: Exception do RunStatusLabel.Text := 'Ошибка отчёта: ' + E.Message;
+      end;
+      Exit;
+    end;
+end;
+
+procedure TNTizginScriptsPane.OpenResults(Sender: TObject);
+begin
+  if FHistoryMode then ShowTable(FSelectedHistoryRunId);
 end;
 
 procedure TNTizginScriptsPane.LoadRunHistory;
@@ -540,15 +826,17 @@ var
 begin
   if (FRunner = nil) or (FRunner.RunRepository = nil) then Exit;
   FRunHistory := FRunner.RunRepository.LoadRuns;
+  FChangingHistory := True;
   RunHistoryCombo.Items.BeginUpdate;
   try
     RunHistoryCombo.Items.Clear;
-    RunHistoryCombo.Items.Add('Текущий запуск');
+    RunHistoryCombo.Items.Add('Выберите запуск…');
     for Run in FRunHistory do
       RunHistoryCombo.Items.Add(FormatDateTime('dd.mm.yyyy hh:nn', Run.StartedAt) +
         ' · ' + Run.ScriptName + Format(' (%d/%d)', [Run.SuccessCount, Run.TotalCount]));
   finally
     RunHistoryCombo.Items.EndUpdate;
+    FChangingHistory := False;
   end;
   if not FHistoryMode then RunHistoryCombo.ItemIndex := 0;
 end;
@@ -560,12 +848,16 @@ begin
   if FHistoryMode then
   begin
     FHistoryTargets := FRunner.RunRepository.LoadTargets(ARunId);
+    var Successful := 0;
+    for var Target in FHistoryTargets do
+      if Target.FinalOutcome = sroSuccess then Inc(Successful);
+    RunStatusLabel.Text := Format('Успешно %d из %d',[Successful,Length(FHistoryTargets)]);
     RunTitleLabel.Text := 'История запуска';
   end
   else
   begin
     SetLength(FHistoryTargets, 0);
-    RunTitleLabel.Text := 'Выберите серверы';
+    RunTitleLabel.Text := UiText('Выберите серверы');
   end;
   RefreshServerList;
   UpdateActions;
@@ -573,6 +865,9 @@ end;
 
 procedure TNTizginScriptsPane.RunHistoryComboChange(Sender: TObject);
 begin
+  if FChangingHistory then Exit;
+  FOutput.Visible := False;
+  FOutputClose.Visible := False;
   if RunHistoryCombo.ItemIndex <= 0 then LoadHistoryRun(0)
   else if RunHistoryCombo.ItemIndex - 1 <= High(FRunHistory) then
     LoadHistoryRun(FRunHistory[RunHistoryCombo.ItemIndex - 1].Id);
@@ -580,11 +875,14 @@ end;
 
 procedure TNTizginScriptsPane.OutcomeFilterComboChange(Sender: TObject);
 begin
+  if FPage = spResults then FOutcomeIndex := OutcomeFilterCombo.ItemIndex;
   RefreshServerList;
 end;
 
 procedure TNTizginScriptsPane.ServerSearchEditChangeTracking(Sender: TObject);
 begin
+  if FPage = spResults then FHistoryQuery := ServerSearchEdit.Text
+  else FServerQuery := ServerSearchEdit.Text;
   ServerList.SearchText := Trim(ServerSearchEdit.Text);
 end;
 
@@ -592,9 +890,8 @@ procedure TNTizginScriptsPane.ShowHistoricalTarget(
   const ATarget: TScriptTargetSnapshot);
 var
   Lines: TStringList;
-  Root, Item: TJSONObject;
-  Value: TJSONValue;
-  Pair: TJSONPair;
+  Context: TNTizginScriptRunContext;
+  Binding: TNTizginScriptVariableBinding;
   DisplayValue: string;
 begin
   Lines := TStringList.Create;
@@ -604,41 +901,36 @@ begin
     Lines.Add('Stage: ' + ScriptRunStageToDb(ATarget.FinalStage));
     if ATarget.ErrorCode <> '' then Lines.Add('Error code: ' + ATarget.ErrorCode);
     if ATarget.HasExitCode then Lines.Add('Exit code: ' + ATarget.ExitCode.ToString);
-    Value := TJSONObject.ParseJSONValue(ATarget.ResolvedVariablesJson);
-    if Value is TJSONObject then
+    Context.Values := ReadTargetVariables(ATarget.ResolvedVariablesJson);
+    Lines.Add('Variables:');
+    for Binding in Context.Values do
     begin
-      Root := TJSONObject(Value);
-      Lines.Add('Variables:');
-      for Pair in Root do
-      begin
-        Item := Pair.JsonValue as TJSONObject;
-        if Item.GetValue<Boolean>('secret', False) then DisplayValue := '<redacted>'
-        else DisplayValue := Item.GetValue<string>('value', '');
-        Lines.Add('  ' + Pair.JsonString.Value + ' = ' + DisplayValue);
-      end;
-      Root.Free;
-    end
-    else Value.Free;
-    if ATarget.Output <> '' then begin Lines.Add(''); Lines.Add('Output:'); Lines.Add(ATarget.Output); end;
-    if ATarget.ErrorText <> '' then begin Lines.Add(''); Lines.Add('Error:'); Lines.Add(ATarget.ErrorText); end;
-    FShowingRunResult := True;
-    NameEdit.Text := ATarget.ServerName;
-    FDocument.LoadText(Lines.Text, False, leLF);
-    FDocument.LanguageId := 'text';
-    FDocument.MarkClean;
-    SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, True);
+      if Binding.VariableDef.IsSecret then DisplayValue := '<redacted>'
+      else DisplayValue := Binding.Value;
+      Lines.Add('  ' + Binding.VariableDef.Name + ' = ' + DisplayValue);
+    end;
+    if ATarget.Output <> '' then
+    begin
+      Lines.Add('');
+      Lines.Add('Output:');
+      Lines.Add(MaskScriptSecrets(ATarget.Output, Context));
+    end;
+    if ATarget.ErrorText <> '' then
+    begin
+      Lines.Add('');
+      Lines.Add('Error:');
+      Lines.Add(MaskScriptSecrets(ATarget.ErrorText, Context));
+    end;
+    DisplayOutput(Lines.Text);
   finally
     Lines.Free;
   end;
 end;
 
-function TNTizginScriptsPane.BuildRetryContexts(const ARun: TScriptRunSnapshot;
+function TNTizginScriptsPane.BuildRetryContexts(
   const ATargets: TScriptTargetSnapshotArray): TNTizginScriptRunContextArray;
 var
-  I, J: Integer;
-  Root, Item: TJSONObject;
-  Value: TJSONValue;
-  Pair: TJSONPair;
+  I: Integer;
 begin
   SetLength(Result, Length(ATargets));
   for I := 0 to High(ATargets) do
@@ -646,24 +938,7 @@ begin
     if not ResolveCurrentServer(ATargets[I].ServerId, Result[I].Server) then
       raise Exception.CreateFmt('Сервер %s (#%d) больше не существует.',
         [ATargets[I].ServerName, ATargets[I].ServerId]);
-    Value := TJSONObject.ParseJSONValue(ATargets[I].ResolvedVariablesJson);
-    if not (Value is TJSONObject) then begin Value.Free; Continue; end;
-    Root := TJSONObject(Value);
-    SetLength(Result[I].Values, Root.Count);
-    J := 0;
-    for Pair in Root do
-    begin
-      Item := Pair.JsonValue as TJSONObject;
-      Result[I].Values[J].VariableDef.Name := Pair.JsonString.Value;
-      Result[I].Values[J].VariableDef.IsList :=
-        Item.GetValue<Boolean>('list', False);
-      Result[I].Values[J].VariableDef.IsSecret :=
-        Item.GetValue<Boolean>('secret',
-          SameText(Item.GetValue<string>('type', 'string'), 'password'));
-      Result[I].Values[J].Value := Item.GetValue<string>('value', '');
-      Inc(J);
-    end;
-    Root.Free;
+    Result[I].Values := ReadTargetVariables(ATargets[I].ResolvedVariablesJson);
   end;
 end;
 
@@ -678,7 +953,7 @@ var
   Missing: TStringList;
   I, N, ServerId: Integer;
 begin
-  if not FHistoryMode then Exit;
+  if (FPage <> spResults) or FResults.Visible or not FHistoryMode then Exit;
   SetLength(Selected, 0); N := 0;
   for I := 0 to ServerList.Items.Count - 1 do
     if ServerList.IsItemChecked(I) and TryStrToInt(ServerList.Items[I].ID, ServerId) then
@@ -690,6 +965,10 @@ begin
           SetLength(Selected, N + 1); Selected[N] := Target; Inc(N); Break;
         end;
   if Length(Selected) = 0 then Exit;
+  var VisibleChecked := 0;
+  for I := 0 to ServerList.NavigationItemCount-1 do
+    if ServerList.IsItemChecked(ServerList.NavigationItemIndex(I)) then Inc(VisibleChecked);
+  if not ConfirmTargets(Length(Selected), Length(Selected)-VisibleChecked) then Exit;
 
   Missing := TStringList.Create;
   try
@@ -707,19 +986,57 @@ begin
   end;
 
   Run := FRunner.RunRepository.LoadRun(FSelectedHistoryRunId);
-  Contexts := BuildRetryContexts(Run, Selected);
+  Contexts := BuildRetryContexts(Selected);
+  for var TargetContext in Contexts do
+    for var Binding in TargetContext.Values do
+      if Binding.VariableDef.Decl.SessionOnly then
+      begin
+        ShowMessage('Значение '+Binding.VariableDef.Name+' не сохранено в истории. Запустите скрипт из редактора.');
+        Exit;
+      end;
   Script := Default(TNTizginScript);
   Script.Id := Run.ScriptId;
   Script.Name := Run.ScriptName;
   Script.Body := Run.ScriptBody;
+  Script.ResultFormat := Run.ResultFormat;
+  var Validated: TNTizginScriptRunContextArray;
+  var Problems: TScriptReport;
+  CheckBeforeRun(Script.Body,Contexts,Validated,Problems);
+  if Length(Validated) < Length(Contexts) then
+  begin
+    var Reason := '';
+    for var P in Problems do
+      if (P.Level = siError) and (Length(Reason) < 360) then
+        Reason := Reason + sLineBreak + P.MessageText;
+    if Length(Validated) = 0 then
+    begin
+      ShowMessage('Повторный запуск остановлен.' + Reason);
+      Exit;
+    end;
+    if not ConfirmNTizginAction(Format('Повторить на %d из %d серверов?',
+      [Length(Validated), Length(Contexts)]) + Reason) then Exit;
+    Contexts := Validated;
+  end;
   FRunStages.Clear;
   FRunTaskStates.Clear;
   FRunOutcomes.Clear;
   FRunTexts.Clear;
   FHistoryMode := False;
   FSelectedHistoryRunId := 0;
-  RunHistoryCombo.ItemIndex := 0;
-  FRunner.StartWithContexts(Script, Contexts, Run.Id);
+  FChangingHistory := True;
+  try RunHistoryCombo.ItemIndex := 0; finally FChangingHistory := False; end;
+  FRunner.ParallelLimit := Round(ParallelismSpinBox.Value);
+  SetPage(spLaunch);
+  try
+    FRunner.StartWithContexts(Script, Contexts, Run.Id);
+  except
+    on E: Exception do
+    begin
+      OpenHistory(Run.Id);
+      ShowMessage(E.Message);
+      Exit;
+    end;
+  end;
   RefreshServerList;
 end;
 procedure TNTizginScriptsPane.RetryActionUpdate(Sender: TObject);
@@ -772,10 +1089,12 @@ procedure TNTizginScriptsPane.SelectScript(AId: Integer);
 var
   Script: TNTizginScript;
 begin
-  if (FDocument.Modified) and (FEditingId <> AId) and
-    (TDialogServiceSync.MessageDialog('Отменить несохранённые изменения?', TMsgDlgType.mtConfirmation,
-      [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes) then
+  if FHasEditor and (FEditingId = AId) then Exit;
+  if not CanDiscard then
+  begin
+    RefreshScriptList;
     Exit;
+  end;
   Script := FRepository.LoadScript(AId);
   FTransientMode := False;
   FSelectedId := Script.Id;
@@ -840,7 +1159,17 @@ begin
   if (FRepository = nil) or (FEditingId = 0) then
     SetLength(FVariables, 0)
   else
-    FVariables := FRepository.LoadVariables(FEditingId);
+    FVariables := FRepository.LoadScriptVariables(FRepository.LoadScript(FEditingId));
+  if FSelectedVariableId<>0 then
+  begin
+    var Selected := CurrentVariable;
+    if Selected.Id=0 then ClearVariableEditor
+    else
+    begin
+      LoadVariableEditor(Selected);
+      RefreshRunValueEditor;
+    end;
+  end;
   RefreshVariableList;
 end;
 
@@ -852,6 +1181,8 @@ var
   Value, Source: string;
 begin
   SelectedIndex := -1;
+  if FChecks <> nil then FChecks.InvalidateCheck;
+  if FVarsTab <> nil then FVarsTab.Text := Format('Переменные (%d)',[Length(FVariables)]);
   VariableList.Items.BeginUpdate;
   try
     VariableList.Items.Clear;
@@ -863,7 +1194,9 @@ begin
       Item.Title := Variable.Name;
       Item.Text := Variable.DisplayLabel;
       Item.SetField('name', Variable.Name);
-      if Variable.IsList then
+      if Variable.Decl.Line>0 then
+        Item.SetField('kind',Variable.Decl.Kind+IfThen(Variable.IsList,'[]',''))
+      else if Variable.IsList then
         Item.SetField('kind', 'список')
       else if Variable.IsSecret then
         Item.SetField('kind', 'секрет')
@@ -885,10 +1218,12 @@ begin
       end;
       if Value = '' then
       begin
-        Value := Variable.DefaultValue;
-        Source := 'default';
+        Value := Variable.DisplayDefault(Source);
       end;
-      if Variable.IsSecret and (Value <> '') then
+      if Variable.Decl.SessionOnly then Source := UiText('Сеанс');
+      if not VariableEnabled(Variable) then
+        Item.SetField('value','—')
+      else if Variable.IsSecret and (Value <> '') then
         Item.SetField('value', '<hidden>')
       else
         Item.SetField('value', Value);
@@ -905,9 +1240,14 @@ end;
 procedure TNTizginScriptsPane.ClearVariableEditor;
 begin
   FSelectedVariableId := 0;
+  for var C in TArray<TControl>.Create(VarNameEdit,VarLabelEdit,VarDefaultEdit,
+    VarRequiredCheck,VarListCheck,VarSecretCheck,VarSaveButton,VarDeleteButton) do C.Enabled := True;
   VarNameEdit.Text := '';
   VarLabelEdit.Text := '';
   VarDefaultEdit.Text := '';
+  VarDefaultEdit.Password := False;
+  VarRunValueEdit.Text := '';
+  VarRunValueSaveButton.Enabled := False;
   VarRequiredCheck.IsChecked := False;
   VarListCheck.IsChecked := False;
   VarSecretCheck.IsChecked := False;
@@ -919,9 +1259,14 @@ procedure TNTizginScriptsPane.LoadVariableEditor(
   const AVariable: TNTizginScriptVariable);
 begin
   FSelectedVariableId := AVariable.Id;
+  for var C in TArray<TControl>.Create(VarNameEdit,VarLabelEdit,VarDefaultEdit,
+    VarRequiredCheck,VarListCheck,VarSecretCheck,VarSaveButton,VarDeleteButton) do
+    C.Enabled := AVariable.Decl.Line=0;
   VarNameEdit.Text := AVariable.Name;
   VarLabelEdit.Text := AVariable.LabelText;
-  VarDefaultEdit.Text := AVariable.DefaultValue;
+  VarDefaultEdit.Password := AVariable.IsSecret;
+  if AVariable.Decl.SessionOnly then VarDefaultEdit.Text := ''
+  else VarDefaultEdit.Text := AVariable.DefaultValue;
   VarRequiredCheck.IsChecked := AVariable.Required;
   VarListCheck.IsChecked := AVariable.IsList;
   VarSecretCheck.IsChecked := AVariable.IsSecret;
@@ -938,6 +1283,59 @@ begin
       Exit(Variable);
 end;
 
+function TNTizginScriptsPane.VariableEnabled(const V: TNTizginScriptVariable): Boolean;
+begin
+  if V.Decl.Condition='' then Exit(True);
+  var Bindings: TScriptBindings;
+  ReadChecks(Bindings);
+  Result := DeclarationEnabled(V.Decl,Bindings);
+end;
+
+function TNTizginScriptsPane.SyncTransient: Boolean;
+begin
+  Result := True;
+  if not FTransientMode then Exit;
+  var Schema: TVarDeclarations;
+  var Line: Integer;
+  var Error: string;
+  if not ReadDeclarations(FDocument.Text,Schema,Line,Error) then
+  begin
+    ShowMessage(Format('@var (%d) %s',[Line,Error]));
+    Exit(False);
+  end;
+  var Updated: TNTizginScriptVariableArray := nil;
+  var LastId := 0;
+  for var Old in FVariables do
+  begin
+    if Old.Id>LastId then LastId := Old.Id;
+    if Old.Decl.Line=0 then Updated := Updated+[Old];
+  end;
+  for var D in Schema do
+  begin
+    var V := Default(TNTizginScriptVariable);
+    V.Name := D.Name;
+    Inc(LastId);
+    V.Id := LastId;
+    ApplyDeclaration(V,D);
+    for var Old in FVariables do
+      if SameText(Old.Name,D.Name) then
+      begin
+        if Old.Decl.Line=0 then
+        begin
+          ShowMessage('Уже есть ручная переменная '+D.Name);
+          Exit(False);
+        end;
+        V.Id := Old.Id;
+        if (Old.Decl.Kind=D.Kind) and (Old.IsList=D.IsList) and
+           (Old.DefaultValue<>Old.Decl.Fallback) then V.DefaultValue := Old.DefaultValue;
+      end;
+    Updated := Updated+[V];
+  end;
+  FVariables := Updated;
+  ClearVariableEditor;
+  RefreshVariableList;
+end;
+
 procedure TNTizginScriptsPane.RefreshRunValueEditor;
 var
   Variable: TNTizginScriptVariable;
@@ -947,21 +1345,21 @@ begin
   Variable := CurrentVariable;
   VarRunValueEdit.Text := '';
   VarRunValueEdit.Enabled := (Variable.Id <> 0) and
-    ((FEditingId <> 0) or FTransientMode);
+    ((FEditingId <> 0) or FTransientMode) and VariableEnabled(Variable);
   VarRunValueSaveButton.Enabled := VarRunValueEdit.Enabled;
-  VarRunValueSaveButton.Text := 'Сохранить Value';
+  VarRunValueSaveButton.Text := 'Сохранить значение';
   VarRunValueEdit.Password := Variable.IsSecret;
   if Variable.Id = 0 then
   begin
-    VarRunValueEdit.TextPrompt := 'Выберите переменную';
+    VarRunValueEdit.TextPrompt := UiText('Выберите переменную');
     Exit;
   end;
 
   ServerId := FSelectedRunServerId;
   if ServerId <> 0 then
-    TargetText := 'server #' + ServerId.ToString
+    TargetText := 'сервер №' + ServerId.ToString
   else
-    TargetText := 'global';
+    TargetText := 'общее';
 
   Value := '';
   Source := '';
@@ -984,9 +1382,9 @@ begin
   end;
   if Value = '' then
   begin
-    Value := Variable.DefaultValue;
-    Source := 'default';
+    Value := Variable.DisplayDefault(Source);
   end;
+  if Variable.Decl.SessionOnly then Source := UiText('Сеанс');
   VarRunValueEdit.TextPrompt := TargetText + ' / ' + Source;
   VarRunValueEdit.Text := Value;
   VariableValuesList.Items.BeginUpdate;
@@ -1002,7 +1400,8 @@ begin
   finally
     VariableValuesList.Items.EndUpdate;
   end;
-  VarRunValueSaveButton.Text := 'Сохранить Value (' + TargetText + ')';
+  if Variable.Decl.SessionOnly then VarRunValueSaveButton.Text := UiText('Применить на сеанс')
+  else VarRunValueSaveButton.Text := 'Сохранить значение (' + TargetText + ')';
 end;
 function TNTizginScriptsPane.ReadVariableEditor: TNTizginScriptVariable;
 begin
@@ -1028,8 +1427,14 @@ var
   Values: TArray<string>;
 begin
   SetLength(Values, VariableValuesList.Items.Count);
+  var Count := 0;
   for I := 0 to VariableValuesList.Items.Count - 1 do
-    Values[I] := VariableValuesList.Items[I].FieldAsString('value');
+    if VariableValuesList.Items[I].ID <> PendingListItem then
+    begin
+      Values[Count] := VariableValuesList.Items[I].FieldAsString('value');
+      Inc(Count);
+    end;
+  SetLength(Values, Count);
   Result := EncodeScriptVariableList(Values);
 end;
 
@@ -1046,15 +1451,23 @@ begin
     for I := 0 to High(FVariables) do
       if FVariables[I].Id = VariableId then
       begin
-        if FVariables[I].IsList then
+        if not VariableEnabled(FVariables[I]) then AError := 'Условие when не выполнено'
+        else if FVariables[I].IsList then
           AError := 'Список редактируется по элементам ниже.'
         else if FVariables[I].IsSecret then
-          AError := 'Секретное значение редактируется в защищённом поле ниже.';
+          AError := 'Секретное значение редактируется в защищённом поле ниже.'
+        else AError := FVariables[I].Decl.ErrorFor(AValue.ToString);
         Exit;
       end;
     Exit;
   end;
   if not SameText(AFieldName, 'name') then Exit;
+  for var V in FVariables do
+    if (V.Id.ToString=AItem.ID) and (V.Decl.Line>0) then
+    begin
+      AError := 'Измените имя в объявлении @var';
+      Exit;
+    end;
   Name := Trim(AValue.ToString);
   if not TRegEx.IsMatch(Name, '^[A-Za-z_][A-Za-z0-9_]*$') then
   begin
@@ -1119,17 +1532,49 @@ procedure TNTizginScriptsPane.VariableValuesFieldEdited(Sender: TObject;
   const AOldValue, ANewValue: TValue);
 begin
   if SameText(AFieldName, 'value') then
-    AItem.Title := ANewValue.ToString;
+    FinishListRow(VariableValuesList, AItem, ANewValue.ToString);
+end;
+
+procedure TNTizginScriptsPane.ValueToolClick(Sender: TObject);
+var
+  Values: TArray<string>;
+  Initial: string;
+begin
+  if not VariableList.CommitEdit or not VariableValuesList.CommitEdit then Exit;
+  var V := CurrentVariable;
+  var Target := vtCopy;
+  if (V.Id<>0) and VarRunValueEdit.Enabled and (V.IsList=VarListCheck.IsChecked) then
+  begin
+    if V.IsSecret and not V.IsList then Target := vtSecret
+    else if not V.IsSecret and V.IsList then Target := vtAddressList
+    else if not V.IsSecret then
+    begin
+      Target := vtAddress;
+      Initial := VarRunValueEdit.Text;
+    end;
+  end;
+  if not ChooseValue(Sender,Target,Initial,Values,V.Decl.Generate) or (FSelectedVariableId<>V.Id) then Exit;
+  if Target=vtAddressList then
+  begin
+    VariableValuesList.Items.BeginUpdate;
+    try
+      for var Value in Values do
+      begin
+        var Item := VariableValuesList.Items.Add;
+        Item.SetField('value',Value);
+        Item.Title := Value;
+      end;
+    finally
+      VariableValuesList.Items.EndUpdate;
+    end;
+    VariableValuesList.ScrollToItem(VariableValuesList.Items.Count-1);
+  end
+  else VarRunValueEdit.Text := Values[0];
 end;
 
 procedure TNTizginScriptsPane.VarValueAddClick(Sender: TObject);
-var
-  Item: TUniListItem;
 begin
-  Item := VariableValuesList.Items.Add;
-  Item.SetField('value', '');
-  VariableValuesList.SelectedIndex := VariableValuesList.Items.Count - 1;
-  VariableValuesList.BeginFieldEdit(VariableValuesList.SelectedIndex, 'value');
+  AddListRow(VariableValuesList);
 end;
 
 procedure TNTizginScriptsPane.VarValueDeleteClick(Sender: TObject);
@@ -1155,6 +1600,16 @@ begin
   LoadVariableEditor(FVariables[AItemIndex]);
   RefreshRunValueEditor;
   RefreshVariableList;
+  if VarRunValueEdit.Enabled then
+    ShowVariableChoices(FChoiceMenu,VariableList,CurrentVariable,VarRunValueEdit.Text,ChoiceClick);
+end;
+
+procedure TNTizginScriptsPane.ChoiceClick(Sender: TObject);
+begin
+  var Item := TMenuItem(Sender);
+  if (Item.Tag<>FSelectedVariableId) or not VarRunValueEdit.Enabled then Exit;
+  VarRunValueEdit.Text := Item.Hint;
+  VarRunValueSaveClick(Self);
 end;
 
 procedure TNTizginScriptsPane.VarAddClick(Sender: TObject);
@@ -1253,6 +1708,13 @@ begin
   Variable := CurrentVariable;
   if Variable.Id = 0 then
     Exit;
+  if Variable.IsList and not VariableValuesList.CommitEdit then Exit;
+  var Error := DeclaredValueError(Variable.Decl,IfThen(Variable.IsList,CurrentListValue,VarRunValueEdit.Text));
+  if Error<>'' then
+  begin
+    ShowMessage(Variable.DisplayLabel+' — '+Error);
+    Exit;
+  end;
   ServerId := FSelectedRunServerId;
   if FTransientMode then
   begin
@@ -1285,11 +1747,43 @@ begin
   else
     FSelectedServerIds.Remove(ServerId);
   ActExecute.Update;
+  RefreshCount;
 end;
 
 procedure TNTizginScriptsPane.ShowSelectedCheckChange(Sender: TObject);
 begin
   RefreshServerList;
+end;
+
+procedure TNTizginScriptsPane.SelectServersExecute(Sender: TObject);
+var
+  I, ServerId: Integer;
+begin
+  if (FRunner <> nil) and FRunner.Active then Exit;
+  if Sender = ActSelectAllServers then
+    ServerList.CheckAll(ucsVisibleItems)
+  else
+    ServerList.UncheckAll(ucsVisibleItems);
+  { Bulk checks emit a batch event, not OnItemCheckChanged. Keep selections
+    outside the current list/filter while synchronizing the displayed items. }
+  if not FHistoryMode then
+  begin
+    for I := 0 to ServerList.Items.Count - 1 do
+      if TryStrToInt(ServerList.Items[I].ID, ServerId) then
+        if ServerList.IsItemChecked(I) then
+          FSelectedServerIds.AddOrSetValue(ServerId, True)
+        else
+          FSelectedServerIds.Remove(ServerId);
+    if (Sender = ActUnselectAllServers) and ShowSelectedCheck.IsChecked then
+      RefreshServerList;
+  end;
+  UpdateActions;
+end;
+
+procedure TNTizginScriptsPane.SelectServersActionUpdate(Sender: TObject);
+begin
+  TAction(Sender).Enabled := RunPanel.Visible and
+    (ServerList.Items.Count > 0) and ((FRunner = nil) or not FRunner.Active);
 end;
 
 procedure TNTizginScriptsPane.ServerListItemClick(Sender: TObject;
@@ -1316,38 +1810,549 @@ begin
   RefreshRunValueEditor;
   RefreshVariableList;
 end;
-procedure TNTizginScriptsPane.SetDockPanelVisible(APanel, AAnchor:
-  TnbDockingPaneContent; AVisible: Boolean);
-begin
-  if (APanel = nil) or (AAnchor = nil) then Exit;
-  if AVisible then
+procedure TNTizginScriptsPane.BuildWorkspace;
+  procedure Place(C: TControl; Host: TFmxObject; Side: TAlignLayout; Size: Single);
   begin
-    APanel.Visible := True;
-    if APanel.Parent = nil then
+    C.Align := TAlignLayout.None;
+    C.Parent := Host;
+    C.Margins.Rect := RectF(0,0,0,0);
+    if Side in [TAlignLayout.Left,TAlignLayout.Right] then
     begin
-      ScriptsDockPane.ActivateContent(AAnchor);
-      if ScriptsDockPane.ActiveLeafContent = AAnchor then
-        ScriptsDockPane.SplitActive(sdRight, APanel);
+      C.Width := Size;
+      C.Margins.Right := 6;
+      if Side = TAlignLayout.Left then C.Position.X := 10000
+      else C.Position.X := -10000;
+    end
+    else if Side in [TAlignLayout.Top,TAlignLayout.Bottom] then
+    begin
+      C.Height := Size;
+      C.Position.Y := 10000;
     end;
-  end
-  else if APanel.Parent <> nil then
+    C.Align := Side;
+  end;
+  function Bar(Host: TFmxObject; Side: TAlignLayout; Size: Single): TLayout;
   begin
-    ScriptsDockPane.ActivateContent(APanel);
-    if ScriptsDockPane.ActiveLeafContent = APanel then
-      ScriptsDockPane.TakeActiveContent;
-    APanel.Visible := False;
+    Result := TLayout.Create(Self);
+    Place(Result,Host,Side,Size);
+    Result.Padding.Rect := RectF(8,6,4,6);
+  end;
+  function Btn(Host: TFmxObject; const Caption: string; W: Single;
+    Handler: TNotifyEvent; Side: TAlignLayout = TAlignLayout.Left): TButton;
+  begin
+    Result := TButton.Create(Self);
+    Place(Result,Host,Side,W);
+    Result.Text := Caption;
+    Result.OnClick := Handler;
+  end;
+  function LabelIn(Host: TFmxObject; const S: string): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Place(Result,Host,TAlignLayout.Client,0);
+    Result.StyledSettings := [];
+    Result.Text := S;
+  end;
+  procedure MenuEntry(const Caption: string; Command: TAction);
+  begin
+    var Entry := TMenuItem.Create(FMenu);
+    Entry.Text := Caption;
+    Entry.TagObject := Command;
+    Entry.OnClick := MenuClick;
+    FMenu.AddObject(Entry);
+  end;
+  procedure Column(Grid: TUniListView; const Field, Title: string; W: Single);
+  begin
+    var C := Grid.Columns.Add;
+    C.FieldName := Field;
+    C.Caption := Title;
+    C.ReadOnly := True;
+    C.Sortable := True;
+    if W = 0 then C.WidthMode := ucwmFill else C.Width := W;
+  end;
+begin
+  // Keep the streamed controls and their event bindings alive for the entire
+  // frame lifetime. Navigation only changes visibility, never document ownership.
+  ScriptsDockPane.Visible := False;
+  ScriptEditorInnerDockPane.Visible := False;
+  FWorkspace := TRectangle.Create(Self);
+  FWorkspace.Parent := RootLayout;
+  FWorkspace.Align := TAlignLayout.Client;
+  FWorkspace.Stroke.Kind := TBrushKind.None;
+  FWorkspace.Fill.Color := ScriptList.BackgroundColor;
+  FText := ScriptList.TextColor;
+  FAccent := ScriptList.AccentColor;
+  FCatalog := Bar(FWorkspace,TAlignLayout.Left,244);
+  var CatalogBar := Bar(FCatalog,TAlignLayout.Top,44);
+  LabelIn(CatalogBar,'Скрипты').TextSettings.Font.Size := 16;
+  var Add := Btn(CatalogBar,'+',34,AddExecute,TAlignLayout.Right);
+  Add.Hint := 'Новый скрипт';
+  Add.ShowHint := True;
+  var Once := Btn(CatalogBar,'</>',44,AddTransientExecute,TAlignLayout.Right);
+  Once.Hint := UiText('Одноразовый скрипт');
+  Once.ShowHint := True;
+  Place(ScriptSearchBorder,FCatalog,TAlignLayout.Top,34);
+  ScriptSearchBorder.Margins.Bottom := 8;
+  Place(ScriptList,FCatalog,TAlignLayout.Client,0);
+  ScriptList.ViewMode := uvmList;
+  ScriptList.Actions.Clear;
+  ScriptList.Columns.Clear;
+  ScriptList.ListRowHeight := 40;
+  ScriptList.ContentPadding := 0;
+  Column(ScriptList,'title','Скрипт',0);
+  Column(ScriptList,'detail','Язык',74);
+
+  var Body := Bar(FWorkspace,TAlignLayout.Client,0);
+  FHeader := Bar(Body,TAlignLayout.Top,48);
+  FToggle := Btn(FHeader,'☰',36,Navigate);
+  FToggle.Hint := 'Показать или скрыть скрипты';
+  FToggle.ShowHint := True;
+  FEditorTab := Btn(FHeader,'Редактор',96,Navigate);
+  FLaunchTab := Btn(FHeader,'Запуск',84,Navigate);
+  FHistoryTab := Btn(FHeader,'Результаты',108,Navigate);
+  FMore := Btn(FHeader,'•••',42,MenuClick,TAlignLayout.Right);
+  FNext := Btn(FHeader,'К запуску',108,RunModeExecute,TAlignLayout.Right);
+  FSaveButton := Btn(FHeader,'Сохранить',108,SaveExecute,TAlignLayout.Right);
+  FCaption := LabelIn(FHeader,'');
+  FMenu := TPopupMenu.Create(Self);
+  FFavorite := TMenuItem.Create(FMenu);
+  FFavorite.Name := 'WorkspaceFavorite';
+  FFavorite.OnClick := ToggleFavorite;
+  FMenu.AddObject(FFavorite);
+  MenuEntry('Создать копию',nil);
+  MenuEntry('Найти',ActFind);
+  MenuEntry('Заменить',ActReplace);
+  MenuEntry('Форматировать код',ActFormat);
+  MenuEntry('Перенос строк',ActWrap);
+  FShellHistoryMenu := TMenuItem.Create(FMenu);
+  FShellHistoryMenu.Name := 'ShellHistoryMenu';
+  FShellHistoryMenu.Text := UiText('История Bash в терминале');
+  FMenu.AddObject(FShellHistoryMenu);
+  for var Mode := Low(TScriptHistoryMode) to High(TScriptHistoryMode) do
+  begin
+    var Choice := TMenuItem.Create(FMenu);
+    FShellHistoryItems[Mode] := Choice;
+    Choice.Text := ScriptHistoryCaption(Mode);
+    Choice.Tag := Ord(Mode);
+    Choice.OnClick := ShellHistoryClick;
+    FShellHistoryMenu.AddObject(Choice);
+  end;
+  MenuEntry('Закрыть редактор',ActCancel);
+  MenuEntry('Удалить скрипт',ActDelete);
+
+  Place(EditorPanel,Body,TAlignLayout.Client,0);
+  Place(ScriptNameBorder,EditorPanel,TAlignLayout.Top,36);
+  ScriptNameBorder.Margins.Rect := RectF(8,0,10,0);
+  FTabs := Bar(EditorPanel,TAlignLayout.Top,44);
+  FCodeTab := Btn(FTabs,'Код',64,Navigate);
+  FVarsTab := Btn(FTabs,'Переменные',152,Navigate);
+  Place(FFormatButton,FTabs,TAlignLayout.Left,150);
+  FFormatButton.Text := 'Формат вывода';
+  FPin := Btn(FTabs,'Закрепить справа',154,Navigate,TAlignLayout.Right);
+  Place(EditorFindHost,EditorPanel,TAlignLayout.Client,0);
+  EditorFindHost.Margins.Rect := RectF(8,0,8,0);
+  FChecks := TScriptCheckPanel.Attach(EditorFindHost,CodeEditor);
+  FChecks.ReadBindings := ReadChecks;
+  FVariableScroll := TVertScrollBox.Create(Self);
+  Place(FVariableScroll,EditorPanel,TAlignLayout.Right,400);
+  Place(VariablePanel,FVariableScroll,TAlignLayout.Top,680);
+  VariableList.Height := 182;
+  VarNameEdit.TextPrompt := 'Имя переменной';
+  VarLabelEdit.TextPrompt := 'Подпись';
+  VarLabelEdit.Enabled := True;
+  VarAddButton.Text := UiText('Создать');
+  VarSaveButton.Text := UiText('Сохранить');
+  VarDeleteButton.Text := UiText('Удалить');
+  var Flags := Bar(VariablePanel,TAlignLayout.Top,42);
+  Flags.Position.Y := 100;
+  Place(VarListCheck,Flags,TAlignLayout.Left,88);
+  Place(VarSecretCheck,Flags,TAlignLayout.Left,115);
+  Place(VarRequiredCheck,Flags,TAlignLayout.Left,137);
+  var Buttons := Bar(VariablePanel,TAlignLayout.Top,46);
+  Place(VarAddButton,Buttons,TAlignLayout.Left,100);
+  Place(VarSaveButton,Buttons,TAlignLayout.Left,114);
+  Place(VarDeleteButton,Buttons,TAlignLayout.Left,100);
+  AttachTools(Buttons,ValueToolClick);
+  FVarsTab.Name := 'WorkspaceVariables';
+  FPin.Name := 'WorkspacePin';
+  FHistoryTab.Name := 'WorkspaceHistory';
+  FEditorTab.Name := 'WorkspaceEditor';
+  FLaunchTab.Name := 'WorkspaceLaunch';
+  FEmpty := LabelIn(Body,'Выберите скрипт слева или создайте новый кнопкой +');
+  FEmpty.TextSettings.HorzAlign := TTextAlign.Center;
+  FEmpty.WordWrap := True;
+
+  Place(RunPanel,Body,TAlignLayout.Client,0);
+  FHistoryBar := Bar(RunPanel,TAlignLayout.Top,46);
+  Place(FTableButton,FHistoryBar,TAlignLayout.Right,110);
+  Place(RunHistoryCombo,FHistoryBar,TAlignLayout.Client,0);
+  RunTitleLabel.Visible := False;
+  FControls := Bar(RunPanel,TAlignLayout.Top,46);
+  Place(ServerSelectionBar,FControls,TAlignLayout.Right,244);
+  Place(ShowSelectedCheck,FControls,TAlignLayout.Right,166);
+  Place(OutcomeFilterCombo,FControls,TAlignLayout.Right,200);
+  FGroup := TComboBox.Create(Self);
+  Place(FGroup,FControls,TAlignLayout.Right,154);
+  FGroup.Items.Add('Все группы');
+  FGroup.ItemIndex := 0;
+  FGroup.OnChange := GroupChanged;
+  Place(ServerSearchEdit,FControls,TAlignLayout.Client,0);
+  ServerSearchEdit.TextPrompt := 'Сервер или адрес';
+  FBottom := Bar(RunPanel,TAlignLayout.Bottom,50);
+  FRunButton := Btn(FBottom,'Запустить',155,ExecuteScript,TAlignLayout.Right);
+  Place(RetryButton,FBottom,TAlignLayout.Right,206);
+  Place(ParallelismPanel,FBottom,TAlignLayout.Right,268);
+  Place(ParallelismLabel,ParallelismPanel,TAlignLayout.Left,158);
+  Place(ParallelismSpinBox,ParallelismPanel,TAlignLayout.Client,0);
+  Place(RunStatusLabel,FBottom,TAlignLayout.Client,0);
+  FCount := LabelIn(FBottom,'');
+  FOutput := TMemo.Create(Self);
+  FOutput.Name := 'WorkspaceOutput';
+  FRunButton.Name := 'WorkspaceRun';
+  FOutput.Parent := RunPanel;
+  FOutput.Align := TAlignLayout.Bottom;
+  FOutput.Height := 180;
+  FOutput.ReadOnly := True;
+  FOutput.Visible := False;
+  FOutputClose := Btn(RunPanel,'Скрыть вывод',30,Navigate,TAlignLayout.Bottom);
+  FOutputClose.Visible := False;
+  ServerList.ViewMode := uvmList;
+  ServerList.Actions.Clear;
+  ServerList.Columns.Clear;
+  ServerList.ContentPadding := 0;
+  ServerList.ListRowHeight := 38;
+  Column(ServerList,'title','Сервер',0);
+  Column(ServerList,'text','Адрес',190);
+  Column(ServerList,'detail','Подключение / результат',0);
+  ServerList.ShowCheckBoxes := True;
+  FWorkspace.OnResize := LayoutWorkspace;
+  SetPage(spEditor);
+end;
+
+procedure TNTizginScriptsPane.LayoutWorkspace(Sender: TObject);
+begin
+  if (FWorkspace = nil) or (csDestroying in ComponentState) then Exit;
+  FCatalog.Visible := (FPage = spEditor) and
+    (not FHasEditor or (not FCollapsed and ((FWorkspace.Width >= 940) or FRevealList)));
+  FToggle.Visible := (FPage = spEditor) and FHasEditor;
+  FPin.Visible := FWorkspace.Width >= 920;
+  FPin.Text := UiText(IfThen(FPinned,'Открепить','Закрепить справа'));
+  var Split := FPinned and FPin.Visible;
+  EditorFindHost.Visible := not FVariablesOnly or Split;
+  FVariableScroll.Visible := FVariablesOnly or Split;
+  if Split then
+  begin
+    FVariableScroll.Align := TAlignLayout.Right;
+    FVariableScroll.Width := 405;
+  end
+  else FVariableScroll.Align := TAlignLayout.Client;
+  FGroup.Visible := (FPage = spLaunch) and (FGroup.Items.Count > 1);
+  if FWorkspace.Width < 840 then
+  begin
+    FControls.Height := 82;
+    ServerSearchEdit.Align := TAlignLayout.Top;
+    ServerSearchEdit.Height := 32;
+    ServerSearchEdit.Margins.Bottom := 4;
+    FNext.Visible := False;
+  end
+  else
+  begin
+    ServerSearchEdit.Align := TAlignLayout.Client;
+    ServerSearchEdit.Margins.Bottom := 0;
+    FControls.Height := 46;
+    FNext.Visible := FHasEditor and (FPage = spEditor) and
+      (not FCatalog.Visible or (FWorkspace.Width >= 970));
   end;
 end;
 
+procedure TNTizginScriptsPane.RefreshWorkspace;
+  procedure Active(B: TButton; Selected: Boolean);
+  begin
+    B.StyledSettings := B.StyledSettings - [TStyledSetting.FontColor];
+    if Selected then B.TextSettings.FontColor := FAccent
+    else B.TextSettings.FontColor := FText;
+    if Selected then B.Opacity := 1 else B.Opacity := 0.78;
+  end;
+begin
+  if (FWorkspace = nil) or (csDestroying in ComponentState) then Exit;
+  var Idle := (FRunner = nil) or not FRunner.Active;
+  Active(FEditorTab,FPage=spEditor);
+  Active(FLaunchTab,FPage=spLaunch);
+  Active(FHistoryTab,FPage=spResults);
+  Active(FCodeTab, EditorFindHost.Visible);
+  Active(FVarsTab, FVariableScroll.Visible);
+  FEditorTab.Enabled := Idle;
+  FLaunchTab.Enabled := Idle and FHasEditor;
+  FHistoryTab.Enabled := Idle;
+  FSaveButton.Visible := EditorPanel.Visible and not FTransientMode;
+  FSaveButton.Enabled := FHasEditor and Idle;
+  FMore.Visible := EditorPanel.Visible;
+  FRunButton.Visible := (FPage = spLaunch) and Idle;
+  FRunButton.Enabled := ActExecute.Enabled;
+  FNext.Enabled := FHasEditor and Idle;
+  FVarsTab.Text := Format('Переменные (%d)',[Length(FVariables)]);
+  FCaption.Text := '';
+  if FPage = spLaunch then FCaption.Text := NameEdit.Text;
+  if FPage = spResults then FCaption.Text := 'История запусков';
+  FCount.Visible := (FPage = spLaunch) and Idle;
+  RunStatusLabel.Visible := not FCount.Visible;
+  FControls.Enabled := Idle;
+  ServerList.Enabled := Idle;
+  RunHistoryCombo.Enabled := Idle;
+  if FPage = spResults then
+  begin
+    if not FHistoryMode and Idle then RunStatusLabel.Text := 'Выберите запуск из истории';
+  end;
+  RefreshCount;
+end;
+
+procedure TNTizginScriptsPane.RefreshCount;
+begin
+  if FCount = nil then Exit;
+  FCount.Text := Format('Выбрано %d из %d',[FSelectedServerIds.Count,Length(FServers)]);
+  FRunButton.Text := Format('Запустить (%d)',[FSelectedServerIds.Count]);
+  FRunButton.Enabled := ActExecute.Enabled;
+end;
+
+procedure TNTizginScriptsPane.SetPage(Page: TScriptPage);
+begin
+  FPage := Page;
+  FOutput.Visible := False;
+  FOutputClose.Visible := False;
+  FOutput.Text := '';
+  FEmpty.Visible := (Page = spEditor) and not FHasEditor;
+  EditorPanel.Visible := (Page = spEditor) and FHasEditor;
+  RunPanel.Visible := Page <> spEditor;
+  FHistoryBar.Visible := Page = spResults;
+  OutcomeFilterCombo.Visible := Page = spResults;
+  ShowSelectedCheck.Visible := Page = spLaunch;
+  RetryButton.Visible := Page = spResults;
+  if Page = spResults then
+  begin
+    ServerSearchEdit.Text := FHistoryQuery;
+    OutcomeFilterCombo.ItemIndex := FOutcomeIndex;
+  end
+  else if Page = spLaunch then
+  begin
+    ServerSearchEdit.Text := FServerQuery;
+    OutcomeFilterCombo.ItemIndex := 0;
+  end;
+  LayoutWorkspace(nil);
+  UpdateActions;
+end;
+
+procedure TNTizginScriptsPane.StartEditing;
+begin
+  FHasEditor := True;
+  FPinned := LoadVariablePin(FEditingId);
+  FVariablesOnly := False;
+  FRevealList := False;
+  FSelectedRunServerId := 0;
+  FSelectedServerIds.Clear;
+  FHistoryMode := False;
+  FSelectedHistoryRunId := 0;
+  FRunStages.Clear;
+  FRunTaskStates.Clear;
+  FRunOutcomes.Clear;
+  FRunTexts.Clear;
+  FServerQuery := '';
+  FSourceName := NameEdit.Text;
+  FSavedShellHistory := FShellHistory;
+  SetPage(spEditor);
+  ShowSelectedCheck.IsChecked := False;
+  FGroup.ItemIndex := 0;
+end;
+
+function TNTizginScriptsPane.CanDiscard: Boolean;
+begin
+  Result := not FHasEditor or (not FDocument.Modified and (FSavedShellHistory = FShellHistory) and (FSourceName = NameEdit.Text));
+  if not Result then
+    Result := TDialogServiceSync.MessageDialog('Отменить несохранённые изменения?',
+      TMsgDlgType.mtConfirmation,[TMsgDlgBtn.mbYes,TMsgDlgBtn.mbNo],TMsgDlgBtn.mbNo,0) = mrYes;
+end;
+
+procedure TNTizginScriptsPane.Navigate(Sender: TObject);
+begin
+  if (Sender=FVarsTab) and not SyncTransient then Exit;
+  if Sender = FToggle then
+  begin
+    FCollapsed := FCatalog.Visible;
+    FRevealList := not FCollapsed;
+  end
+  else if Sender = FOutputClose then
+  begin
+    FOutput.Visible := False;
+    FOutputClose.Visible := False;
+    FOutput.Text := '';
+  end
+  else if Sender = FEditorTab then SetPage(spEditor)
+  else if Sender = FLaunchTab then RunModeExecute(Sender)
+  else if Sender = FHistoryTab then OpenHistory(FSelectedHistoryRunId)
+  else if Sender = FPin then
+  begin
+    SaveVariablePin(FEditingId, not FPinned);
+    FPinned := not FPinned;
+    FVariablesOnly := False;
+  end
+  else if (Sender = FCodeTab) or (Sender = FVarsTab) then
+  begin
+    FVariablesOnly := Sender = FVarsTab;
+  end;
+  LayoutWorkspace(nil);
+  RefreshWorkspace;
+end;
+
+procedure TNTizginScriptsPane.FocusSearch;
+begin
+  if FResults.Visible then Exit;
+  var Field := ServerSearchEdit;
+  if FPage = spEditor then
+  begin
+    FCollapsed := False;
+    FRevealList := True;
+    LayoutWorkspace(nil);
+    Field := SearchEdit;
+  end;
+  if Field.CanFocus then
+  begin
+    Field.SetFocus;
+    Field.SelectAll;
+  end;
+end;
+
+procedure TNTizginScriptsPane.ToggleFavorite(Sender: TObject);
+begin
+  if FTransientMode or (FEditingId <= 0) then Exit;
+  var Pending := TStringList.Create;
+  try
+    Pending.Assign(FFavorites);
+    var Index := Pending.IndexOf(FEditingId.ToString);
+    if Index < 0 then Pending.Add(FEditingId.ToString) else Pending.Delete(Index);
+    var Path := NTizginConfigFile('script-favorites.txt');
+    ForceDirectories(ExtractFileDir(Path));
+    Pending.SaveToFile(Path, TEncoding.UTF8);
+    FFavorites.Assign(Pending);
+  finally
+    Pending.Free;
+  end;
+  ApplyFilter;
+  RefreshScriptList;
+end;
+
+procedure TNTizginScriptsPane.ShellHistoryClick(Sender: TObject);
+begin
+  FShellHistory := TScriptHistoryMode(TMenuItem(Sender).Tag);
+  UpdateActions;
+end;
+
+procedure TNTizginScriptsPane.MenuClick(Sender: TObject);
+begin
+  if Sender = FMore then
+  begin
+    FShellHistoryMenu.Enabled := not FTransientMode;
+    if not FTransientMode and (FEditingId > 0) and (FShellHistory = FSavedShellHistory) then
+    begin
+      FShellHistory := FRepository.LoadScript(FEditingId).HistoryMode;
+      FSavedShellHistory := FShellHistory;
+    end;
+    for var Mode := Low(TScriptHistoryMode) to High(TScriptHistoryMode) do
+      FShellHistoryItems[Mode].IsChecked := Mode = FShellHistory;
+    FFavorite.Enabled := (FEditingId > 0) and not FTransientMode;
+    if FFavorites.IndexOf(FEditingId.ToString) < 0 then
+      FFavorite.Text := UiText('Добавить в избранное')
+    else FFavorite.Text := UiText('Убрать из избранного');
+    for var I := 0 to FMenu.ItemsCount-1 do
+      if FMenu.Items[I].TagObject is TAction then
+        FMenu.Items[I].Enabled := TAction(FMenu.Items[I].TagObject).Enabled;
+    ShowNTizginContextMenu(FMenu,FMore,FMore.LocalToScreen(PointF(0,FMore.Height)));
+  end
+  else if Sender is TMenuItem then
+  begin
+    if TMenuItem(Sender).TagObject is TAction then
+      TAction(TMenuItem(Sender).TagObject).Execute
+    else DuplicateScript(Sender);
+  end;
+end;
+
+procedure TNTizginScriptsPane.DuplicateScript(Sender: TObject);
+begin
+  var CopyOfScript := CurrentScript;
+  CopyOfScript.Id := 0;
+  CopyOfScript.Name := CopyOfScript.Name + ' (копия)';
+  if not CanDiscard then Exit;
+  FSelectedId := 0;
+  FTransientMode := False;
+  LoadEditor(CopyOfScript);
+  FSourceName := '';
+  NameEdit.SetFocus;
+end;
+
+procedure TNTizginScriptsPane.GroupChanged(Sender: TObject);
+begin
+  if FPage = spLaunch then RefreshServerList;
+end;
+
+procedure TNTizginScriptsPane.OpenHistory(Preferred: Int64);
+begin
+  if (FRunner = nil) or FRunner.Active then Exit;
+  SetPage(spResults);
+  var Index := 0;
+  for var I := 0 to High(FRunHistory) do
+    if ((Preferred <> 0) and (FRunHistory[I].Id = Preferred)) or
+       ((Preferred = 0) and (FRunHistory[I].ScriptId = FEditingId)) then
+    begin
+      Index := I+1;
+      Break;
+    end;
+  FChangingHistory := True;
+  try RunHistoryCombo.ItemIndex := Index;
+  finally FChangingHistory := False; end;
+  RunHistoryComboChange(nil);
+end;
+
+procedure TNTizginScriptsPane.DisplayOutput(const Value: string);
+begin
+  FOutput.Text := Value;
+  FOutput.Visible := True;
+  FOutputClose.Visible := True;
+  FOutput.Height := RunPanel.Height * 0.36;
+  FOutput.GoToTextBegin;
+end;
+
+function TNTizginScriptsPane.HiddenSelectionCount: Integer;
+begin
+  Result := FSelectedServerIds.Count;
+  for var I := 0 to ServerList.NavigationItemCount-1 do
+  begin
+    var Index := ServerList.NavigationItemIndex(I);
+    if (Index >= 0) and ServerList.IsItemChecked(Index) then Dec(Result);
+  end;
+end;
+
+function TNTizginScriptsPane.ConfirmTargets(Count, Hidden: Integer): Boolean;
+begin
+  Result := Hidden <= 0;
+  if not Result then
+    Result := TDialogServiceSync.MessageDialog(Format(
+      'Выбрано серверов: %d. Из них скрыто фильтром: %d. Запустить на всех выбранных?',
+      [Count,Hidden]),TMsgDlgType.mtConfirmation,[TMsgDlgBtn.mbYes,TMsgDlgBtn.mbNo],
+      TMsgDlgBtn.mbNo,0) = mrYes;
+end;
+
+
+
 procedure TNTizginScriptsPane.LoadEditor(const AScript: TNTizginScript);
 begin
-  FShowingRunResult := False;
+  if FEditingId<>AScript.Id then FRepository.ClearSession;
+  ClearVariableEditor;
   FEditingId := AScript.Id;
+  FShellHistory := AScript.HistoryMode;
+  FResultFormat := AScript.ResultFormat;
+  if FResultFormat = '' then EditorStatusLabel.Text := 'Текст'
+  else EditorStatusLabel.Text := 'Таблица JSON';
   NameEdit.Text := AScript.Name;
   FDocument.LoadText(AScript.Body, False, leLF);
   FDocument.Identity := AScript.Id.ToString;
   FDocument.LanguageId := SyntaxFor(AScript);
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, True);
+  StartEditing;
   SyncVariablesFromScript(AScript);
   LoadVariables;
   UpdateActions;
@@ -1355,15 +2360,21 @@ end;
 
 procedure TNTizginScriptsPane.CloseEditor;
 begin
+  if FRepository<>nil then FRepository.ClearSession;
   FTransientMode := False;
-  FShowingRunResult := False;
   FEditingId := 0;
+  FShellHistory := shmAuto;
+  FResultFormat := '';
+  EditorStatusLabel.Text := '';
   NameEdit.Text := '';
   FDocument.NewDocument;
   SetLength(FVariables, 0);
   ClearVariableEditor;
   RefreshVariableList;
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, False);
+  FHasEditor := False;
+  FSelectedId := 0;
+  FCollapsed := False;
+  SetPage(spEditor);
   UpdateActions;
 end;
 
@@ -1446,23 +2457,29 @@ begin
   end;
 end;
 procedure TNTizginScriptsPane.ShowRunResult(const AFileName: string);
-var
-  Text: string;
 begin
-  if (AFileName = '') or not TFile.Exists(AFileName) then
-    Exit;
-  Text := TFile.ReadAllText(AFileName, TEncoding.UTF8);
-  Text := FormatRunResultForDisplay(Text, AFileName);
-  FShowingRunResult := True;
-  NameEdit.Text := System.IOUtils.TPath.GetFileName(AFileName);
-  FDocument.LoadText(Text, False, leLF);
-  FDocument.Identity := AFileName;
-  FDocument.LanguageId := 'text';
-  FDocument.MarkClean;
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, True);
-  EditorStatusLabel.Text := 'Результат выполнения';
-  UpdateActions;
+  if (AFileName <> '') and TFile.Exists(AFileName) then
+    DisplayOutput(FormatRunResultForDisplay(TFile.ReadAllText(AFileName,TEncoding.UTF8),AFileName));
 end;
+function TNTizginScriptsPane.ReadChecks(out Values: TScriptBindings): Boolean;
+begin
+  Result := FHasEditor and ((FEditingId > 0) or FTransientMode);
+  SetLength(Values,Length(FVariables));
+  for var I := 0 to High(FVariables) do
+  begin
+    var V := FVariables[I];
+    Values[I].VariableDef := V;
+    if (FRepository <> nil) and (FEditingId > 0) then
+    begin
+      if FSelectedRunServerId <> 0 then
+        Values[I].Value := FRepository.LoadValue(FEditingId,V.Id,FSelectedRunServerId);
+      if Values[I].Value = '' then
+        Values[I].Value := FRepository.LoadValue(FEditingId,V.Id,0);
+    end;
+    if Values[I].Value = '' then Values[I].Value := V.DefaultValue;
+  end;
+end;
+
 function TNTizginScriptsPane.CurrentScript: TNTizginScript;
 begin
   Result := Default(TNTizginScript);
@@ -1470,6 +2487,8 @@ begin
     Result := FRepository.LoadScript(FEditingId);
   Result.Name := Trim(NameEdit.Text);
   Result.Body := FDocument.Text;
+  Result.HistoryMode := FShellHistory;
+  Result.ResultFormat := FResultFormat;
 end;
 
 function TNTizginScriptsPane.SyntaxFor(const AScript: TNTizginScript): string;
@@ -1498,34 +2517,40 @@ end;
 
 procedure TNTizginScriptsPane.AddExecute(Sender: TObject);
 begin
+  if not CanDiscard then Exit;
   FTransientMode := False;
   FSelectedId := 0;
-  FShowingRunResult := False;
   FEditingId := 0;
+  FShellHistory := shmAuto;
+  FResultFormat := '';
+  EditorStatusLabel.Text := '';
   NameEdit.Text := 'Новый скрипт';
   FDocument.NewDocument;
   FDocument.LanguageId := 'shell';
   SetLength(FVariables, 0);
   ClearVariableEditor;
   RefreshVariableList;
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, True);
+  StartEditing;
   NameEdit.SetFocus;
   UpdateActions;
 end;
 
 procedure TNTizginScriptsPane.AddTransientExecute(Sender: TObject);
 begin
+  if not CanDiscard then Exit;
   FTransientMode := True;
   FSelectedId := 0;
-  FShowingRunResult := False;
   FEditingId := 0;
+  FShellHistory := shmAuto;
+  FResultFormat := '';
+  EditorStatusLabel.Text := '';
   NameEdit.Text := 'Одноразовый - ' + FormatDateTime('dd.mm.yyyy hh:nn', Now);
   FDocument.NewDocument;
   FDocument.LanguageId := 'shell';
   SetLength(FVariables, 0);
   ClearVariableEditor;
   RefreshVariableList;
-  SetDockPanelVisible(ScriptEditorDockPanel, ScriptListDockPanel, True);
+  StartEditing;
   NameEdit.SetFocus;
   UpdateActions;
 end;
@@ -1544,6 +2569,10 @@ begin
     [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo], TMsgDlgBtn.mbNo, 0) <> mrYes then
     Exit;
   FRepository.DeleteScript(FSelectedId);
+  SaveVariablePin(FSelectedId, False);
+  for var I := 0 to High(FRunHistory) do
+    if FRunHistory[I].ScriptId = FSelectedId then
+      FRunHistory[I].CurrentResultFormat := '';
   FSelectedId := 0;
   CloseEditor;
   ReloadScripts;
@@ -1556,55 +2585,65 @@ begin
   if FTransientMode then
     Exit;
   Script := CurrentScript;
+  var Schema: TVarDeclarations;
+  var Line: Integer;
+  var Error: string;
+  if not ReadDeclarations(Script.Body,Schema,Line,Error) then
+  begin
+    ShowMessage(Format('@var (%d) %s',[Line,Error]));
+    Exit;
+  end;
+  // Another terminal can change the saved choice while this editor is open.
+  if (Script.Id > 0) and (FShellHistory = FSavedShellHistory) then
+    Script.HistoryMode := FRepository.LoadScript(Script.Id).HistoryMode;
   FRepository.SaveScript(Script);
+  FShellHistory := Script.HistoryMode;
   FSelectedId := Script.Id;
+  if FEditingId = 0 then SaveVariablePin(Script.Id, FPinned);
   FEditingId := Script.Id;
   FDocument.Identity := Script.Id.ToString;
   SyncVariablesFromScript(Script);
   LoadVariables;
   FDocument.MarkClean;
+  FSourceName := NameEdit.Text;
+  FSavedShellHistory := FShellHistory;
   ReloadScripts;
 end;
 
 procedure TNTizginScriptsPane.CancelExecute(Sender: TObject);
 begin
-  if FTransientMode and ((Trim(FDocument.Text) <> '') or FDocument.Modified) and
-    (TDialogServiceSync.MessageDialog('Одноразовый скрипт не сохранён. Закрыть?',
-      TMsgDlgType.mtConfirmation, [TMsgDlgBtn.mbYes, TMsgDlgBtn.mbNo],
-      TMsgDlgBtn.mbNo, 0) <> mrYes) then
-    Exit;
-  CloseEditor;
+  if CanDiscard then CloseEditor;
 end;
 
 procedure TNTizginScriptsPane.RunModeExecute(Sender: TObject);
 begin
-  if (FSelectedId = 0) and not FTransientMode then
-    Exit;
-  if (not FTransientMode) and FDocument.Modified then
+  if not FHasEditor or ((FRunner <> nil) and FRunner.Active) then Exit;
+  if FDocument.Text.Trim = '' then
   begin
-    ShowMessage('Сначала сохраните скрипт.');
+    ShowMessage('Введите код скрипта.');
     Exit;
   end;
-  SetDockPanelVisible(ScriptServersDockPanel, ScriptEditorDockPanel, True);
+  if not FTransientMode and ((FSelectedId = 0) or FDocument.Modified or
+    (FSavedShellHistory <> FShellHistory) or (FSourceName <> NameEdit.Text)) then
+  begin
+    if TDialogServiceSync.MessageDialog('Сохранить скрипт перед выбором серверов?',
+      TMsgDlgType.mtConfirmation,[TMsgDlgBtn.mbYes,TMsgDlgBtn.mbNo],TMsgDlgBtn.mbYes,0) <> mrYes then Exit;
+    SaveExecute(nil);
+    if FDocument.Modified or (FSelectedId=0) then Exit;
+  end;
+  if not SyncTransient then Exit;
   FHistoryMode := False;
-  FSelectedServerIds.Clear;
   FRunStages.Clear;
   FRunTaskStates.Clear;
   FRunOutcomes.Clear;
   FRunTexts.Clear;
-  ShowSelectedCheck.IsChecked := False;
-  FSelectedHistoryRunId := 0;
-  LoadRunHistory;
-  RunHistoryCombo.ItemIndex := 0;
-  FSelectedRunServerId := 0;
+  SetPage(spLaunch);
   RefreshServerList;
-  UpdateActions;
 end;
 
 procedure TNTizginScriptsPane.BackExecute(Sender: TObject);
 begin
-  SetDockPanelVisible(ScriptServersDockPanel, ScriptEditorDockPanel, False);
-  UpdateActions;
+  if (FRunner = nil) or not FRunner.Active then SetPage(spEditor);
 end;
 
 function TNTizginScriptsPane.SelectedServers: TLocalServerArray;
@@ -1632,7 +2671,7 @@ begin
   if FTransientMode then
     Vars := Copy(FVariables)
   else
-    Vars := FRepository.LoadVariables(AScript.Id);
+    Vars := FRepository.LoadScriptVariables(AScript);
   SetLength(Result, Length(AServers));
   for I := 0 to High(AServers) do
   begin
@@ -1648,7 +2687,9 @@ begin
       else
       begin
         Value := FRepository.LoadValue(AScript.Id, Vars[J].Id, AServers[I].Id);
-        if Value = '' then
+        if Value <> '' then
+          Result[I].Values[J].VariableDef.Scope := svsPerServer
+        else
           Value := FRepository.LoadValue(AScript.Id, Vars[J].Id, 0);
         if Value = '' then
           Value := Vars[J].DefaultValue;
@@ -1663,6 +2704,9 @@ var
   Servers: TLocalServerArray;
   Contexts: TNTizginScriptRunContextArray;
 begin
+  if FResults.Visible or (FPage <> spLaunch) or FHistoryMode or (FRunner = nil) or FRunner.Active then Exit;
+  if not ActExecute.Enabled then Exit;
+  if not ConfirmTargets(FSelectedServerIds.Count,HiddenSelectionCount) then Exit;
   if FTransientMode then
     Script := CurrentScript
   else
@@ -1670,10 +2714,17 @@ begin
   Servers := SelectedServers;
   try
     Contexts := BuildRunContexts(Script, Servers);
+    if not FChecks.Preflight(Script.Body,Contexts) then
+    begin
+      FVariablesOnly := False;
+      SetPage(spEditor);
+      Exit;
+    end;
     FRunStages.Clear;
     FRunTaskStates.Clear;
     FRunOutcomes.Clear;
     FRunTexts.Clear;
+    FRunner.ParallelLimit := Round(ParallelismSpinBox.Value);
     FRunner.StartWithContexts(Script, Contexts);
   except
     on E: Exception do
@@ -1700,9 +2751,11 @@ begin
   RunStatusLabel.Text := AText;
   if (not AActive) and (Sender is TNTizginScriptRunService) then
   begin
-    FTransientMode := False;
     LoadRunHistory;
-    ShowRunResult(TNTizginScriptRunService(Sender).LastResultFile);
+    OpenHistory(FRunner.RunId);
+    RunStatusLabel.Text := AText;
+    if not ShowTable(FRunner.RunId) then
+      ShowRunResult(TNTizginScriptRunService(Sender).LastResultFile);
   end;
   UpdateActions;
 end;
@@ -1750,32 +2803,43 @@ end;
 
 procedure TNTizginScriptsPane.SaveActionUpdate(Sender: TObject);
 begin
-  TAction(Sender).Enabled := ScriptEditorDockPanel.Visible and
-    ((Sender <> ActSave) or not FTransientMode) and
+  TAction(Sender).Enabled := EditorPanel.Visible and
+    ((Sender <> ActSave) or (not FTransientMode)) and
     ((FRunner = nil) or not FRunner.Active);
 end;
 
 procedure TNTizginScriptsPane.FormatActionUpdate(Sender: TObject);
 begin
-  TAction(Sender).Enabled := ScriptEditorDockPanel.Visible and not FShowingRunResult and
+  TAction(Sender).Enabled := EditorPanel.Visible and
     HasFormatter(FDocument.LanguageId) and
     ((FRunner = nil) or not FRunner.Active);
 end;
 
 procedure TNTizginScriptsPane.FindReplaceActionUpdate(Sender: TObject);
 begin
-  TAction(Sender).Enabled := ScriptEditorDockPanel.Visible and
+  TAction(Sender).Enabled := EditorPanel.Visible and
     ((FRunner = nil) or not FRunner.Active);
 end;
 procedure TNTizginScriptsPane.ExecuteActionUpdate(Sender: TObject);
 begin
-  TAction(Sender).Enabled := ScriptServersDockPanel.Visible and
+  TAction(Sender).Enabled := (FPage = spLaunch) and not FHistoryMode and
     ((FSelectedId <> 0) or FTransientMode) and
     (FSelectedServerIds.Count > 0) and (FRunner <> nil) and not FRunner.Active;
 end;
 
 procedure TNTizginScriptsPane.UpdateActions;
 begin
+  ParallelismSpinBox.Enabled := (FRunner = nil) or not FRunner.Active;
+  FFormatButton.Enabled := ParallelismSpinBox.Enabled;
+  FTableButton.Visible := False;
+  if FHistoryMode and (FRunner <> nil) and not FRunner.Active then
+    for var Run in FRunHistory do
+      if (FHistoryMode and (Run.Id = FSelectedHistoryRunId)) or
+         (not FHistoryMode and (Run.Id = FRunner.RunId)) then
+      begin
+        FTableButton.Visible := (Run.ResultFormat <> '') or (Run.CurrentResultFormat <> '');
+        Break;
+      end;
   ActEdit.Update;
   ActDelete.Update;
   ActRunMode.Update;
@@ -1786,6 +2850,9 @@ begin
   ActReplace.Update;
   ActExecute.Update;
   ActRetry.Update;
+  ActSelectAllServers.Update;
+  ActUnselectAllServers.Update;
+  RefreshWorkspace;
 end;
 
 initialization
